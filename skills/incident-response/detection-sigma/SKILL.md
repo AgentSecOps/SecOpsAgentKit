@@ -7,7 +7,7 @@ description: >
   SIEM platforms (Splunk, Elastic, QRadar, Sentinel), (3) Threat hunting with standardized
   detection patterns, (4) Building detection-as-code pipelines, (5) Mapping detections to
   MITRE ATT&CK tactics, (6) Implementing compliance-based monitoring rules.
-version: 0.1.0
+version: 0.2.0
 maintainer: SirAppSec
 category: incident-response
 tags: [sigma, detection, siem, threat-hunting, mitre-attack, detection-engineering, log-analysis]
@@ -77,14 +77,18 @@ level: medium
 ### Convert Rule to Target SIEM
 
 ```bash
-# Convert to Splunk
-python scripts/sigma_convert.py rule.yml --backend splunk
+# Install pySigma plus the backends you need, then list what is available
+pip install pysigma pysigma-backend-splunk pysigma-backend-elasticsearch pysigma-backend-kusto
+python scripts/sigma_convert.py --list
 
-# Convert to Elasticsearch
-python scripts/sigma_convert.py rule.yml --backend elasticsearch
+# Convert to Splunk (the pipeline maps Sigma fields to the target's field names)
+python scripts/sigma_convert.py rule.yml --backend splunk --pipeline splunk_windows
 
-# Convert to Microsoft Sentinel
-python scripts/sigma_convert.py rule.yml --backend sentinel
+# Convert to Elasticsearch (Lucene query string, ECS field names)
+python scripts/sigma_convert.py rule.yml --backend lucene --pipeline ecs_windows
+
+# Convert to Microsoft Sentinel / Defender (KQL)
+python scripts/sigma_convert.py rule.yml --backend kusto
 ```
 
 ## Core Workflows
@@ -138,7 +142,7 @@ When migrating between SIEM platforms:
 
 ```bash
 # Validate all rules first
-python scripts/sigma_validate.py --directory rules/ --report validation-report.json
+python scripts/sigma_validate.py --directory rules/ --report validation-report.md
 
 # Convert entire rule set
 python scripts/sigma_convert.py --directory rules/ --backend splunk --output converted/
@@ -168,7 +172,7 @@ For implementing compliance monitoring (PCI-DSS, NIST, ISO 27001):
    - Set appropriate severity levels
 
 3. **Validate Coverage**
-   - Run: `python scripts/compliance_coverage.py --framework pci-dss`
+   - Run: `python scripts/compliance_coverage.py --directory rules/ --framework pci-dss` (tags such as `pci-dss.10.2.1.4`; PCI DSS v4.0.1, ISO/IEC 27001:2022)
    - Review coverage gaps
    - Create additional rules as needed
 
