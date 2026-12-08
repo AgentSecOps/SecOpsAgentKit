@@ -6,7 +6,7 @@ description: >
   (2) Exploiting SQL injection flaws to demonstrate impact, (3) Extracting database information for
   security validation, (4) Bypassing authentication mechanisms through SQL injection, (5) Identifying
   vulnerable parameters in web requests, (6) Automating database enumeration and data extraction.
-version: 0.1.1
+version: 0.1.2
 maintainer: SirAppSec
 category: offsec
 tags: [sqli, sql-injection, webapp, database-security, exploitation, sqlmap]
@@ -104,7 +104,7 @@ sqlmap -u "http://example.com/api" --data='{"user":"admin"}' --headers="Content-
 sqlmap -u "http://example.com/" --cookie="sessionid=abc123; role=user"
 
 # Test custom headers
-sqlmap -u "http://example.com/" --headers="X-Forwarded-For: 1.1.1.1\nUser-Agent: Test"
+sqlmap -u "http://example.com/" --headers="X-Forwarded-For: 203.0.113.10\nUser-Agent: Test"
 
 # Test specific injection point
 sqlmap -u "http://example.com/" --cookie="sessionid=abc123*; role=user"

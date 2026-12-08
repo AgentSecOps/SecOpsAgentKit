@@ -1,0 +1,42 @@
+name: Validate skills
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Marketplace manifest is up to date
+        run: python scripts/generate_marketplace.py --check
+
+      - name: Validate all skills
+        run: python scripts/validate_skill.py --all
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Content safety
+        run: python scripts/check_content_safety.py skills scripts .github
+
+      - name: Python syntax
+        run: git ls-files -z '*.py' | xargs -0 python -m py_compile
+
+      - name: ShellCheck
+        run: git ls-files -z '*.sh' | grep -zv '^skills/_template/' | xargs -0 -r shellcheck -S warning
