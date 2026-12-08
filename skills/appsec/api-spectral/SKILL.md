@@ -9,7 +9,7 @@ description: >
   API specifications in CI/CD pipelines, (4) Detecting authentication, authorization, and data
   exposure issues in API definitions, (5) Ensuring API specifications comply with organizational
   security standards and regulatory requirements.
-version: 0.1.0
+version: 0.2.0
 maintainer: SirAppSec
 category: appsec
 tags: [api-security, openapi, asyncapi, linting, spectral, api-governance, owasp-api, specification-validation]

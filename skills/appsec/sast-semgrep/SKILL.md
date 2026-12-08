@@ -8,7 +8,7 @@ description: >
   SAST checks into CI/CD pipelines, (4) Providing remediation guidance with OWASP Top 10
   and CWE mappings, (5) Creating custom security rules for organization-specific patterns,
   (6) Analyzing dependencies for known vulnerabilities.
-version: 0.1.0
+version: 0.2.0
 maintainer: SirAppSec
 category: appsec
 tags: [sast, semgrep, vulnerability-scanning, code-security, owasp, cwe, security-review]
@@ -108,9 +108,9 @@ Semgrep supports 30+ languages including:
 
 ### Scripts
 
-- `scripts/semgrep_scan.py` - Full-featured scanning with OWASP/CWE mapping and reporting
-- `scripts/baseline_scan.sh` - Quick baseline scan for CI/CD
-- `scripts/diff_scan.sh` - Scan only changed files (for PRs)
+- `scripts/semgrep_scan.py` - Scanning with OWASP/CWE mapping and reporting; exits 0 (clean), 1 (findings), 2 (error); metrics off unless `--config auto`
+- `scripts/baseline_scan.sh` - Quick OWASP Top 10 baseline scan for CI/CD (`--fail-on-error` to gate)
+- `scripts/diff_scan.sh` - PR gate: reports only findings introduced since `origin/<base-branch>`
 
 ### References
 
@@ -130,16 +130,17 @@ Semgrep supports 30+ languages including:
 
 ```bash
 # Run comprehensive scan and generate report
-scripts/semgrep_scan.py --config security-audit \
+scripts/semgrep_scan.py . --config security-audit \
   --output results.json \
   --format json \
-  --severity HIGH CRITICAL
+  --report \
+  --severity ERROR WARNING
 ```
 
 ### Pattern 2: Pull Request Security Gate
 
 ```bash
-# Scan only changed files, fail on HIGH/CRITICAL
+# Scan only code changed since origin/main, fail on ERROR-severity findings
 scripts/diff_scan.sh --fail-on high \
   --base-branch main \
   --output sarif

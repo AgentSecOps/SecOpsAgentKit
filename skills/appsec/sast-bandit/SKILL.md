@@ -7,7 +7,7 @@ description: >
   (3) Generating security reports with severity classifications for CI/CD pipelines,
   (4) Providing remediation guidance with security framework references,
   (5) Enforcing Python security best practices in development workflows.
-version: 0.1.0
+version: 0.2.0
 maintainer: SirAppSec
 category: appsec
 tags: [sast, bandit, python, vulnerability-scanning, owasp, cwe, security-linting]
@@ -176,7 +176,7 @@ Use the bundled script `scripts/bandit_analyzer.py` for enhanced reporting with 
 
 ### Scripts (`scripts/`)
 
-- `bandit_analyzer.py` - Enhanced Bandit wrapper that parses JSON output, maps findings to OWASP Top 10, generates HTML reports, and integrates with ticketing systems. Use for comprehensive security reporting.
+- `bandit_analyzer.py` - Bandit wrapper that maps findings to OWASP Top 10 (2021), ranks them by severity x confidence, and writes JSON/HTML reports. Exits 1 on CRITICAL/HIGH findings and 2 when Bandit fails or cannot parse files (override with `--allow-scan-errors`).
 
 ### References (`references/`)
 
@@ -254,7 +254,7 @@ def load_cache(file_path):
 
 - **SDLC**: Execute during development (pre-commit), code review (PR checks), and release gates (pipeline stage). Establish baseline scans for legacy code and enforce strict checks for new code.
 
-- **Ticketing Integration**: Use `scripts/bandit_analyzer.py` to automatically create Jira/GitHub issues for HIGH severity findings with remediation guidance.
+- **Ticketing Integration**: Feed the JSON report from `scripts/bandit_analyzer.py` into your tracker's API (or `vuln-defectdojo`) to open issues for HIGH severity findings.
 
 ## Troubleshooting
 
