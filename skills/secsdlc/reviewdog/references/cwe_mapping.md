@@ -47,13 +47,13 @@ Map OWASP Top 10 2021 vulnerabilities to their primary CWEs:
 **Example Detections**:
 ```bash
 # SQL Injection (CWE-89)
-semgrep --config "p/sql-injection" --json | reviewdog -f=semgrep
+semgrep --config "p/sql-injection" --sarif | reviewdog -f=sarif
 
 # XSS (CWE-79)
-semgrep --config "p/xss" --json | reviewdog -f=semgrep
+semgrep --config "p/xss" --sarif | reviewdog -f=sarif
 
 # Command Injection (CWE-78)
-semgrep --config "p/command-injection" --json | reviewdog -f=semgrep
+semgrep --config "p/command-injection" --sarif | reviewdog -f=sarif
 ```
 
 ---
@@ -95,7 +95,7 @@ semgrep --config "p/command-injection" --json | reviewdog -f=semgrep
 
 **Example**:
 ```bash
-bandit -r . -f json | reviewdog -f=bandit -reporter=github-pr-review
+bandit -r . -f sarif | reviewdog -f=sarif -reporter=github-pr-review
 ```
 
 ---
@@ -115,7 +115,7 @@ bandit -r . -f json | reviewdog -f=bandit -reporter=github-pr-review
 
 **Example**:
 ```bash
-gitleaks detect --report-format json | reviewdog -f=gitleaks -reporter=github-pr-review
+gitleaks git --redact --exit-code 0 --report-format sarif --report-path - | reviewdog -f=sarif -reporter=github-pr-review
 ```
 
 ---
@@ -137,7 +137,7 @@ gitleaks detect --report-format json | reviewdog -f=gitleaks -reporter=github-pr
 # Overly permissive IAM (CWE-250, CWE-284)
 # Missing encryption in transit (CWE-319)
 
-checkov -d . --framework terraform -o json | reviewdog -f=checkov
+checkov -d . --framework terraform -o sarif | reviewdog -f=sarif
 ```
 
 ---
@@ -154,7 +154,7 @@ checkov -d . --framework terraform -o json | reviewdog -f=checkov
 
 **Example**:
 ```bash
-hadolint Dockerfile --format json | reviewdog -f=hadolint
+hadolint Dockerfile --format sarif | reviewdog -f=sarif
 ```
 
 ---
@@ -167,7 +167,7 @@ hadolint Dockerfile --format json | reviewdog -f=hadolint
 
 **Example**:
 ```bash
-shellcheck -f json script.sh | reviewdog -f=shellcheck
+shellcheck -f checkstyle script.sh | reviewdog -f=checkstyle
 ```
 
 ---
@@ -212,7 +212,7 @@ The most dangerous software weaknesses:
 
 Map CWE to severity levels for reviewdog filtering:
 
-### Critical (fail-on-error)
+### Critical (-fail-level=error)
 
 - CWE-78: OS Command Injection
 - CWE-79: Cross-site Scripting
@@ -224,8 +224,8 @@ Map CWE to severity levels for reviewdog filtering:
 
 **Reviewdog Configuration**:
 ```bash
-semgrep --severity=ERROR --json | \
-  reviewdog -f=semgrep -level=error -fail-on-error=true
+semgrep --severity=ERROR --sarif | \
+  reviewdog -f=sarif -level=error -fail-level=error
 ```
 
 ---
@@ -244,8 +244,8 @@ semgrep --severity=ERROR --json | \
 
 **Reviewdog Configuration**:
 ```bash
-semgrep --severity=WARNING --json | \
-  reviewdog -f=semgrep -level=error -fail-on-error=true
+semgrep --severity=WARNING --sarif | \
+  reviewdog -f=sarif -level=error -fail-level=error
 ```
 
 ---
@@ -263,8 +263,8 @@ semgrep --severity=WARNING --json | \
 
 **Reviewdog Configuration**:
 ```bash
-semgrep --severity=WARNING --json | \
-  reviewdog -f=semgrep -level=warning
+semgrep --severity=WARNING --sarif | \
+  reviewdog -f=sarif -level=warning
 ```
 
 ---
@@ -278,8 +278,8 @@ semgrep --severity=WARNING --json | \
 
 **Reviewdog Configuration**:
 ```bash
-semgrep --severity=INFO --json | \
-  reviewdog -f=semgrep -level=info
+semgrep --severity=INFO --sarif | \
+  reviewdog -f=sarif -level=info
 ```
 
 ---
@@ -306,18 +306,18 @@ jobs:
           # CWE-78, 89, 94 - Injection
           semgrep --config "p/security-audit" \
                   --severity=ERROR \
-                  --json | \
-            reviewdog -f=semgrep \
+                  --sarif | \
+            reviewdog -f=sarif \
                      -name="Critical: Injection (CWE-78,89,94)" \
                      -reporter=github-pr-review \
-                     -fail-on-error=true
+                     -fail-level=error
 
           # CWE-798 - Hardcoded credentials
-          gitleaks detect --report-format json | \
-            reviewdog -f=gitleaks \
+          gitleaks git --redact --exit-code 0 --report-format sarif --report-path - | \
+            reviewdog -f=sarif \
                      -name="Critical: Hardcoded Secrets (CWE-798)" \
                      -reporter=github-pr-review \
-                     -fail-on-error=true
+                     -fail-level=error
 
   high-cwe:
     name: High CWE (22, 287, 327, 601, 862)
@@ -331,8 +331,8 @@ jobs:
           REVIEWDOG_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           semgrep --config "p/owasp-top-ten" \
-                  --json | \
-            reviewdog -f=semgrep \
+                  --sarif | \
+            reviewdog -f=sarif \
                      -name="High: OWASP/CWE" \
                      -reporter=github-pr-review \
                      -level=error

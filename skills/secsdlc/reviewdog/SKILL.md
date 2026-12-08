@@ -8,7 +8,7 @@ description: >
   (3) Consolidating multiple tool outputs into actionable review comments, (4) Enforcing
   secure coding standards in CI/CD pipelines, (5) Providing inline security annotations
   during development.
-version: 0.1.0
+version: 0.2.0
 maintainer: asrour
 category: secsdlc
 tags: [code-review, ci-cd, automation, security-feedback, pull-request, linting, sast-integration]
@@ -44,13 +44,13 @@ enabling seamless security feedback during code review.
 
 ```bash
 # Install reviewdog
-go install github.com/reviewdog/reviewdog/cmd/reviewdog@latest
+go install github.com/reviewdog/reviewdog/cmd/reviewdog@v0.21.3
 
 # Run a security scanner and pipe to reviewdog
-bandit -r . -f json | reviewdog -f=bandit -reporter=github-pr-review
+bandit -r . -f sarif | reviewdog -f=sarif -reporter=github-pr-review
 
 # Or use with Semgrep
-semgrep --config=auto --json | reviewdog -f=semgrep -reporter=local
+semgrep --config=auto --sarif | reviewdog -f=sarif -reporter=local
 ```
 
 ### GitHub Actions integration:
@@ -62,7 +62,7 @@ semgrep --config=auto --json | reviewdog -f=semgrep -reporter=local
   env:
     REVIEWDOG_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   run: |
-    bandit -r . -f json | reviewdog -f=bandit -reporter=github-pr-review
+    bandit -r . -f sarif | reviewdog -f=sarif -reporter=github-pr-review
 ```
 
 ## Core Workflow
@@ -73,7 +73,7 @@ Install reviewdog in your CI environment or locally:
 
 ```bash
 # Via Go
-go install github.com/reviewdog/reviewdog/cmd/reviewdog@latest
+go install github.com/reviewdog/reviewdog/cmd/reviewdog@v0.21.3
 
 # Via Homebrew (macOS/Linux)
 brew install reviewdog
@@ -116,12 +116,12 @@ jobs:
           REVIEWDOG_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           pip install bandit
-          bandit -r . -f json | \
-            reviewdog -f=bandit \
+          bandit -r . -f sarif | \
+            reviewdog -f=sarif \
                      -name="Bandit SAST" \
                      -reporter=github-pr-review \
                      -filter-mode=added \
-                     -fail-on-error
+                     -fail-level=error
 ```
 
 **GitLab CI Example:**
@@ -130,8 +130,8 @@ security_review:
   stage: test
   script:
     - pip install bandit reviewdog
-    - bandit -r . -f json |
-        reviewdog -f=bandit
+    - bandit -r . -f sarif |
+        reviewdog -f=sarif
                  -reporter=gitlab-mr-discussion
                  -filter-mode=diff_context
   only:
@@ -150,7 +150,7 @@ reviewdog -filter-mode=diff_context
 reviewdog -filter-mode=added
 
 # Fail the build if findings are present
-reviewdog -fail-on-error
+reviewdog -fail-level=error
 
 # Set severity threshold
 reviewdog -level=warning
@@ -188,7 +188,7 @@ Reviewdog posts findings as inline comments on the pull request:
   - Supports compliance reporting through CI/CD artifacts
 
 - **Safe Defaults**:
-  - Use `fail-on-error` to block PRs with security findings
+  - Use `-fail-level=error` to block PRs with security findings
   - Enable `filter-mode=added` to catch new vulnerabilities
   - Configure severity thresholds appropriate to your risk tolerance
 
@@ -196,8 +196,8 @@ Reviewdog posts findings as inline comments on the pull request:
 
 ### Scripts (`scripts/`)
 
-- `setup_reviewdog.py` - Automated reviewdog installation and CI configuration generator
-- `run_security_suite.sh` - Runs multiple security scanners through reviewdog
+- `setup_reviewdog.py` - Installs a pinned reviewdog release verified against `checksums.txt`; generates GitHub Actions (SHA-pinned) or GitLab CI configs that feed SARIF to reviewdog
+- `run_security_suite.sh` - Runs Bandit, Semgrep, Gitleaks (redacted), Hadolint, ShellCheck and Checkov through reviewdog via SARIF/checkstyle; exits 1 on blocking findings or tool failures
 
 ### References (`references/`)
 
@@ -223,13 +223,13 @@ Run multiple security tools and aggregate results in a single review:
 # Run comprehensive security scan
 
 # Python security
-bandit -r . -f json | reviewdog -f=bandit -name="Python SAST" -reporter=github-pr-review &
+bandit -r . -f sarif | reviewdog -f=sarif -name="Python SAST" -reporter=github-pr-review &
 
 # Secrets detection
-gitleaks detect --report-format json | reviewdog -f=gitleaks -name="Secret Scan" -reporter=github-pr-review &
+gitleaks git --redact --exit-code 0 --report-format sarif --report-path - | reviewdog -f=sarif -name="Secret Scan" -reporter=github-pr-review &
 
 # IaC security
-checkov -d . -o json | reviewdog -f=checkov -name="IaC Security" -reporter=github-pr-review &
+checkov -d . -o sarif | reviewdog -f=sarif -name="IaC Security" -reporter=github-pr-review &
 
 wait
 ```
@@ -241,13 +241,13 @@ Block PRs based on severity thresholds:
 ```yaml
 - name: Critical findings - Block PR
   run: |
-    semgrep --config=p/security-audit --severity=ERROR --json | \
-      reviewdog -f=semgrep -level=error -fail-on-error -reporter=github-pr-review
+    semgrep --config=p/security-audit --severity=ERROR --sarif | \
+      reviewdog -f=sarif -level=error -fail-level=error -reporter=github-pr-review
 
 - name: Medium findings - Comment only
   run: |
-    semgrep --config=p/security-audit --severity=WARNING --json | \
-      reviewdog -f=semgrep -level=warning -reporter=github-pr-review
+    semgrep --config=p/security-audit --severity=WARNING --sarif | \
+      reviewdog -f=sarif -level=warning -reporter=github-pr-review
 ```
 
 ### Pattern 3: Differential Security Scanning
@@ -256,7 +256,7 @@ Only flag new security issues introduced in the current PR:
 
 ```bash
 # Only show findings in newly added code
-reviewdog -filter-mode=added -fail-on-error
+reviewdog -filter-mode=added -fail-level=error
 
 # Show findings in modified context (added + surrounding lines)
 reviewdog -filter-mode=diff_context
@@ -269,7 +269,7 @@ Integrate custom security policies using grep or custom parsers:
 ```bash
 # Check for prohibited patterns
 grep -nH -R "eval(" . --include="*.py" | \
-  reviewdog -f=grep -name="Dangerous Functions" -reporter=github-pr-review
+  reviewdog -efm="%f:%l:%m" -name="Dangerous Functions" -reporter=github-pr-review
 
 # Custom JSON parser
 ./custom_security_scanner.py --json | \
@@ -345,20 +345,20 @@ grep -nH -R "eval(" . --include="*.py" | \
 ```yaml
 runner:
   bandit:
-    cmd: bandit -r . -f json
-    format: bandit
+    cmd: bandit -r . -f sarif
+    format: sarif
     name: Python Security
     level: warning
 
   semgrep:
-    cmd: semgrep --config=auto --json
-    format: semgrep
+    cmd: semgrep --config=auto --sarif
+    format: sarif
     name: Multi-language SAST
     level: error
 
   gitleaks:
-    cmd: gitleaks detect --report-format json
-    format: gitleaks
+    cmd: gitleaks git --redact --exit-code 0 --report-format sarif --report-path -
+    format: sarif
     name: Secret Detection
     level: error
 ```
@@ -369,11 +369,11 @@ Map findings to OWASP Top 10 and CWE:
 
 ```bash
 # Semgrep with OWASP ruleset
-semgrep --config "p/owasp-top-ten" --json | \
-  reviewdog -f=semgrep -name="OWASP Top 10" -reporter=github-pr-review
+semgrep --config "p/owasp-top-ten" --sarif | \
+  reviewdog -f=sarif -name="OWASP Top 10" -reporter=github-pr-review
 
 # Include CWE references in comments
-reviewdog -f=semgrep -name="CWE Analysis" -reporter=github-pr-review
+reviewdog -f=sarif -name="CWE Analysis" -reporter=github-pr-review
 ```
 
 ## References
