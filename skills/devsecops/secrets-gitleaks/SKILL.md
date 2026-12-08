@@ -8,7 +8,7 @@ description: >
   into CI/CD pipelines, (4) Auditing codebases for compliance violations (PCI-DSS, SOC2, GDPR),
   (5) Establishing baseline secret detection and tracking new exposures, (6) Remediating
   historical secret exposures in git history.
-version: 0.1.0
+version: 0.2.0
 maintainer: SirAppSec
 category: devsecops
 tags: [secrets, gitleaks, secret-scanning, devsecops, ci-cd, credentials, api-keys, compliance]
@@ -36,16 +36,16 @@ Scan current repository for secrets:
 ```bash
 # Install gitleaks
 brew install gitleaks  # macOS
-# or: docker pull zricethezav/gitleaks:latest
+# or: docker pull ghcr.io/gitleaks/gitleaks:v8.30.1  (pin a version; verify release checksums)
 
-# Scan current git repository
-gitleaks detect -v
+# Scan current git repository (history)
+gitleaks git -v --redact
 
-# Scan specific directory
-gitleaks detect --source /path/to/code -v
+# Scan a directory's files (no git history)
+gitleaks dir /path/to/code -v --redact
 
-# Generate report
-gitleaks detect --report-path gitleaks-report.json --report-format json
+# Generate a redacted report (never store raw secrets in reports)
+gitleaks git --redact --report-path gitleaks-report.json --report-format json
 ```
 
 ## Core Workflows
@@ -56,16 +56,16 @@ Scan existing repositories to identify exposed secrets:
 
 ```bash
 # Full repository scan with verbose output
-gitleaks detect -v --source /path/to/repo
+gitleaks git -v --redact /path/to/repo
 
 # Scan with custom configuration
-gitleaks detect --config .gitleaks.toml -v
+gitleaks git --config .gitleaks.toml -v --redact
 
 # Generate JSON report for further analysis
-gitleaks detect --report-path findings.json --report-format json
+gitleaks git --redact --report-path findings.json --report-format json
 
 # Generate SARIF report for GitHub/GitLab integration
-gitleaks detect --report-path findings.sarif --report-format sarif
+gitleaks git --redact --report-path findings.sarif --report-format sarif
 ```
 
 **When to use**: Initial security audit, compliance checks, incident response.
@@ -78,16 +78,16 @@ Prevent secrets from being committed in the first place:
 # Install pre-commit hook (run in repository root)
 cat << 'EOF' > .git/hooks/pre-commit
 #!/bin/sh
-gitleaks protect --verbose --redact --staged
+gitleaks git --pre-commit --staged --redact --verbose
 EOF
 
 chmod +x .git/hooks/pre-commit
 ```
 
-Use the bundled script for automated hook installation:
+Use the bundled script for automated hook installation (backs up any existing hook with `--force`):
 
 ```bash
-./scripts/install_precommit.sh
+./scripts/install_precommit.sh [--config .gitleaks.toml] [--force]
 ```
 
 **When to use**: Developer workstation setup, team onboarding, mandatory security controls.
@@ -115,10 +115,12 @@ jobs:
 
 ```yaml
 gitleaks:
-  image: zricethezav/gitleaks:latest
+  image:
+    name: ghcr.io/gitleaks/gitleaks:v8.30.1
+    entrypoint: [""]
   stage: test
   script:
-    - gitleaks detect --report-path gitleaks.json --report-format json --verbose
+    - gitleaks git --redact --report-path gitleaks.json --report-format json --verbose
   artifacts:
     paths:
       - gitleaks.json
@@ -133,11 +135,11 @@ gitleaks:
 Establish security baseline and track only new secrets:
 
 ```bash
-# Create initial baseline
-gitleaks detect --report-path baseline.json --report-format json
+# Create a redacted baseline (rotate every secret in it before accepting it)
+./scripts/baseline_manager.py create --output baseline.json
 
-# Subsequent scans detect only new secrets
-gitleaks detect --baseline-path baseline.json --report-path new-findings.json -v
+# Subsequent scans report only new secrets (exit 1 when there are any)
+./scripts/baseline_manager.py scan --baseline baseline.json --output new-findings.json
 ```
 
 **When to use**: Legacy codebase remediation, phased rollout, compliance tracking.
@@ -214,9 +216,9 @@ Log the following for compliance and incident response:
 
 ### Scripts (`scripts/`)
 
-- `install_precommit.sh` - Automated pre-commit hook installation with configuration prompts
-- `scan_and_report.py` - Comprehensive scanning with multiple output formats and severity classification
-- `baseline_manager.py` - Baseline creation, comparison, and incremental scan management
+- `install_precommit.sh` - Installs a redacting `gitleaks git --pre-commit --staged` hook; refuses to overwrite an existing hook without `--force` (backed up)
+- `scan_and_report.py` - Redacted scans and JSON/CSV/Markdown reports with severity and CWE mapping; author name/e-mail only with `--include-author`; exits 0 clean, 1 leaks, 2 error
+- `baseline_manager.py` - Redacted baselines in Gitleaks' native format (usable with `--baseline-path`), comparison, incremental scans, merging
 
 ### References (`references/`)
 
@@ -246,7 +248,7 @@ git clone --mirror https://github.com/org/repo.git audit-repo
 cd audit-repo
 
 # 2. Run comprehensive scan
-gitleaks detect --report-path audit-report.json --report-format json -v
+gitleaks git --redact --report-path audit-report.json --report-format json -v
 
 # 3. Generate human-readable report
 ./scripts/scan_and_report.py --input audit-report.json --format markdown --output audit-report.md
@@ -290,22 +292,22 @@ Progressive secret detection in continuous integration:
 # 1. Check if baseline exists
 if [ -f ".gitleaks-baseline.json" ]; then
   # Incremental scan - only new secrets
-  gitleaks detect \
+  gitleaks git --redact \
     --baseline-path .gitleaks-baseline.json \
     --report-path new-findings.json \
     --report-format json \
     --exit-code 1  # Fail on new secrets
 else
   # Initial scan - create baseline
-  gitleaks detect \
+  gitleaks git --redact \
     --report-path .gitleaks-baseline.json \
     --report-format json \
-    --exit-code 0  # Don't fail on first scan
+    --exit-code 0  # Don't fail on first scan; review and rotate before committing the baseline
 fi
 
 # 2. Generate SARIF for GitHub Security tab
 if [ -f "new-findings.json" ] && [ -s "new-findings.json" ]; then
-  gitleaks detect \
+  gitleaks git --redact \
     --baseline-path .gitleaks-baseline.json \
     --report-path results.sarif \
     --report-format sarif
@@ -334,7 +336,7 @@ secretGroup = 2
 tags = ["password", "database", "acme-internal"]
 
 # Test custom rules
-# gitleaks detect --config .gitleaks.toml -v
+# gitleaks git --config .gitleaks.toml -v --redact
 ```
 
 ## Integration Points
@@ -389,8 +391,8 @@ tags = ["password", "database", "acme-internal"]
 **Symptoms**: Scans taking excessive time (>10 minutes), high memory usage
 
 **Solution**:
-1. Use `--log-opts` to limit git history: `gitleaks detect --log-opts="--since=2024-01-01"`
-2. Scan specific branches: `gitleaks detect --log-opts="origin/main"`
+1. Use `--log-opts` to limit git history: `gitleaks git --redact --log-opts="--since=2024-01-01"`
+2. Scan specific branches: `gitleaks git --redact --log-opts="origin/main"`
 3. Use baseline approach to scan only recent changes
 4. Consider shallow clone for initial scans: `git clone --depth=1000`
 5. Parallelize scans across multiple branches or subdirectories
@@ -402,7 +404,7 @@ tags = ["password", "database", "acme-internal"]
 **Solution**:
 1. Add inline comment to bypass hook: `# gitleaks:allow`
 2. Update `.gitleaks.toml` allowlist for the specific pattern
-3. Use `--redact` to safely review findings: `gitleaks protect --staged --redact`
+3. Use `--redact` to safely review findings: `gitleaks git --pre-commit --staged --redact`
 4. Temporary bypass (use with caution): `git commit --no-verify`
 5. Review with security team if pattern is genuinely needed
 
@@ -434,7 +436,7 @@ tags = ["password", "database", "acme-internal"]
    regex = '''your-pattern-here'''
    secretGroup = 1  # Capture group containing actual secret
    ```
-3. Test pattern: `gitleaks detect --config .gitleaks.toml -v --no-git`
+3. Test pattern: `gitleaks dir . --config .gitleaks.toml -v`
 4. Consider entropy threshold if pattern is ambiguous:
    ```toml
    [[rules.Entropies]]
