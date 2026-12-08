@@ -7,7 +7,7 @@ description: >
   HIPAA, and SOC2 benchmarks, (3) Detecting secrets and hardcoded credentials in IaC, (4) Implementing
   policy-as-code in CI/CD pipelines, (5) Generating compliance reports with remediation guidance for
   cloud security posture management.
-version: 0.2.2
+version: 0.2.3
 maintainer: SirAppSec
 category: devsecops
 tags: [iac, checkov, terraform, kubernetes, cloudformation, compliance, policy-as-code, cloud-security]
@@ -345,78 +345,7 @@ See `assets/` directory for complete CI/CD templates.
 
 ## Framework-Specific Workflows
 
-### Terraform
-
-**Scan Terraform with Variable Files:**
-
-```bash
-# Scan with tfvars
-checkov -d ./terraform --var-file ./terraform.tfvars
-
-# Download and scan external modules
-checkov -d ./terraform --download-external-modules true
-
-# Skip Terraform plan files
-checkov -d ./terraform --skip-path terraform.tfstate
-```
-
-**Common Terraform Checks:**
-- CKV_AWS_19: Ensure S3 bucket has server-side encryption
-- CKV_AWS_21: Ensure S3 bucket has versioning enabled
-- CKV_AWS_23: Ensure Security Group ingress is not open to 0.0.0.0/0
-- CKV_AWS_40: Ensure IAM policies don't use wildcard actions
-- CKV_AWS_61: Ensure RDS database has encryption at rest enabled
-
-### Kubernetes
-
-**Scan Kubernetes Manifests:**
-
-```bash
-# Scan all YAML manifests
-checkov -d ./k8s --framework kubernetes
-
-# Scan Helm chart
-checkov -d ./helm-chart --framework helm
-
-# Scan kustomize output
-kustomize build ./overlay/prod | checkov -f - --framework kubernetes
-```
-
-**Common Kubernetes Checks:**
-- CKV_K8S_8: Ensure Liveness Probe is configured
-- CKV_K8S_10: Ensure CPU requests are set
-- CKV_K8S_11: Ensure CPU limits are set
-- CKV_K8S_14: Ensure container image is not latest
-- CKV_K8S_16: Ensure container is not privileged
-- CKV_K8S_22: Ensure read-only root filesystem
-- CKV_K8S_28: Ensure container capabilities are minimized
-
-### CloudFormation
-
-**Scan CloudFormation Templates:**
-
-```bash
-# Scan CloudFormation template
-checkov -f ./cloudformation/stack.yaml --framework cloudformation
-
-# Scan AWS SAM template
-checkov -f ./sam-template.yaml --framework serverless
-```
-
-### Dockerfile
-
-**Scan Dockerfiles for Security Issues:**
-
-```bash
-# Scan Dockerfile
-checkov -f ./Dockerfile --framework dockerfile
-
-# Common issues detected:
-# - Running as root user
-# - Using :latest tag
-# - Missing HEALTHCHECK
-# - Exposing sensitive ports
-```
+See `references/framework_specific_workflows.md` for framework-specific workflows.
 
 ## Baseline and Drift Detection
 
@@ -498,160 +427,15 @@ checkov -d ./terraform --framework secrets
 
 ## Common Patterns
 
-### Pattern 1: Progressive Compliance Adoption
-
-Gradually increase security posture:
-
-```bash
-# Phase 1: Scan without failing (awareness)
-checkov -d ./terraform --soft-fail
-
-# Phase 2: Fail only on CRITICAL issues
-checkov -d ./terraform --hard-fail-on CRITICAL
-
-# Phase 3: Fail on CRITICAL and HIGH
-checkov -d ./terraform --hard-fail-on CRITICAL,HIGH
-
-# Phase 4: Full enforcement with baseline
-checkov -d ./terraform --baseline .checkov.baseline
-```
-
-### Pattern 2: Multi-Framework Infrastructure
-
-Scan complete infrastructure stack:
-
-```bash
-# Use bundled script for comprehensive scanning
-python3 scripts/checkov_scan.py \
-  --infrastructure-dir ./infrastructure \
-  --frameworks terraform,kubernetes,dockerfile \
-  --output-dir ./security-reports \
-  --checks CKV_AWS_19,CKV_AWS_21,CKV_K8S_16
-```
-
-### Pattern 3: Policy-as-Code Repository
-
-Maintain centralized policy repository:
-
-```
-policies/
-├── custom_checks/
-│   ├── aws/
-│   │   ├── require_encryption.py
-│   │   └── require_tags.py
-│   ├── kubernetes/
-│   │   └── require_psp.py
-├── .checkov.yaml          # Global config
-└── suppression_list.txt   # Approved suppressions
-```
-
-### Pattern 4: Compliance-Driven Scanning
-
-Focus on specific compliance requirements:
-
-```bash
-# CIS AWS Foundations Benchmark
-checkov -d ./terraform --check CIS_AWS
-
-# PCI-DSS compliance
-checkov -d ./terraform --framework terraform \
-  --check CKV_AWS_19,CKV_AWS_21,CKV_AWS_61 \
-  -o json --output-file-path ./pci-dss-report
-
-# HIPAA compliance
-checkov -d ./terraform --framework terraform \
-  --compact --check CKV_AWS_17,CKV_AWS_19,CKV_AWS_61,CKV_AWS_93
-```
+See `references/common_patterns.md` for common patterns.
 
 ## Integration Points
 
-- **CI/CD**: GitHub Actions, GitLab CI, Jenkins, Azure DevOps, CircleCI, Bitbucket Pipelines
-- **Version Control**: Pre-commit hooks, pull request checks, branch protection rules
-- **Cloud Platforms**: AWS, Azure, GCP, OCI, Alibaba Cloud
-- **IaC Tools**: Terraform, Terragrunt, CloudFormation, ARM, Pulumi
-- **Container Orchestration**: Kubernetes, OpenShift, EKS, GKE, AKS
-- **Policy Engines**: OPA (Open Policy Agent), Sentinel
-- **Security Platforms**: Prisma Cloud, Bridgecrew Platform
-- **SIEM/Logging**: Export findings to Splunk, Elasticsearch, CloudWatch
+See `references/integration_points.md` for integration points.
 
 ## Troubleshooting
 
-### Issue: Too Many Findings Overwhelming Team
-
-**Solution**: Use progressive adoption with baselines:
-
-```bash
-# Create baseline with current state
-checkov -d ./terraform --create-baseline
-
-# Only fail on new issues
-checkov -d ./terraform --baseline .checkov.baseline --soft-fail-on LOW,MEDIUM
-```
-
-### Issue: False Positives for Legitimate Use Cases
-
-**Solution**: Use inline suppressions with justification:
-
-```hcl
-# Provide clear business justification
-resource "aws_security_group" "allow_office" {
-  # checkov:skip=CKV_AWS_23:Office IP range needs SSH access for developers
-  ingress {
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = ["203.0.113.0/24"]  # Office IP range
-  }
-}
-```
-
-### Issue: Scan Takes Too Long
-
-**Solution**: Optimize scan scope:
-
-```bash
-# Skip unnecessary paths
-checkov -d ./terraform \
-  --skip-path .terraform/ \
-  --skip-path modules/vendor/ \
-  --skip-framework secrets
-
-# Use compact output
-checkov -d ./terraform --compact --quiet
-```
-
-### Issue: Custom Policies Not Loading
-
-**Solution**: Verify policy structure and loading:
-
-```bash
-# Check policy syntax
-python3 custom_checks/my_policy.py
-
-# Ensure proper directory structure
-checkov -d ./terraform \
-  --external-checks-dir ./custom_checks \
-  --list
-
-# Debug with verbose output
-checkov -d ./terraform --external-checks-dir ./custom_checks -v
-```
-
-### Issue: Integration with Private Terraform Modules
-
-**Solution**: Configure module access:
-
-```bash
-# Set up Terraform credentials
-export TF_TOKEN_app_terraform_io="your-token"
-
-# Download external modules
-checkov -d ./terraform --download-external-modules true
-
-# Or scan after terraform init
-cd ./terraform && terraform init
-checkov -d .
-```
+See `references/troubleshooting.md` for troubleshooting.
 
 ## References
 

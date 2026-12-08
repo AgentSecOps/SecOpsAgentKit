@@ -8,7 +8,7 @@ description: >
   (4) Validating compliance with CIS Docker Benchmark requirements, (5) Integrating shift-left
   container security into developer workflows, (6) Providing remediation guidance for insecure
   Dockerfile instructions.
-version: 0.2.2
+version: 0.2.3
 maintainer: SirAppSec
 category: devsecops
 tags: [docker, hadolint, dockerfile, container-security, cis-benchmark, linting, ci-cd]
@@ -442,143 +442,11 @@ gh pr comment --body-file pr-comment.md
 
 ## Troubleshooting
 
-### Issue: Too Many False Positives
-
-**Symptoms**: Legitimate patterns flagged (legacy Dockerfiles, specific use cases)
-
-**Solution**:
-```yaml
-# Create .hadolint.yaml
-ignored:
-  - DL3059  # Multiple RUN instructions (valid for complex builds)
-
-# Or use inline ignores
-# hadolint ignore=DL3008
-RUN apt-get update && apt-get install -y curl
-```
-
-
-### Issue: Base Image Registry Not Trusted
-
-**Symptoms**: Error about untrusted registry even for legitimate images
-
-**Solution**:
-```yaml
-# Add to .hadolint.yaml
-trustedRegistries:
-  - mycompany.azurecr.io
-  - gcr.io/my-project
-  - docker.io/library
-```
-
-### Issue: ShellCheck Warnings in RUN Instructions
-
-**Symptoms**: SC2086, SC2046 warnings from ShellCheck integration
-
-**Solution**:
-```dockerfile
-# Bad: Unquoted variables
-RUN echo $MY_VAR > file.txt
-
-# Good: Quoted variables
-RUN echo "$MY_VAR" > file.txt
-
-# Or disable specific ShellCheck rule
-# hadolint ignore=DL4006
-RUN echo $MY_VAR > file.txt
-```
-
-
-### Issue: Multi-Stage Build Not Recognized
-
-**Symptoms**: Errors about missing USER instruction despite proper multi-stage setup
-
-**Solution**:
-```dockerfile
-# Ensure each stage has appropriate USER
-FROM node:18 AS builder
-# Build operations...
-
-FROM node:18-alpine AS runtime
-USER node  # Add USER in final stage
-CMD ["node", "app.js"]
-```
-
-### Issue: CI Pipeline Failing on Warnings
-
-**Symptoms**: Build fails on low-severity issues
-
-**Solution**:
-```bash
-# Adjust failure threshold in CI
-hadolint --failure-threshold error Dockerfile
-
-# Or configure per-environment
-if [ "$CI_ENVIRONMENT" == "production" ]; then
-  hadolint --failure-threshold warning Dockerfile
-else
-  hadolint --failure-threshold error Dockerfile
-fi
-```
+See `references/troubleshooting.md` for troubleshooting.
 
 ## Advanced Configuration
 
-### Custom Rule Severity Override
-
-```yaml
-# .hadolint.yaml
-override:
-  error:
-    - DL3001  # Package versioning is critical
-    - DL3020  # COPY vs ADD is security-critical
-  warning:
-    - DL3059  # Multiple RUN is warning, not info
-  info:
-    - DL3008  # Downgrade apt-get pinning to info for dev images
-```
-
-### Inline Suppression
-
-```dockerfile
-# Suppress single rule for one instruction
-# hadolint ignore=DL3018
-RUN apk add --no-cache curl
-
-# Suppress multiple rules
-# hadolint ignore=DL3003,DL3009
-WORKDIR /tmp
-RUN apt-get update && apt-get install -y wget
-
-# Global suppression (use sparingly)
-# hadolint global ignore=DL3059
-```
-
-### Trusted Registry Enforcement
-
-```yaml
-# .hadolint.yaml
-trustedRegistries:
-  - docker.io/library      # Official images only
-  - gcr.io/distroless      # Google distroless
-  - cgr.dev/chainguard     # Chainguard images
-
-# This will error on:
-# FROM nginx:latest                    ❌ (docker.io/nginx)
-# FROM docker.io/library/nginx:latest  ✅ (trusted)
-```
-
-### Label Schema Validation
-
-```yaml
-# .hadolint.yaml
-label-schema:
-  maintainer: text
-  org.opencontainers.image.created: rfc3339
-  org.opencontainers.image.version: semver
-  org.opencontainers.image.vendor: text
-```
-
-Ensures Dockerfile LABELs conform to OCI image specification.
+See `references/advanced_configuration.md` for advanced configuration.
 
 ## References
 

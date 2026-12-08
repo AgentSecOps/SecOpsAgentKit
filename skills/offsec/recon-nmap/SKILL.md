@@ -7,7 +7,7 @@ description: >
   security vulnerabilities through NSE scripts, (4) Mapping network topology and firewall rules,
   (5) Performing compliance scanning for security assessments, (6) Validating network segmentation
   and access controls.
-version: 0.1.1
+version: 0.1.2
 maintainer: SirAppSec
 category: offsec
 tags: [reconnaissance, nmap, port-scanning, service-enumeration, network-security, osint]
@@ -408,206 +408,15 @@ Document all reconnaissance activities:
 
 ## Common Patterns
 
-### Pattern 1: External Perimeter Assessment
-
-```bash
-# Phase 1: Identify live hosts
-nmap -sn -PE -PS80,443 -PA3389 <external-network>/24 -oG - | awk '/Up$/{print $2}' > external_hosts.txt
-
-# Phase 2: Scan common external services
-nmap -Pn -sV -p 21,22,25,53,80,110,143,443,587,993,995,3389,8080,8443 -iL external_hosts.txt -oA external_scan
-
-# Phase 3: Vulnerability detection
-nmap -Pn -sV --script=vuln -p 21,22,25,80,443,3389,8080,8443 -iL external_hosts.txt -oA external_vulns
-
-# Phase 4: SSL/TLS security audit
-nmap -Pn -p 443,8443 --script=ssl-enum-ciphers,ssl-cert -iL external_hosts.txt -oA ssl_audit
-```
-
-### Pattern 2: Internal Network Mapping
-
-```bash
-# Phase 1: Fast host discovery
-nmap -sn -PR <internal-network>/24 -oG - | awk '/Up$/{print $2}' > internal_hosts.txt
-
-# Phase 2: Comprehensive port scan
-nmap -sV -p- -T4 -iL internal_hosts.txt -oA internal_full_scan
-
-# Phase 3: OS fingerprinting
-sudo nmap -O -iL internal_hosts.txt -oA internal_os_detection
-
-# Phase 4: Service enumeration
-nmap -sV --script=default,discovery -iL internal_hosts.txt -oA internal_services
-```
-
-### Pattern 3: Web Application Discovery
-
-```bash
-# Identify web servers
-nmap -p 80,443,8000,8080,8443 --open -oG - <target-network>/24 | grep 'open' | awk '{print $2}' > web_servers.txt
-
-# Enumerate web technologies
-nmap -sV -p 80,443,8080,8443 --script=http-enum,http-headers,http-methods,http-title,http-server-header -iL web_servers.txt -oA web_enum
-
-# Check for common web vulnerabilities
-nmap -p 80,443 --script=http-sql-injection,http-csrf,http-vuln-cve2017-5638 -iL web_servers.txt -oA web_vulns
-```
-
-### Pattern 4: SMB/CIFS Security Audit
-
-```bash
-# Enumerate SMB hosts
-nmap -p 445 --open <target-network>/24 -oG - | grep 'open' | awk '{print $2}' > smb_hosts.txt
-
-# SMB version and configuration
-nmap -p 445 --script=smb-protocols,smb-security-mode,smb-os-discovery -iL smb_hosts.txt -oA smb_enum
-
-# Check for SMB vulnerabilities
-nmap -p 445 --script=smb-vuln* -iL smb_hosts.txt -oA smb_vulns
-
-# Enumerate shares (authentication may be required)
-nmap -p 445 --script=smb-enum-shares,smb-enum-users -iL smb_hosts.txt -oA smb_shares
-```
-
-### Pattern 5: Database Server Discovery
-
-```bash
-# Scan for common database ports
-nmap -sV -p 1433,1521,3306,5432,5984,6379,9200,27017 <target-network>/24 -oA database_scan
-
-# MySQL enumeration
-nmap -p 3306 --script=mysql-info,mysql-databases,mysql-variables <target-ip>
-
-# PostgreSQL enumeration
-nmap -p 5432 --script=pgsql-brute <target-ip>
-
-# MongoDB enumeration
-nmap -p 27017 --script=mongodb-info,mongodb-databases <target-ip>
-
-# Redis enumeration
-nmap -p 6379 --script=redis-info <target-ip>
-```
+See `references/common_patterns.md` for common patterns.
 
 ## Integration Points
 
-### CI/CD Integration
-
-Automated security scanning in pipelines:
-
-```bash
-#!/bin/bash
-# ci_network_scan.sh - Continuous network security validation
-
-TARGET_NETWORK="$1"
-OUTPUT_DIR="scan_results/$(date +%Y%m%d_%H%M%S)"
-
-mkdir -p "$OUTPUT_DIR"
-
-# Quick security scan
-nmap -Pn -sV --script=vuln -p 21,22,25,80,443,3389,8080 \
-  "$TARGET_NETWORK" -oA "$OUTPUT_DIR/security_scan"
-
-# Parse results for critical findings
-if grep -i "VULNERABLE" "$OUTPUT_DIR/security_scan.nmap"; then
-  echo "CRITICAL: Vulnerabilities detected!"
-  exit 1
-fi
-
-echo "Security scan completed successfully"
-exit 0
-```
-
-### Security Tools Integration
-
-- **Metasploit Integration**: Import Nmap XML with `db_import`
-- **Vulnerability Scanners**: Feed Nmap results to Nessus, OpenVAS, Qualys
-- **SIEM Integration**: Parse Nmap output for security monitoring
-- **Asset Management**: Update CMDB with discovered hosts and services
-- **Shodan/Censys**: Validate external exposure findings
-
-### MITRE ATT&CK Mapping
-
-Map Nmap reconnaissance to ATT&CK framework:
-
-- **Reconnaissance**: T1595 (Active Scanning)
-  - T1595.001 (Scanning IP Blocks)
-  - T1595.002 (Vulnerability Scanning)
-- **Discovery**: T1046 (Network Service Scanning)
-- **Discovery**: T1040 (Network Sniffing)
-- **Credential Access**: T1110 (Brute Force) - when using NSE brute scripts
+See `references/integration_points.md` for integration points.
 
 ## Troubleshooting
 
-### Issue: No Results Despite Hosts Being Online
-
-**Causes**:
-- ICMP blocked by firewall
-- Host-based firewall dropping probes
-- Network ACLs filtering traffic
-
-**Solutions**:
-```bash
-# Skip ping, assume all hosts up
-nmap -Pn <target-ip>
-
-# Try TCP ping instead of ICMP
-nmap -PS80,443 -PA3389 <target-ip>
-
-# Try multiple discovery techniques
-nmap -PE -PS22,80,443 -PA3389 -PU53,161 <target-ip>
-```
-
-### Issue: Scan Too Slow
-
-**Solutions**:
-```bash
-# Increase timing template
-nmap -T4 <target-ip>
-
-# Scan fewer ports
-nmap -F <target-ip>  # Top 100 ports
-nmap --top-ports 1000 <target-ip>
-
-# Parallelize by splitting targets
-nmap -T4 192.168.1.1-50 &
-nmap -T4 192.168.1.51-100 &
-nmap -T4 192.168.1.101-150 &
-wait
-
-# Use masscan for very fast port scanning
-masscan -p 1-65535 --rate 10000 <target-network>/24
-```
-
-### Issue: False Positives in Vulnerability Scripts
-
-**Solutions**:
-- Manually verify findings with specific exploit tools
-- Check service version against CVE databases
-- Use `--version-intensity 9` for more accurate version detection
-- Run vulnerability-specific NSE scripts instead of broad categories
-- Cross-reference with authenticated vulnerability scanners
-
-### Issue: Getting Blocked by Firewall/IDS
-
-**Solutions**:
-```bash
-# Slow down scan
-nmap -T1 --scan-delay 1s <target-ip>
-
-# Fragment packets
-sudo nmap -f <target-ip>
-
-# Randomize scan order
-nmap --randomize-hosts -iL targets.txt
-
-# Use source port 53 (often allowed)
-nmap -g 53 <target-ip>
-
-# Split into smaller scans over time
-nmap -p 1-1000 <target-ip>
-# Wait several hours
-nmap -p 1001-2000 <target-ip>
-```
+See `references/troubleshooting.md` for troubleshooting.
 
 ## Defensive Considerations
 

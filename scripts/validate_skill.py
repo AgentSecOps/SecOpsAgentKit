@@ -37,6 +37,8 @@ VALID_CATEGORIES = {
 FORBIDDEN_FILES = {"README.md", "CHANGELOG.md", "INSTALLATION.md"}
 PLACEHOLDERS = ["TODO", "FIXME", "your-github-username"]
 KEBAB_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+# GitHub usernames: alphanumerics and single hyphens, max 39 characters
+GITHUB_USER_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$")
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+$")
 # The validator resolves local references/ paths wherever they appear in
 # SKILL.md (Markdown links, inline code, or prose). External URLs and in-page
@@ -44,7 +46,7 @@ SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+$")
 REFERENCE_PATH_RE = re.compile(
     r"(?<![\w./#-])(?:\./)?references/[A-Za-z0-9._-][A-Za-z0-9._/-]*"
 )
-MAX_SKILL_LINES = 750
+MAX_SKILL_LINES = 500
 MIN_DESCRIPTION_LEN = 100
 
 REPO_ROOT = Path(__file__).parent.parent
@@ -136,6 +138,14 @@ def check_name(fm: dict) -> list[CheckResult]:
     if not KEBAB_RE.match(name):
         return [_fail("name_kebab_case", f"name '{name}' is not kebab-case")]
     return [_pass("name_kebab_case", f"name '{name}' is kebab-case")]
+
+
+def check_maintainer(fm: dict) -> list[CheckResult]:
+    maintainer = str(fm.get("maintainer", ""))
+    if not GITHUB_USER_RE.match(maintainer):
+        return [_fail("maintainer_format",
+                      f"maintainer '{maintainer}' must be a GitHub username (no e-mail or URL)")]
+    return [_pass("maintainer_format", f"maintainer '{maintainer}'")]
 
 
 def check_category(fm: dict) -> list[CheckResult]:
@@ -286,6 +296,7 @@ def validate_skill(skill_dir: Path) -> tuple[list[CheckResult], bool]:
         results.extend(check_required_fields(fm))
         results.extend(check_description(fm))
         results.extend(check_name(fm))
+        results.extend(check_maintainer(fm))
         results.extend(check_category(fm))
         results.extend(check_version(fm))
 
