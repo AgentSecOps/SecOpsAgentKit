@@ -9,7 +9,7 @@ description: >
   architecture for security threats across trust boundaries, (5) Producing threat reports
   with STRIDE categories and mitigation recommendations, (6) Maintaining threat models
   as code for version control and automation.
-version: 0.1.1
+version: 0.1.2
 maintainer: SirAppSec
 category: threatmodel
 tags: [threat-modeling, stride, dfd, security-architecture, pytm, appsec, risk-analysis]
@@ -175,10 +175,10 @@ jobs:
   threat-model:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.10'
 
@@ -191,7 +191,7 @@ jobs:
         run: python threat_model.py
 
       - name: Upload DFD diagram
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: threat-model-dfd
           path: '*.png'

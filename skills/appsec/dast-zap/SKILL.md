@@ -6,7 +6,7 @@ description: >
   applications and APIs, (2) Detecting vulnerabilities like XSS, SQL injection, and authentication flaws in deployed
   applications, (3) Automating security scans in CI/CD pipelines with Docker containers, (4) Conducting authenticated
   testing with session management, (5) Generating security reports with OWASP and CWE mappings for compliance.
-version: 0.2.1
+version: 0.2.2
 maintainer: SirAppSec
 category: appsec
 tags: [dast, zap, web-security, owasp, vulnerability-scanning, api-testing, penetration-testing]
@@ -35,7 +35,7 @@ scanning, API testing capabilities, and seamless CI/CD integration for runtime s
 Run a quick passive security scan:
 
 ```bash
-docker run --rm -v "$(pwd):/zap/wrk/:rw" -t zaproxy/zap-stable zap-baseline.py -t https://target-app.com -r baseline-report.html
+docker run --rm -v "$(pwd):/zap/wrk/:rw" -t zaproxy/zap-stable zap-baseline.py -t https://target-app.example -r baseline-report.html
 ```
 
 ### Full Active Scan (Docker)
@@ -43,7 +43,7 @@ docker run --rm -v "$(pwd):/zap/wrk/:rw" -t zaproxy/zap-stable zap-baseline.py -
 Perform comprehensive active vulnerability testing:
 
 ```bash
-docker run --rm -v "$(pwd):/zap/wrk/:rw" -t zaproxy/zap-stable zap-full-scan.py -t https://target-app.com -r full-scan-report.html
+docker run --rm -v "$(pwd):/zap/wrk/:rw" -t zaproxy/zap-stable zap-full-scan.py -t https://target-app.example -r full-scan-report.html
 ```
 
 ### API Scan with OpenAPI Spec
@@ -54,7 +54,7 @@ Test APIs using OpenAPI/Swagger specification:
 docker run --rm -v "$(pwd):/zap/wrk/:rw" -t zaproxy/zap-stable zap-api-scan.py \
   -t /zap/wrk/openapi-spec.yaml \
   -f openapi \
-  -O https://api.target.com \
+  -O https://api.target.example \
   -r api-report.html
 ```
 
@@ -66,7 +66,7 @@ Identify the target application URL and define scope:
 
 ```bash
 # Set target URL
-TARGET_URL="https://target-app.com"
+TARGET_URL="https://target-app.example"
 
 # For authenticated scans, prepare authentication context
 # See references/authentication_guide.md for detailed setup
@@ -129,12 +129,12 @@ Scan REST, GraphQL, and SOAP APIs:
 docker run --rm -v "$(pwd):/zap/wrk/:rw" -t zaproxy/zap-stable zap-api-scan.py \
   -t /zap/wrk/openapi.yaml \
   -f openapi \
-  -O https://api.target.com \
+  -O https://api.target.example \
   -r api-report.html
 
 # GraphQL API scan
 docker run --rm -v "$(pwd):/zap/wrk/:rw" -t zaproxy/zap-stable zap-api-scan.py \
-  -t https://api.target.com/graphql \
+  -t https://api.target.example/graphql \
   -f graphql \
   --schema /zap/wrk/schema.graphql \
   -r graphql-report.html
@@ -204,12 +204,12 @@ jobs:
     name: OWASP ZAP Baseline Scan
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: ZAP Baseline Scan
-        uses: zaproxy/action-baseline@v0.7.0
+        uses: zaproxy/action-baseline@de8ad967d3548d44ef623df22cf95c3b0baf8b25 # v0.15.0
         with:
-          target: 'https://staging.target-app.com'
+          target: 'https://staging.target-app.example'
           rules_file_name: '.zap/rules.tsv'
           cmd_options: '-a'
 ```
@@ -300,13 +300,13 @@ Prioritize API security testing:
 ```bash
 # 1. Test API endpoints from the specification (-O overrides the host in the spec)
 python3 scripts/zap_api_scan.py --format openapi --spec openapi.yaml \
-  --target https://api.target.com --confirm-authorized
+  --target https://api.target.example --confirm-authorized
 
 # 2. Run active scan on discovered API endpoints
 # (ZAP automatically includes spidered API routes)
 
 # 3. Test authentication flows
-python3 scripts/zap_auth_scanner.py --target https://api.target.com --auth-type bearer --token-env API_TOKEN --confirm-authorized
+python3 scripts/zap_auth_scanner.py --target https://api.target.example --auth-type bearer --token-env API_TOKEN --confirm-authorized
 ```
 
 ### Pattern 3: Authenticated Web Application Testing
@@ -319,7 +319,7 @@ Test complete application including protected areas:
 
 # 2. Run authenticated scan as the context user
 python3 scripts/zap_auth_scanner.py \
-  --target https://app.target.com \
+  --target https://app.target.example \
   --auth-type form \
   --context-file app.context \
   --context-user testuser \
@@ -335,7 +335,7 @@ Implement ZAP as a security gate in deployment pipelines:
 
 ```bash
 # Exit codes: 0 pass, 1 FAIL alerts, 2 WARN alerts, 3 scan error
-RULES_FILE=.zap/rules.tsv scripts/zap_baseline_scan.sh https://staging.target.com
+RULES_FILE=.zap/rules.tsv scripts/zap_baseline_scan.sh https://staging.target.example
 # Print pinned GitHub Actions / GitLab / Jenkins examples
 scripts/ci_integration.sh github
 ```
@@ -390,7 +390,7 @@ For JavaScript-heavy applications, use AJAX spider or Automation Framework.
 
 # Generate rules file to suppress false positives
 # Format: alert_id  URL_pattern  parameter  CWE_id  WARN|IGNORE|FAIL
-echo "10202  https://target.com/static/.*  .*  798  IGNORE" >> .zap/rules.tsv
+echo "10202  https://target.example/static/.*  .*  798  IGNORE" >> .zap/rules.tsv
 
 docker run --rm -v "$(pwd):/zap/wrk/:rw" -t zaproxy/zap-stable zap-baseline.py -t $TARGET_URL -c .zap/rules.tsv
 ```

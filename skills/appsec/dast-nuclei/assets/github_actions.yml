@@ -37,21 +37,23 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
 
       - name: Run Nuclei Scan
         id: nuclei
-        uses: projectdiscovery/nuclei-action@main
+        uses: projectdiscovery/nuclei-action@cc153d0541e1adf8a42bbe31c0a4fb2376147538 # v3.1.1
         with:
-          target: ${{ github.event.inputs.target_url || env.TARGET_URL }}
-          severity: ${{ github.event.inputs.severity || env.SEVERITY }}
-          templates: ${{ env.TEMPLATE_TAGS }}
-          output: nuclei-results.jsonl
+          # workflow_dispatch inputs come from users with write access; keep them trusted
+          args: >-
+            -u ${{ github.event.inputs.target_url || env.TARGET_URL }}
+            -severity ${{ github.event.inputs.severity || env.SEVERITY }}
+            -tags ${{ env.TEMPLATE_TAGS }}
+            -jsonl-export nuclei-results.jsonl
 
       - name: Parse Nuclei Results
         if: always()
@@ -90,14 +92,14 @@ jobs:
 
       - name: Upload SARIF file
         if: always()
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: nuclei.sarif
           category: nuclei
 
       - name: Upload Artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nuclei-scan-results
           path: |
@@ -108,7 +110,7 @@ jobs:
 
       - name: Comment on PR
         if: github.event_name == 'pull_request' && always()
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
         with:
           script: |
             const critical = '${{ steps.nuclei.outputs.critical || 0 }}';
@@ -143,7 +145,7 @@ jobs:
 
       - name: Notify on Slack
         if: failure() && steps.nuclei.outputs.critical > 0
-        uses: slackapi/slack-github-action@v1
+        uses: slackapi/slack-github-action@fcfb566f8b0aab22203f066d80ca1d7e4b5d05b3 # v1.27.1
         with:
           payload: |
             {
@@ -169,23 +171,28 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Nuclei
+        uses: projectdiscovery/nuclei-action@cc153d0541e1adf8a42bbe31c0a4fb2376147538 # v3.1.1
+        with:
+          install-only: true
 
       - name: Run Authenticated Scan
-        uses: projectdiscovery/nuclei-action@main
-        with:
-          target: ${{ env.TARGET_URL }}
-          severity: critical,high
-          templates: cve,owasp
-          # Add authentication headers from secrets
-          headers: |
-            Authorization: Bearer ${{ secrets.API_TOKEN }}
-            Cookie: session=${{ secrets.SESSION_COOKIE }}
-          output: nuclei-auth-results.jsonl
+        env:
+          API_TOKEN: ${{ secrets.API_TOKEN }}
+          SESSION_COOKIE: ${{ secrets.SESSION_COOKIE }}
+        run: |
+          # Headers go through a private file so secrets never appear in process arguments
+          umask 077
+          printf 'Authorization: Bearer %s\nCookie: session=%s\n' "$API_TOKEN" "$SESSION_COOKIE" > "$RUNNER_TEMP/headers.txt"
+          nuclei -u "$TARGET_URL" -severity critical,high -tags cve,owasp \
+            -H "$RUNNER_TEMP/headers.txt" -jsonl-export nuclei-auth-results.jsonl
+          rm -f "$RUNNER_TEMP/headers.txt"
 
       - name: Upload Authenticated Results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nuclei-authenticated-scan-results
           path: nuclei-auth-results.jsonl

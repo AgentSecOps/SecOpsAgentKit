@@ -29,7 +29,7 @@ Before allowlisting, verify it's truly a false positive:
 ```bash
 # Extract the flagged value
 echo "api_key_here" | base64  # Check if valid encoding
-curl -H "Authorization: Bearer <token>" https://api.service.com/test  # Test if active
+curl -H "Authorization: Bearer <token>" https://api.service.example/test  # Test if active
 
 # Check git history for when added
 git log -p --all -S "flagged_value"

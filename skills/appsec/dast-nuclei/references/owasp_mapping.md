@@ -229,7 +229,7 @@ Use this table to map Nuclei severity levels to OWASP categories:
 [Description from Nuclei output]
 
 ### Affected URLs
-- https://target-app.com/api/users?id=1
+- https://target-app.example/api/users?id=1
 
 ### Remediation
 Use parameterized queries instead of string concatenation.

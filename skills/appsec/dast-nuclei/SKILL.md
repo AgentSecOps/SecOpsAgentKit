@@ -8,7 +8,7 @@ description: >
   (3) Running template-based security checks in CI/CD pipelines with customizable severity thresholds,
   (4) Creating custom security templates for organization-specific vulnerability patterns, (5) Scanning
   multiple targets efficiently with concurrent execution and rate limiting controls.
-version: 0.2.1
+version: 0.2.2
 maintainer: SirAppSec
 category: appsec
 tags: [dast, nuclei, vulnerability-scanning, cve, owasp, api-testing, automation, templates]
@@ -50,10 +50,10 @@ nuclei -update-templates
 
 ```bash
 # Scan single target with all templates
-nuclei -u https://target-app.com
+nuclei -u https://target-app.example
 
 # Scan with specific severity levels
-nuclei -u https://target-app.com -severity critical,high
+nuclei -u https://target-app.example -severity critical,high
 
 # Scan multiple targets from file
 nuclei -list targets.txt -severity critical,high,medium -o results.txt
@@ -63,10 +63,10 @@ nuclei -list targets.txt -severity critical,high,medium -o results.txt
 
 ```bash
 # Scan for specific CVEs
-nuclei -u https://target-app.com -tags cve -severity critical,high
+nuclei -u https://target-app.example -tags cve -severity critical,high
 
 # Scan for recent CVEs
-nuclei -u https://target-app.com -tags cve -severity critical -template-condition "contains(id, 'CVE-')"
+nuclei -u https://target-app.example -tags cve -severity critical -template-condition "contains(id, 'CVE-')"
 ```
 
 ## Core Workflow
@@ -122,14 +122,14 @@ Set appropriate rate limiting and concurrency for target environment:
 
 ```bash
 # Conservative scan (avoid overwhelming target)
-nuclei -u https://target-app.com \
+nuclei -u https://target-app.example \
   -severity critical,high \
   -rate-limit 50 \
   -concurrency 10 \
   -timeout 10
 
 # Aggressive scan (faster, higher load)
-nuclei -u https://target-app.com \
+nuclei -u https://target-app.example \
   -severity critical,high,medium \
   -rate-limit 150 \
   -concurrency 25 \
@@ -151,7 +151,7 @@ Run scans based on security objectives:
 **Critical Vulnerability Scan:**
 ```bash
 # Focus on critical and high severity issues
-nuclei -u https://target-app.com \
+nuclei -u https://target-app.example \
   -severity critical,high \
   -tags cve,owasp \
   -o critical-findings.txt \
@@ -161,19 +161,19 @@ nuclei -u https://target-app.com \
 **Technology-Specific Scan:**
 ```bash
 # Scan specific technology stack
-nuclei -u https://target-app.com -tags apache,nginx,wordpress,drupal
+nuclei -u https://target-app.example -tags apache,nginx,wordpress,drupal
 
 # Scan for exposed sensitive files
-nuclei -u https://target-app.com -tags exposure,config
+nuclei -u https://target-app.example -tags exposure,config
 
 # Scan for authentication issues
-nuclei -u https://target-app.com -tags auth,login,default-logins
+nuclei -u https://target-app.example -tags auth,login,default-logins
 ```
 
 **API Security Scan:**
 ```bash
 # API-focused security testing
-nuclei -u https://api.target.com \
+nuclei -u https://api.target.example \
   -tags api,graphql,swagger \
   -severity critical,high,medium \
   -header "Authorization: Bearer $API_TOKEN"
@@ -182,7 +182,7 @@ nuclei -u https://api.target.com \
 **Custom Template Scan:**
 ```bash
 # Scan with organization-specific templates
-nuclei -u https://target-app.com \
+nuclei -u https://target-app.example \
   -t custom-templates/ \
   -t nuclei-templates/http/cves/ \
   -severity critical,high
@@ -194,7 +194,7 @@ Perform authenticated scans for complete coverage:
 
 ```bash
 # Scan with authentication headers
-nuclei -u https://target-app.com \
+nuclei -u https://target-app.example \
   -header "Authorization: Bearer $AUTH_TOKEN" \
   -header "Cookie: session=$SESSION_COOKIE" \
   -tags cve,owasp
@@ -214,7 +214,7 @@ python3 scripts/parse_nuclei_results.py \
   --group-by severity
 
 # Filter and verify findings
-nuclei -u https://target-app.com \
+nuclei -u https://target-app.example \
   -tags cve \
   -severity critical \
   -verify \
@@ -231,12 +231,12 @@ nuclei -u https://target-app.com \
 **Feedback Loop Pattern:**
 ```bash
 # 1. Initial scan
-nuclei -u https://target-app.com -severity critical,high -o scan1.txt
+nuclei -u https://target-app.example -severity critical,high -o scan1.txt
 
 # 2. Apply fixes to identified vulnerabilities
 
 # 3. Re-scan to verify remediation
-nuclei -u https://target-app.com -severity critical,high -o scan2.txt
+nuclei -u https://target-app.example -severity critical,high -o scan2.txt
 
 # 4. Compare results to ensure vulnerabilities are resolved
 diff scan1.txt scan2.txt
@@ -254,7 +254,7 @@ python3 scripts/parse_nuclei_results.py \
   --format html
 
 # Export to SARIF for GitHub Security tab
-nuclei -u https://target-app.com \
+nuclei -u https://target-app.example \
   -severity critical,high \
   -sarif-export github-sarif.json
 ```
@@ -273,17 +273,15 @@ jobs:
   nuclei:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Nuclei Scan
-        uses: projectdiscovery/nuclei-action@main
+        uses: projectdiscovery/nuclei-action@cc153d0541e1adf8a42bbe31c0a4fb2376147538 # v3.1.1
         with:
-          target: https://staging.target-app.com
-          severity: critical,high
-          templates: cves,owasp,misconfig
+          args: -u https://staging.target-app.example -severity critical,high -tags cve,owasp,misconfig -sarif-export nuclei.sarif
 
       - name: Upload Results
-        uses: github/codeql-action/upload-sarif@v2
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: nuclei.sarif
 ```
@@ -403,15 +401,15 @@ Start with critical vulnerabilities and progressively expand scope:
 
 ```bash
 # Stage 1: Critical vulnerabilities only (fast)
-nuclei -u https://target-app.com -severity critical -o critical.txt
+nuclei -u https://target-app.example -severity critical -o critical.txt
 
 # Stage 2: High severity if critical issues found
 if [ -s critical.txt ]; then
-  nuclei -u https://target-app.com -severity high -o high.txt
+  nuclei -u https://target-app.example -severity high -o high.txt
 fi
 
 # Stage 3: Medium/Low for comprehensive assessment
-nuclei -u https://target-app.com -severity medium,low -o all-findings.txt
+nuclei -u https://target-app.example -severity medium,low -o all-findings.txt
 ```
 
 ### Pattern 2: Technology-Specific Scanning
@@ -420,14 +418,14 @@ Focus on known technology stack vulnerabilities:
 
 ```bash
 # 1. Identify technologies
-nuclei -u https://target-app.com -tags tech -o tech-detected.txt
+nuclei -u https://target-app.example -tags tech -o tech-detected.txt
 
 # 2. Parse detected technologies
 TECHS=$(grep -oP 'matched at \K\w+' tech-detected.txt | sort -u)
 
 # 3. Scan for technology-specific vulnerabilities
 for tech in $TECHS; do
-  nuclei -u https://target-app.com -tags $tech -severity critical,high -o vulns-$tech.txt
+  nuclei -u https://target-app.example -tags $tech -severity critical,high -o vulns-$tech.txt
 done
 ```
 
@@ -437,23 +435,23 @@ Comprehensive API security assessment:
 
 ```bash
 # Stage 1: API discovery and fingerprinting
-nuclei -u https://api.target.com -tags api,swagger,graphql -o api-discovery.txt
+nuclei -u https://api.target.example -tags api,swagger,graphql -o api-discovery.txt
 
 # Stage 2: Authentication testing
-nuclei -u https://api.target.com -tags auth,jwt,oauth -o api-auth.txt
+nuclei -u https://api.target.example -tags auth,jwt,oauth -o api-auth.txt
 
 # Stage 3: Known API CVEs
-nuclei -u https://api.target.com -tags api,cve -severity critical,high -o api-cves.txt
+nuclei -u https://api.target.example -tags api,cve -severity critical,high -o api-cves.txt
 
 # Stage 4: Business logic testing with custom templates
-nuclei -u https://api.target.com -t custom-templates/api/ -o api-custom.txt
+nuclei -u https://api.target.example -t custom-templates/api/ -o api-custom.txt
 ```
 
 ### Pattern 4: Continuous Security Monitoring
 
 ```bash
 # Daily scan with diff detection
-nuclei -u https://production-app.com \
+nuclei -u https://production-app.example \
   -severity critical,high -tags cve \
   -jsonl-export scan-$(date +%Y%m%d).jsonl
 

@@ -32,17 +32,17 @@ False positives occur when Nuclei reports a finding that doesn't represent an ac
 **Verification**:
 ```bash
 # Check headers from actual browser
-curl -I https://target-app.com
-curl -I https://target-app.com -H "User-Agent: Mozilla/5.0"
+curl -I https://target-app.example
+curl -I https://target-app.example -H "User-Agent: Mozilla/5.0"
 
 # Check if CDN adds headers
-curl -I https://target-app.com -v 2>&1 | grep -i "x-frame-options\|content-security"
+curl -I https://target-app.example -v 2>&1 | grep -i "x-frame-options\|content-security"
 ```
 
 **Filter Strategy**:
 ```bash
 # Exclude header-related info findings
-nuclei -u https://target-app.com -etags headers -severity critical,high
+nuclei -u https://target-app.example -etags headers -severity critical,high
 ```
 
 ### 2. Directory Listing / Exposed Paths
@@ -57,18 +57,18 @@ nuclei -u https://target-app.com -etags headers -severity critical,high
 **Verification**:
 ```bash
 # Manual verification with authentication
-curl https://target-app.com/admin \
+curl https://target-app.example/admin \
   -H "Authorization: Bearer $TOKEN" \
   -H "Cookie: session=$SESSION"
 
 # Check actual response content
-curl https://target-app.com/backup | head -20
+curl https://target-app.example/backup | head -20
 ```
 
 **Filter Strategy**:
 ```bash
 # Exclude exposure templates for authenticated scans
-nuclei -u https://target-app.com \
+nuclei -u https://target-app.example \
   -header "Authorization: Bearer $TOKEN" \
   -etags exposure
 ```
@@ -85,8 +85,8 @@ nuclei -u https://target-app.com \
 **Verification**:
 ```bash
 # Check actual version
-curl https://target-app.com/version
-curl https://target-app.com -v 2>&1 | grep -i "server:"
+curl https://target-app.example/version
+curl https://target-app.example -v 2>&1 | grep -i "server:"
 
 # Cross-reference with CVE details
 # Check if version is vulnerable per NVD/vendor advisory
@@ -95,12 +95,12 @@ curl https://target-app.com -v 2>&1 | grep -i "server:"
 **Filter Strategy**:
 ```bash
 # Scan only recent CVEs
-nuclei -u https://target-app.com \
+nuclei -u https://target-app.example \
   -tags cve \
   -template-condition "contains(id, 'CVE-2024') || contains(id, 'CVE-2023')"
 
 # Exclude specific false positive templates
-nuclei -u https://target-app.com \
+nuclei -u https://target-app.example \
   -exclude-id CVE-2018-12345,CVE-2019-67890
 ```
 
@@ -116,19 +116,19 @@ nuclei -u https://target-app.com \
 **Verification**:
 ```bash
 # Check for actual CMS files
-curl https://target-app.com/wp-admin/
-curl https://target-app.com/wp-includes/
-curl https://target-app.com/readme.html
+curl https://target-app.example/wp-admin/
+curl https://target-app.example/wp-includes/
+curl https://target-app.example/readme.html
 
 # Technology fingerprinting
-whatweb https://target-app.com
-wappalyzer https://target-app.com
+whatweb https://target-app.example
+wappalyzer https://target-app.example
 ```
 
 **Filter Strategy**:
 ```bash
 # Exclude tech detection templates
-nuclei -u https://target-app.com -etags tech
+nuclei -u https://target-app.example -etags tech
 ```
 
 ### 5. Default Login Pages
@@ -143,23 +143,23 @@ nuclei -u https://target-app.com -etags tech
 **Verification**:
 ```bash
 # Test if default credentials actually work
-curl -X POST https://target-app.com/login \
+curl -X POST https://target-app.example/login \
   -d "username=admin&password=admin" \
   -v
 
 # Check if MFA is required
-curl -X POST https://target-app.com/login \
+curl -X POST https://target-app.example/login \
   -d "username=admin&password=admin" \
   -c cookies.txt
 
-curl https://target-app.com/dashboard \
+curl https://target-app.example/dashboard \
   -b cookies.txt
 ```
 
 **Filter Strategy**:
 ```bash
 # Scan with authentication to skip login detection
-nuclei -u https://target-app.com \
+nuclei -u https://target-app.example \
   -header "Authorization: Bearer $TOKEN" \
   -etags default-logins,exposed-panels
 ```
@@ -176,10 +176,10 @@ nuclei -u https://target-app.com \
 **Verification**:
 ```bash
 # Check actual error response
-curl https://api.target.com/endpoint?id=invalid -v
+curl https://api.target.example/endpoint?id=invalid -v
 
 # Verify it's not SQL error but validation error
-curl https://api.target.com/endpoint?id=' OR '1'='1 -v
+curl https://api.target.example/endpoint?id=' OR '1'='1 -v
 ```
 
 ### 7. CORS Misconfiguration
@@ -194,11 +194,11 @@ curl https://api.target.com/endpoint?id=' OR '1'='1 -v
 **Verification**:
 ```bash
 # Check if sensitive endpoints have CORS
-curl https://api.target.com/public/data \
-  -H "Origin: https://evil.com" -v
+curl https://api.target.example/public/data \
+  -H "Origin: https://evil.example" -v
 
-curl https://api.target.com/private/users \
-  -H "Origin: https://evil.com" \
+curl https://api.target.example/private/users \
+  -H "Origin: https://evil.example" \
   -H "Authorization: Bearer $TOKEN" -v
 ```
 
@@ -211,13 +211,13 @@ For each critical/high severity finding:
 1. **Reproduce the finding**:
    ```bash
    # Use exact URL and parameters from Nuclei output
-   curl "https://target-app.com/vulnerable-path" -v
+   curl "https://target-app.example/vulnerable-path" -v
    ```
 
 2. **Check authentication context**:
    ```bash
    # Test with authentication
-   curl "https://target-app.com/vulnerable-path" \
+   curl "https://target-app.example/vulnerable-path" \
      -H "Authorization: Bearer $TOKEN" -v
    ```
 
@@ -254,10 +254,10 @@ Focus on high-impact findings:
 
 ```bash
 # Critical and high only
-nuclei -u https://target-app.com -severity critical,high
+nuclei -u https://target-app.example -severity critical,high
 
 # Exclude info findings
-nuclei -u https://target-app.com -exclude-severity info
+nuclei -u https://target-app.example -exclude-severity info
 ```
 
 ### Strategy 2: Tag-Based Filtering
@@ -266,10 +266,10 @@ Filter by vulnerability type:
 
 ```bash
 # Only CVEs and OWASP vulnerabilities
-nuclei -u https://target-app.com -tags cve,owasp
+nuclei -u https://target-app.example -tags cve,owasp
 
 # Exclude informational tags
-nuclei -u https://target-app.com -etags tech,info,headers
+nuclei -u https://target-app.example -etags tech,info,headers
 ```
 
 ### Strategy 3: Template Exclusion
@@ -278,11 +278,11 @@ Exclude known false positive templates:
 
 ```bash
 # Exclude specific templates
-nuclei -u https://target-app.com \
+nuclei -u https://target-app.example \
   -exclude-id CVE-2018-12345,generic-login-panel
 
 # Exclude template directories
-nuclei -u https://target-app.com \
+nuclei -u https://target-app.example \
   -exclude-templates nuclei-templates/http/misconfiguration/
 ```
 
@@ -292,7 +292,7 @@ Use only verified templates:
 
 ```bash
 # Scan with curated template set
-nuclei -u https://target-app.com \
+nuclei -u https://target-app.example \
   -t custom-templates/verified/ \
   -t nuclei-templates/http/cves/2024/
 ```
@@ -303,7 +303,7 @@ Use template conditions:
 
 ```bash
 # Only recent critical CVEs
-nuclei -u https://target-app.com \
+nuclei -u https://target-app.example \
   -tags cve \
   -severity critical \
   -template-condition "contains(id, 'CVE-2024')"
@@ -415,7 +415,7 @@ suppressions:
 
   - template: exposed-admin-panel
     urls:
-      - https://target-app.com/admin
+      - https://target-app.example/admin
     reason: "Admin panel requires MFA and IP allowlist"
     verified_by: security-team
     verified_date: 2024-11-20
@@ -453,10 +453,10 @@ python3 scripts/filter_suppressions.py \
 
 ```bash
 # cURL for manual verification
-curl -v https://target-app.com/endpoint
+curl -v https://target-app.example/endpoint
 
 # httpie (user-friendly HTTP client)
-http https://target-app.com/endpoint
+http https://target-app.example/endpoint
 
 # Burp Suite for manual testing
 # ZAP for cross-verification

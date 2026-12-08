@@ -7,7 +7,7 @@ description: >
   SIEM platforms (Splunk, Elastic, QRadar, Sentinel), (3) Threat hunting with standardized
   detection patterns, (4) Building detection-as-code pipelines, (5) Mapping detections to
   MITRE ATT&CK tactics, (6) Implementing compliance-based monitoring rules.
-version: 0.2.1
+version: 0.2.2
 maintainer: SirAppSec
 category: incident-response
 tags: [sigma, detection, siem, threat-hunting, mitre-attack, detection-engineering, log-analysis]
@@ -398,7 +398,7 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Validate Sigma Rules
         run: |
           pip install pysigma

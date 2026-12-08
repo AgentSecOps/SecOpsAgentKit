@@ -8,7 +8,7 @@ description: >
   and artifacts for incident analysis, (4) Performing live response and evidence
   preservation, (5) Monitoring endpoints for security events, (6) Creating custom
   forensic artifacts for specific threat scenarios.
-version: 0.2.0
+version: 0.2.1
 maintainer: SirAppSec
 category: incident-response
 tags: [forensics, incident-response, endpoint-detection, threat-hunting, vql, dfir, live-response, evidence-collection]

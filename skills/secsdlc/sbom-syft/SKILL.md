@@ -8,7 +8,7 @@ description: >
   dependencies and packages for vulnerability scanning, (3) Tracking license compliance across
   dependencies, (4) Integrating SBOM generation into CI/CD for supply chain security, (5) Creating
   signed SBOM attestations for software provenance.
-version: 0.1.0
+version: 0.1.1
 maintainer: SirAppSec
 category: secsdlc
 tags: [sbom, syft, supply-chain, dependencies, cyclonedx, spdx, vulnerability-management, license-compliance]
@@ -304,14 +304,14 @@ cat full-sbom.json | jq '.artifacts | group_by(.type) | map({type: .[0].type, co
 **GitHub Actions:**
 ```yaml
 - name: Generate SBOM with Syft
-  uses: anchore/sbom-action@v0
+  uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
   with:
     image: ${{ env.IMAGE_NAME }}:${{ github.sha }}
     format: cyclonedx-json
     output-file: sbom.json
 
 - name: Upload SBOM
-  uses: actions/upload-artifact@v3
+  uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
   with:
     name: sbom
     path: sbom.json

@@ -10,7 +10,7 @@ description: >
   (4) Detecting container breakout opportunities and writable service files, (5)
   Mapping kernel exploits and CVE exposure for a target system, (6) Conducting
   authorized CTF, red team, or penetration test post-exploitation phases.
-version: 0.1.0
+version: 0.2.0
 maintainer: SirAppSec
 category: offsec
 tags: [privesc, linpeas, post-exploitation, linux, enumeration, red-team, privilege-escalation]
@@ -36,12 +36,14 @@ LinPEAS (Linux Privilege Escalation Awesome Script) is the most comprehensive au
 ## Quick Start
 
 ```bash
-# Download and run LinPEAS directly (no-install, in-memory)
-curl -L https://github.com/peass-ng/PEASS-ng/releases/latest/download/linpeas.sh | sh
+# Download a pinned release and verify it before running (never pipe a remote script to sh)
+LINPEAS_RELEASE=20261207-948540be
+LINPEAS_SHA256=ae49c7569ca1733ff21ce3112b82e2d8f57e758d352252608314f8988a7989e8
+curl -sSfLo /tmp/linpeas.sh "https://github.com/peass-ng/PEASS-ng/releases/download/${LINPEAS_RELEASE}/linpeas.sh"
+echo "${LINPEAS_SHA256}  /tmp/linpeas.sh" | sha256sum -c -
+chmod 700 /tmp/linpeas.sh
 
 # Save output for analysis
-curl -L https://github.com/peass-ng/PEASS-ng/releases/latest/download/linpeas.sh -o /tmp/linpeas.sh
-chmod +x /tmp/linpeas.sh
 /tmp/linpeas.sh -a 2>&1 | tee /tmp/linpeas_output.txt
 
 # Stealth / faster scan (skips time-consuming checks)
@@ -199,8 +201,8 @@ See [references/mitre_mapping.md](references/mitre_mapping.md) for MITRE ATT&CK 
 
 **Solution**: Use the Python/PSPY alternative or compile a custom version.
 ```bash
-# Run from memory (no disk write)
-curl -sL <url> | bash
+# Serve the verified copy from your own host instead of fetching from the internet on the target
+# (verify its SHA-256 on the target before running it)
 
 # Or use pspy for process monitoring only
 ./pspy64

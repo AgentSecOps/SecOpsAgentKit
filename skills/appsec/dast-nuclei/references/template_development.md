@@ -388,7 +388,7 @@ nuclei -t custom-templates/my-template.yaml -u http://localhost:8080 -debug
 nuclei -t custom-templates/my-template.yaml -validate
 
 # Test with verbose output
-nuclei -t custom-templates/my-template.yaml -u https://target.com -verbose
+nuclei -t custom-templates/my-template.yaml -u https://target.example -verbose
 ```
 
 ### Template Validation

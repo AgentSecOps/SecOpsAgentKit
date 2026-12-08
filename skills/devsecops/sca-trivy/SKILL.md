@@ -9,7 +9,7 @@ description: >
   in Terraform, Kubernetes, Dockerfile, (4) Integrating vulnerability scanning into CI/CD
   pipelines with SARIF output, (5) Generating Software Bill of Materials (SBOM) in CycloneDX
   or SPDX format, (6) Prioritizing remediation by CVSS score and exploitability.
-version: 0.1.1
+version: 0.1.2
 maintainer: SirAppSec
 category: devsecops
 tags: [sca, trivy, container-security, vulnerability-scanning, sbom, iac-security, dependency-scanning, cvss]
@@ -129,10 +129,10 @@ jobs:
   scan:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Run Trivy vulnerability scanner
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: 'fs'
           scan-ref: '.'
@@ -141,7 +141,7 @@ jobs:
           severity: 'CRITICAL,HIGH'
 
       - name: Upload results to GitHub Security
-        uses: github/codeql-action/upload-sarif@v2
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: 'trivy-results.sarif'
 ```
