@@ -8,7 +8,7 @@ description: >
   (3) Running template-based security checks in CI/CD pipelines with customizable severity thresholds,
   (4) Creating custom security templates for organization-specific vulnerability patterns, (5) Scanning
   multiple targets efficiently with concurrent execution and rate limiting controls.
-version: 0.1.0
+version: 0.2.0
 maintainer: SirAppSec
 category: appsec
 tags: [dast, nuclei, vulnerability-scanning, cve, owasp, api-testing, automation, templates]
@@ -155,7 +155,7 @@ nuclei -u https://target-app.com \
   -severity critical,high \
   -tags cve,owasp \
   -o critical-findings.txt \
-  -json -jsonl-export critical-findings.jsonl
+  -jsonl-export critical-findings.jsonl
 ```
 
 **Technology-Specific Scan:**
@@ -308,7 +308,7 @@ docker run --rm \
   projectdiscovery/nuclei:latest \
   -u $TARGET_URL \
   -severity critical,high \
-  -json -jsonl-export /reports/nuclei-results.jsonl
+  -jsonl-export /reports/nuclei-results.jsonl
 
 # Check exit code and fail build on critical findings
 if grep -q '"severity":"critical"' nuclei-results.jsonl; then
@@ -477,7 +477,7 @@ nuclei -u https://api.target.com -t custom-templates/api/ -o api-custom.txt
 # Daily scan with diff detection
 nuclei -u https://production-app.com \
   -severity critical,high -tags cve \
-  -json -jsonl-export scan-$(date +%Y%m%d).jsonl
+  -jsonl-export scan-$(date +%Y%m%d).jsonl
 
 # Use bundled scripts for diff analysis and alerting
 ```

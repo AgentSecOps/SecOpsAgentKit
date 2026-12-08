@@ -1,7 +1,7 @@
 ---
 name: sca-blackduck
 description: >
-  Software Composition Analysis (SCA) using Synopsys Black Duck for identifying open source
+  Software Composition Analysis (SCA) using Black Duck for identifying open source
   vulnerabilities, license compliance risks, and supply chain security threats with CVE,
   CWE, and OWASP framework mapping. Use when: (1) Scanning dependencies for known
   vulnerabilities and security risks, (2) Analyzing open source license compliance and
@@ -9,16 +9,16 @@ description: >
   SCA into CI/CD pipelines for continuous dependency monitoring, (5) Providing remediation
   guidance for vulnerable dependencies with CVE and CWE mappings, (6) Assessing supply
   chain security risks and third-party component threats.
-version: 0.1.0
+version: 0.2.0
 maintainer: SirAppSec
 category: appsec
 tags: [sca, blackduck, dependency-scanning, vulnerability-management, license-compliance, supply-chain, cve, owasp]
 frameworks: [OWASP, CWE, NIST, SOC2, PCI-DSS]
 dependencies:
-  tools: [docker, git, detect]
+  tools: [java, git, detect]
   access: [blackduck-url, api-token]
 references:
-  - https://sig-product-docs.synopsys.com/bundle/bd-hub/page/Welcome.html
+  - https://documentation.blackduck.com/bundle/detect/page/introduction.html
   - https://owasp.org/www-project-dependency-check/
   - https://nvd.nist.gov/
   - https://www.cisa.gov/sbom
@@ -28,20 +28,30 @@ references:
 
 ## Overview
 
-Perform comprehensive Software Composition Analysis (SCA) using Synopsys Black Duck to identify
+Perform comprehensive Software Composition Analysis (SCA) using Black Duck to identify
 security vulnerabilities, license compliance risks, and supply chain threats in open source
 dependencies. This skill provides automated dependency scanning, vulnerability detection with
 CVE mapping, license risk analysis, and remediation guidance aligned with OWASP and NIST standards.
 
 ## Quick Start
 
-Scan a project for dependency vulnerabilities:
+Scan a project with the bundled wrapper. It downloads a pinned Detect release,
+verifies its SHA-256, and passes the API token through the environment:
 
 ```bash
-# Using Black Duck Detect (recommended)
-bash <(curl -s -L https://detect.synopsys.com/detect.sh) \
-  --blackduck.url=$BLACKDUCK_URL \
-  --blackduck.api.token=$BLACKDUCK_TOKEN \
+export BLACKDUCK_URL=https://blackduck.example.com
+export BLACKDUCK_TOKEN=<api token>
+scripts/blackduck_scan.py --project "MyProject" --version "1.0.0" --fail-on-policy
+```
+
+To run Detect directly, reuse the verified jar the wrapper caches and keep credentials
+in the environment (`BLACKDUCK_URL`, `BLACKDUCK_API_TOKEN`). Never pipe a remote
+script into a shell:
+
+```bash
+export DETECT_JAR=~/.cache/blackduck-detect/detect-11.5.1.jar
+export BLACKDUCK_API_TOKEN="$BLACKDUCK_TOKEN"
+java -jar "$DETECT_JAR" \
   --detect.project.name="MyProject" \
   --detect.project.version.name="1.0.0"
 ```
@@ -50,9 +60,7 @@ Scan with policy violation enforcement:
 
 ```bash
 # Fail build on policy violations
-bash <(curl -s -L https://detect.synopsys.com/detect.sh) \
-  --blackduck.url=$BLACKDUCK_URL \
-  --blackduck.api.token=$BLACKDUCK_TOKEN \
+java -jar "$DETECT_JAR" \
   --detect.policy.check.fail.on.severities=BLOCKER,CRITICAL
 ```
 
@@ -94,7 +102,7 @@ Work through each step systematically. Check off completed items.
 
 ### Workflow 4: CI/CD Integration
 
-1. Add Black Duck Detect to CI/CD pipeline using `assets/ci_integration/`
+1. Add Black Duck Detect to the CI/CD pipeline (see Integration Points)
 2. Configure environment variables for Black Duck URL and API token
 3. Set policy thresholds (fail on CRITICAL/HIGH vulnerabilities)
 4. Enable SBOM generation for supply chain transparency
@@ -148,10 +156,7 @@ Black Duck Detect automatically identifies and scans:
 
 ### Scripts
 
-- `scripts/blackduck_scan.py` - Full-featured scanning with CVE/CWE mapping and reporting
-- `scripts/analyze_results.py` - Parse Black Duck results and generate remediation report
-- `scripts/sbom_generator.sh` - Generate SBOM (CycloneDX/SPDX) from scan results
-- `scripts/policy_checker.py` - Validate compliance with organizational security policies
+- `scripts/blackduck_scan.py` - Runs a pinned, checksum-verified Detect jar without a shell, keeps the token out of argv, gates on Detect's policy check, and writes scan metadata. Findings stay in Black Duck; the script does not count or parse them.
 
 ### References
 
@@ -159,14 +164,6 @@ Black Duck Detect automatically identifies and scans:
 - `references/remediation_strategies.md` - Vulnerability remediation patterns and upgrade strategies
 - `references/license_risk_guide.md` - License compliance risk assessment and legal guidance
 - `references/supply_chain_threats.md` - Common supply chain attack patterns and mitigations
-
-### Assets
-
-- `assets/ci_integration/github_actions.yml` - GitHub Actions workflow for Black Duck scanning
-- `assets/ci_integration/gitlab_ci.yml` - GitLab CI configuration for SCA
-- `assets/ci_integration/jenkins_pipeline.groovy` - Jenkins pipeline with Black Duck integration
-- `assets/policy_templates/` - Pre-configured security and compliance policies
-- `assets/blackduck_config.yml` - Recommended Black Duck Detect configuration
 
 ## Common Patterns
 
@@ -177,18 +174,15 @@ Black Duck Detect automatically identifies and scans:
 scripts/blackduck_scan.py \
   --project "MyApp" \
   --version "1.0.0" \
-  --output results.json \
-  --generate-sbom \
-  --severity CRITICAL HIGH
+  --output scan-metadata.json \
+  --risk-report
 ```
 
 ### Pattern 2: Pull Request Dependency Gate
 
 ```bash
 # Scan PR changes, fail on new high-severity vulnerabilities
-bash <(curl -s -L https://detect.synopsys.com/detect.sh) \
-  --blackduck.url=$BLACKDUCK_URL \
-  --blackduck.api.token=$BLACKDUCK_TOKEN \
+java -jar "$DETECT_JAR" \
   --detect.policy.check.fail.on.severities=CRITICAL,HIGH \
   --detect.wait.for.results=true
 ```
@@ -197,45 +191,32 @@ bash <(curl -s -L https://detect.synopsys.com/detect.sh) \
 
 ```bash
 # Generate license compliance report
-scripts/blackduck_scan.py \
-  --project "MyApp" \
-  --version "1.0.0" \
-  --report-type license \
-  --output license-report.pdf
+java -jar "$DETECT_JAR" \
+  --detect.project.name="MyApp" \
+  --detect.project.version.name="1.0.0" \
+  --detect.notices.report=true
 ```
 
 ### Pattern 4: Vulnerability Research and Triage
 
-```bash
-# Extract CVE details and remediation guidance
-scripts/analyze_results.py \
-  --input scan-results.json \
-  --filter-severity CRITICAL HIGH \
-  --include-remediation \
-  --output vulnerability-report.md
-```
+Triage in the Black Duck UI or export the project version's vulnerable components
+through the Black Duck REST API, then follow `references/remediation_strategies.md`.
 
 ### Pattern 5: SBOM Generation for Compliance
 
-```bash
-# Generate Software Bill of Materials (CycloneDX format)
-scripts/sbom_generator.sh \
-  --project "MyApp" \
-  --version "1.0.0" \
-  --format cyclonedx \
-  --output sbom.json
-```
+Black Duck generates SBOMs server-side: request an SPDX or CycloneDX SBOM report for the
+project version in the UI or through the SBOM report REST API. For a local SBOM without a
+Black Duck server, use the `sbom-syft` skill.
 
 ## Integration Points
 
 ### CI/CD Integration
 
-- **GitHub Actions**: Use `synopsys-sig/detect-action@v1` with policy enforcement
+- **GitHub Actions**: Use Black Duck's official action (`blackduck-inc/black-duck-security-scan`) pinned to a full commit SHA
 - **GitLab CI**: Run as security scanning job with dependency scanning template
 - **Jenkins**: Execute Detect as pipeline step with quality gates
 - **Azure DevOps**: Integrate using Black Duck extension from marketplace
 
-See `assets/ci_integration/` for ready-to-use pipeline configurations.
 
 ### Security Tool Integration
 
@@ -268,7 +249,7 @@ Black Duck classifies vulnerabilities by CVSS score and severity:
 ### Creating Security Policies
 
 1. Define organizational risk thresholds (e.g., fail on CVSS >= 7.0)
-2. Configure license compliance rules using `assets/policy_templates/`
+2. Configure license compliance rules in Black Duck policy management
 3. Set component usage policies (blocklists for known malicious packages)
 4. Enable operational risk policies (unmaintained dependencies, age thresholds)
 5. Document policy exceptions with business justification and expiration dates
@@ -277,9 +258,7 @@ Black Duck classifies vulnerabilities by CVSS score and severity:
 
 ```bash
 # Enforce custom policy during scan
-bash <(curl -s -L https://detect.synopsys.com/detect.sh) \
-  --blackduck.url=$BLACKDUCK_URL \
-  --blackduck.api.token=$BLACKDUCK_TOKEN \
+java -jar "$DETECT_JAR" \
   --detect.policy.check.fail.on.severities=BLOCKER,CRITICAL \
   --detect.wait.for.results=true
 ```
@@ -290,13 +269,13 @@ For large projects with many dependencies:
 
 ```bash
 # Use intelligent scan mode (incremental)
-bash <(curl -s -L https://detect.synopsys.com/detect.sh) \
+java -jar "$DETECT_JAR" \
   --detect.detector.search.depth=3 \
   --detect.blackduck.signature.scanner.snippet.matching=SNIPPET_MATCHING \
   --detect.parallel.processors=4
 
 # Exclude test and development dependencies
-bash <(curl -s -L https://detect.synopsys.com/detect.sh) \
+java -jar "$DETECT_JAR" \
   --detect.excluded.detector.types=PIP,NPM_PACKAGE_LOCK \
   --detect.npm.include.dev.dependencies=false
 ```
@@ -382,8 +361,8 @@ Use SBOMs for:
 
 ## References
 
-- [Black Duck Documentation](https://sig-product-docs.synopsys.com/bundle/bd-hub/page/Welcome.html)
-- [Black Duck Detect](https://sig-product-docs.synopsys.com/bundle/integrations-detect/page/introduction.html)
+- [Black Duck Documentation](https://documentation.blackduck.com/bundle/detect/page/introduction.html)
+- [Black Duck Detect](https://documentation.blackduck.com/bundle/detect/page/introduction.html)
 - [OWASP Dependency-Check](https://owasp.org/www-project-dependency-check/)
 - [National Vulnerability Database](https://nvd.nist.gov/)
 - [SBOM Standards (CISA)](https://www.cisa.gov/sbom)
