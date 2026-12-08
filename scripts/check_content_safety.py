@@ -4,7 +4,7 @@ Content safety checks for skills.
 
 Fails on content that should never ship in a skill:
   - GitHub Actions not pinned to a full commit SHA
-  - piping downloaded scripts into a shell (curl | sh, bash <(curl ...))
+  - piping downloaded scripts into a shell (curl | sh, bash <(curl ...))  content-safety: allow pipe-to-shell
   - large base64/hex blobs (hidden payloads)
   - binary files
   - public IPv4 addresses (use RFC 5737 documentation ranges or private ranges)
