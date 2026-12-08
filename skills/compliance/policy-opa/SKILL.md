@@ -7,7 +7,7 @@ description: >
   compliance frameworks (SOC2, PCI-DSS, GDPR, HIPAA), (4) Testing and evaluating OPA Rego policies,
   (5) Integrating policy checks into CI/CD pipelines, (6) Auditing configuration drift against
   organizational security standards, (7) Implementing least-privilege access controls.
-version: 0.1.0
+version: 0.2.0
 maintainer: SirAppSec
 category: compliance
 tags: [opa, policy-as-code, compliance, rego, kubernetes, admission-control, soc2, gdpr, pci-dss, hipaa]
@@ -272,9 +272,9 @@ Generate compliance reports using the bundled reporting script:
 
 ### Scripts (`scripts/`)
 
-- `evaluate_policy.py` - Evaluate OPA policies against configuration files with formatted output
+- `evaluate_policy.py` - Evaluate OPA policies; collects `deny`/`violation` rules from any package; exits 0 clean, 1 violations, 2 OPA error
 - `generate_report.py` - Generate compliance reports from policy evaluation results
-- `test_policies.sh` - Run OPA policy unit tests with coverage reporting
+- `test_policies.sh` - Run OPA policy unit tests; fails on failing or missing tests and on coverage below `OPA_COVERAGE_THRESHOLD`
 
 ### References (`references/`)
 

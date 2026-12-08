@@ -10,7 +10,7 @@ description: >
   state during incident response, (5) Querying file hashes, user activity, and system
   configuration for compromise indicators, (6) Building detection queries for continuous
   monitoring with osqueryd.
-version: 0.1.0
+version: 0.2.0
 maintainer: SirAppSec
 category: incident-response
 tags: [forensics, osquery, incident-response, threat-hunting, endpoint-detection, dfir, live-forensics, sql]
@@ -92,7 +92,7 @@ Progress:
 
 Work through each step systematically. Use bundled triage script for automated collection.
 
-**Execute triage**: `./scripts/osquery_triage.sh > incident_triage_$(date +%Y%m%d_%H%M%S).json`
+**Execute triage**: `sudo ./scripts/osquery_triage.sh --output incident_triage_$(date +%Y%m%d_%H%M%S).json` (always valid JSON, mode 600, SHA-256 printed for chain of custody)
 
 ### Workflow 2: Threat Hunting for Specific TTPs
 

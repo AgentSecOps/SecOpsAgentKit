@@ -8,7 +8,7 @@ description: >
   and artifacts for incident analysis, (4) Performing live response and evidence
   preservation, (5) Monitoring endpoints for security events, (6) Creating custom
   forensic artifacts for specific threat scenarios.
-version: 0.1.0
+version: 0.2.0
 maintainer: SirAppSec
 category: incident-response
 tags: [forensics, incident-response, endpoint-detection, threat-hunting, vql, dfir, live-response, evidence-collection]
@@ -125,15 +125,16 @@ Progress:
 Work through each step systematically. Check off completed items.
 
 ```bash
-# Create offline collector (no server required)
-velociraptor --config server.config.yaml artifacts collect \
-  Windows.KapeFiles.Targets \
-  Windows.EventLogs.Evtx \
-  Windows.Registry.Sysinternals.Eulacheck \
-  --output /path/to/collection.zip
+# Build an offline collector (no server required). `velociraptor collector` takes a
+# spec file; run without arguments to print an annotated example spec.
+scripts/evidence_collector.sh --type forensic --platform windows \
+  --encrypt-cert ir-team.pem --output ./collectors
 
-# For custom artifact collection
-velociraptor artifacts collect Custom.Artifact.Name --args param=value
+# Equivalent manual spec-based build
+velociraptor collector --datastore ./collectors spec.yaml
+
+# Note: `velociraptor artifacts collect` runs artifacts on the machine you are typing on.
+# Use it only to test artifacts locally, never as a substitute for a collector.
 ```
 
 ## VQL Query Patterns
@@ -307,9 +308,9 @@ Save artifacts in YAML format and import via Velociraptor UI or command line.
 
 ### Scripts (`scripts/`)
 
-- `vql_query_builder.py` - Generate common VQL queries from templates
+- `vql_query_builder.py` - Generate common VQL queries from templates; string parameters are quoted as raw literals and numbers are validated
 - `artifact_validator.py` - Validate custom artifact YAML syntax
-- `evidence_collector.sh` - Automate offline collector deployment
+- `evidence_collector.sh` - Builds offline collectors with `velociraptor collector <spec>` (per-OS artifact sets, optional X.509 encryption via `--encrypt-cert`); collects nothing from the analyst machine
 
 ### References (`references/`)
 
