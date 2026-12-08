@@ -10,7 +10,7 @@ description: >
   state during incident response, (5) Querying file hashes, user activity, and system
   configuration for compromise indicators, (6) Building detection queries for continuous
   monitoring with osqueryd.
-version: 0.2.0
+version: 0.2.1
 maintainer: SirAppSec
 category: incident-response
 tags: [forensics, osquery, incident-response, threat-hunting, endpoint-detection, dfir, live-forensics, sql]
@@ -305,8 +305,6 @@ SELECT hostname, computer_name, local_hostname FROM system_info;
 
 - `scripts/osquery_triage.sh` - Automated triage collection script for rapid incident response
 - `scripts/osquery_hunt.py` - Threat hunting query executor with MITRE ATT&CK mapping
-- `scripts/parse_osquery_json.py` - Parse and analyze osquery JSON output
-- `scripts/osquery_to_timeline.py` - Generate forensic timelines from osquery results
 
 ### References
 
@@ -319,10 +317,6 @@ SELECT hostname, computer_name, local_hostname FROM system_info;
 
 - `assets/osquery.conf` - Production osqueryd configuration template for security monitoring
 - `assets/forensic-packs/` - Query packs for incident response scenarios
-  - `ir-triage.conf` - Initial triage queries
-  - `persistence-hunt.conf` - Persistence mechanism detection
-  - `lateral-movement.conf` - Lateral movement indicators
-  - `credential-access.conf` - Credential dumping detection
 
 ## Common Investigation Scenarios
 

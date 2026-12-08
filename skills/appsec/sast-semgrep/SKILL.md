@@ -8,7 +8,7 @@ description: >
   SAST checks into CI/CD pipelines, (4) Providing remediation guidance with OWASP Top 10
   and CWE mappings, (5) Creating custom security rules for organization-specific patterns,
   (6) Analyzing dependencies for known vulnerabilities.
-version: 0.2.0
+version: 0.2.1
 maintainer: SirAppSec
 category: appsec
 tags: [sast, semgrep, vulnerability-scanning, code-security, owasp, cwe, security-review]
@@ -69,7 +69,7 @@ semgrep --config="p/owasp-top-ten" /path/to/code
 2. Create custom Semgrep rules in YAML format using `assets/rule_template.yaml`
 3. Test rules against known vulnerable code samples
 4. Integrate custom rules into CI/CD pipeline
-5. Document rules in `references/custom_rules.md`
+5. Document each rule's intent, examples and false positives alongside the rule (see `references/rule_library.md`)
 
 ### Workflow 4: CI/CD Integration
 
@@ -157,9 +157,9 @@ semgrep --config "r/javascript.lang.security.audit.xss" \
 ### Pattern 4: Custom Rule Validation
 
 ```bash
-# Test custom rule against vulnerable samples
-semgrep --config assets/custom_rules.yaml \
-  --test tests/vulnerable_samples/
+# Rule tests: annotate sample code with `# ruleid: <id>` / `# ok: <id>` comments,
+# keep it next to the rule file, and let Semgrep check the annotations
+semgrep --test --config rules/ rules/
 ```
 
 ## Integration Points

@@ -7,8 +7,8 @@ description: >
   forensic analysis, (3) Extracting credentials and sensitive data from network captures, (4)
   Investigating network anomalies and attack patterns, (5) Validating encryption and security
   controls, (6) Performing protocol analysis for vulnerability research.
-version: 0.1.0
-maintainer: sirappsec@gmail.com
+version: 0.1.1
+maintainer: SirAppSec
 category: offsec
 tags: [packet-capture, network-analysis, forensics, tshark, wireshark, traffic-analysis]
 frameworks: [MITRE-ATT&CK, NIST]

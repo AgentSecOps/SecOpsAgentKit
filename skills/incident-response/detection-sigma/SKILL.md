@@ -7,7 +7,7 @@ description: >
   SIEM platforms (Splunk, Elastic, QRadar, Sentinel), (3) Threat hunting with standardized
   detection patterns, (4) Building detection-as-code pipelines, (5) Mapping detections to
   MITRE ATT&CK tactics, (6) Implementing compliance-based monitoring rules.
-version: 0.2.0
+version: 0.2.1
 maintainer: SirAppSec
 category: incident-response
 tags: [sigma, detection, siem, threat-hunting, mitre-attack, detection-engineering, log-analysis]
@@ -318,15 +318,8 @@ detection:
 ### Assets
 
 - `assets/rule-templates/` - Pre-built Sigma rule templates for common attack patterns
-  - `lateral-movement.yml` - Lateral movement detection template
-  - `privilege-escalation.yml` - Privilege escalation detection template
-  - `persistence.yml` - Persistence mechanism detection template
-  - `credential-access.yml` - Credential dumping detection template
 
 - `assets/compliance-rules/` - Compliance-focused rule templates
-  - `pci-dss-monitoring.yml` - PCI-DSS monitoring requirements
-  - `nist-800-53-audit.yml` - NIST 800-53 audit logging requirements
-  - `iso27001-logging.yml` - ISO 27001 logging and monitoring
 
 ## Common Detection Patterns
 

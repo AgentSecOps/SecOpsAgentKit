@@ -6,7 +6,7 @@ description: >
   applications and APIs, (2) Detecting vulnerabilities like XSS, SQL injection, and authentication flaws in deployed
   applications, (3) Automating security scans in CI/CD pipelines with Docker containers, (4) Conducting authenticated
   testing with session management, (5) Generating security reports with OWASP and CWE mappings for compliance.
-version: 0.2.0
+version: 0.2.1
 maintainer: SirAppSec
 category: appsec
 tags: [dast, zap, web-security, owasp, vulnerability-scanning, api-testing, penetration-testing]
@@ -267,15 +267,12 @@ See `scripts/ci_integration.sh` for complete CI/CD integration examples.
 - `authentication_guide.md` - Complete authentication configuration for form-based, OAuth, and token authentication
 - `owasp_mapping.md` - Mapping of ZAP alerts to OWASP Top 10 2021 and CWE classifications
 - `api_testing_guide.md` - Advanced API testing patterns for REST, GraphQL, SOAP, and WebSocket
-- `scan_policies.md` - Custom scan policy configuration for different application types
 - `false_positive_handling.md` - Common false positives and verification techniques
 
 ### Assets (`assets/`)
 
 - `zap_automation.yaml` - Automation framework configuration template
 - `zap_context.xml` - Context configuration with authentication and session management
-- `scan_policy_modern_web.policy` - Scan policy optimized for modern JavaScript applications
-- `scan_policy_api.policy` - Scan policy for REST and GraphQL APIs
 - `github_action.yml` - GitHub Actions workflow template
 - `gitlab_ci.yml` - GitLab CI pipeline template
 

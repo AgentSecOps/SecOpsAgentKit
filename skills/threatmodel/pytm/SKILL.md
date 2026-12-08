@@ -9,7 +9,7 @@ description: >
   architecture for security threats across trust boundaries, (5) Producing threat reports
   with STRIDE categories and mitigation recommendations, (6) Maintaining threat models
   as code for version control and automation.
-version: 0.1.0
+version: 0.1.1
 maintainer: SirAppSec
 category: threatmodel
 tags: [threat-modeling, stride, dfd, security-architecture, pytm, appsec, risk-analysis]
@@ -94,7 +94,7 @@ Progress:
 [ ] 4. Define data flows between components with security attributes
 [ ] 5. Run `tm.process()` to generate threats and DFD
 [ ] 6. Review STRIDE threats and add mitigations
-[ ] 7. Generate threat report with `scripts/generate_report.py`
+[ ] 7. Generate the threat report with `python3 threat_model.py --report <template.md>`
 
 Work through each step systematically. Check off completed items.
 
@@ -111,7 +111,7 @@ pytm automatically identifies threats based on STRIDE categories:
 
 For each identified threat:
 1. Review threat description and affected component
-2. Assess likelihood and impact (use `references/risk_matrix.md`)
+2. Assess likelihood and impact (start from the finding's `severity`; use your organisation's risk matrix)
 3. Determine if existing controls mitigate the threat
 4. Add mitigation using `threat.mitigation = "description"`
 5. Document residual risk and acceptance criteria
@@ -196,8 +196,10 @@ jobs:
           name: threat-model-dfd
           path: '*.png'
 
-      - name: Check for unmitigated threats
-        run: python scripts/check_mitigations.py threat_model.py
+      - name: Fail on high-severity findings
+        run: |
+          python3 threat_model.py --json threats.json
+          jq -e '[.findings[] | select(.severity == "High" or .severity == "Very High")] | length == 0' threats.json
 ```
 
 ### Workflow 5: Threat Report Generation
@@ -205,14 +207,15 @@ jobs:
 Generate comprehensive threat documentation:
 
 ```bash
-# Run threat model with report generation
-python threat_model.py
+# Markdown report from a template (pytm ships docs/basic_template.md and advanced_template.md)
+python3 threat_model.py --report basic_template.md > threat_report.md
 
-# Generate markdown report
-./scripts/generate_report.py --model threat_model.py --output threat_report.md
+# JSON (model and findings) for tool integration
+python3 threat_model.py --json threats.json
 
-# Generate JSON for tool integration
-./scripts/generate_report.py --model threat_model.py --format json --output threats.json
+# Data flow and sequence diagrams
+python3 threat_model.py --dfd | dot -Tpng -o dfd.png
+python3 threat_model.py --seq | java -Djava.awt.headless=true -jar plantuml.jar -tpng -pipe > seq.png
 ```
 
 Report includes:
@@ -257,27 +260,10 @@ Log the following for security governance:
 
 ## Bundled Resources
 
-### Scripts (`scripts/`)
+### Templates
 
-- `generate_report.py` - Generate markdown/JSON threat reports with STRIDE categorization
-- `check_mitigations.py` - Validate all identified threats have documented mitigations
-- `threat_classifier.py` - Classify threats by severity using DREAD or custom risk matrix
-- `template_generator.py` - Generate threat model templates for common architectures
-
-### References (`references/`)
-
-- `stride_methodology.md` - Complete STRIDE methodology guide with threat examples
-- `risk_matrix.md` - Risk assessment framework with likelihood and impact scoring
-- `component_library.md` - Reusable pytm components for common patterns (APIs, databases, cloud services)
-- `mitigation_strategies.md` - Common mitigation patterns mapped to STRIDE categories and OWASP controls
-
-### Assets (`assets/`)
-
-- `templates/web_application.py` - Web application threat model template
-- `templates/microservices.py` - Microservices architecture template
-- `templates/mobile_app.py` - Mobile application threat model template
-- `templates/iot_system.py` - IoT system threat model template
-- `dfd_styles.json` - Custom graphviz styling for professional diagrams
+Start from pytm's own examples (`tm.py` and `docs/sample.tm` in the pytm repository) and its
+report templates (`docs/basic_template.md`, `docs/advanced_template.md`).
 
 ## Common Patterns
 
@@ -442,7 +428,7 @@ Trust boundary crossings require extra scrutiny:
 2. Check data flow security attributes (`isEncrypted`, `protocol`)
 3. Ensure components are assigned to boundaries
 4. Review trust boundary crossings
-5. Consult `references/stride_methodology.md` for threat conditions
+5. Inspect threat conditions with `python3 threat_model.py --describe <Element>` and pytm's `threatlib/threats.json`
 
 ### Issue: Diagram Generation Failure
 
@@ -469,7 +455,7 @@ python -c "from pytm import TM; tm = TM('test'); tm.process()"
 1. Set accurate component properties to suppress irrelevant threats
 2. Use threat conditions to filter: `threat.condition = "..."`
 3. Document why threats don't apply: `threat.mitigation = "N/A - using managed service"`
-4. Create custom threat library with `references/component_library.md`
+4. Keep organisation-specific threats in a custom threat library JSON loaded via `tm.threatsFile`
 
 ### Issue: Threat Model Maintenance Drift
 
@@ -480,7 +466,7 @@ python -c "from pytm import TM; tm = TM('test'); tm.process()"
 2. Trigger threat model regeneration in CI on architecture changes
 3. Schedule quarterly threat model reviews
 4. Link threat model updates to architecture review board approvals
-5. Use `scripts/check_mitigations.py` to validate completeness
+5. Gate CI on `--json` findings (see Workflow 4) to keep the model complete
 
 ## Advanced Configuration
 

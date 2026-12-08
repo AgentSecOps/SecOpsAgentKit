@@ -7,8 +7,8 @@ description: >
   (3) Transferring files between systems in restricted environments, (4) Banner grabbing and service
   enumeration, (5) Establishing covert communication channels, (6) Testing firewall rules and network
   segmentation.
-version: 0.1.0
-maintainer: sirappsec@gmail.com
+version: 0.1.1
+maintainer: SirAppSec
 category: offsec
 tags: [networking, netcat, reverse-shell, file-transfer, port-scanning, banner-grabbing]
 frameworks: [MITRE-ATT&CK, PTES]

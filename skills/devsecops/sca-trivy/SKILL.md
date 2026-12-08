@@ -9,7 +9,7 @@ description: >
   in Terraform, Kubernetes, Dockerfile, (4) Integrating vulnerability scanning into CI/CD
   pipelines with SARIF output, (5) Generating Software Bill of Materials (SBOM) in CycloneDX
   or SPDX format, (6) Prioritizing remediation by CVSS score and exploitability.
-version: 0.1.0
+version: 0.1.1
 maintainer: SirAppSec
 category: devsecops
 tags: [sca, trivy, container-security, vulnerability-scanning, sbom, iac-security, dependency-scanning, cvss]
@@ -90,7 +90,7 @@ trivy fs --format sarif --output trivy.sarif .
 For each vulnerability:
 1. Review CVE details and CVSS score
 2. Check if fixed version is available
-3. Consult `references/remediation_guide.md` for language-specific guidance
+3. Check the advisory links in the finding (`PrimaryURL`) for upgrade or mitigation guidance
 4. Update dependency to patched version
 5. Re-scan to validate fix
 
@@ -161,7 +161,6 @@ trivy-scan:
   allow_failure: false
 ```
 
-Use bundled templates from `assets/ci_integration/` for additional platforms.
 
 ### Workflow 5: SBOM Generation
 
@@ -220,27 +219,8 @@ Log the following for compliance and incident response:
 
 ## Bundled Resources
 
-### Scripts (`scripts/`)
-
-- `trivy_scan.py` - Comprehensive scanning with JSON/SARIF output and severity filtering
-- `sbom_generator.py` - SBOM generation with CycloneDX and SPDX format support
-- `vulnerability_report.py` - Parse Trivy output and generate remediation reports with CVSS scores
-- `baseline_manager.py` - Baseline creation for tracking new vulnerabilities only
-
-### References (`references/`)
-
-- `scanner_types.md` - Detailed guide for vulnerability, misconfiguration, secret, and license scanning
-- `remediation_guide.md` - Language and ecosystem-specific remediation strategies
-- `cvss_prioritization.md` - CVSS score interpretation and vulnerability prioritization framework
-- `iac_checks.md` - Complete list of IaC security checks with CIS benchmark mappings
-
-### Assets (`assets/`)
-
-- `trivy.yaml` - Custom Trivy configuration with security policies and ignore rules
-- `ci_integration/github-actions.yml` - Complete GitHub Actions workflow with security gates
-- `ci_integration/gitlab-ci.yml` - Complete GitLab CI pipeline with dependency scanning
-- `ci_integration/jenkins.groovy` - Jenkins pipeline with Trivy integration
-- `policy_template.rego` - OPA policy template for custom vulnerability policies
+This skill has no bundled scripts or assets; Trivy's CLI covers the workflows above. For
+SBOMs see the `sbom-syft` skill, and to import results into DefectDojo see `vuln-defectdojo`.
 
 ## Common Patterns
 
@@ -273,9 +253,10 @@ Implement baseline scanning to track only new vulnerabilities:
 # Initial scan - create baseline
 trivy image --format json --output baseline.json nginx:latest
 
-# Subsequent scans - detect new vulnerabilities
+# Subsequent scans - list vulnerabilities not present in the baseline
 trivy image --format json --output current.json nginx:latest
-./scripts/baseline_manager.py --baseline baseline.json --current current.json
+jq -n --slurpfile b baseline.json --slurpfile c current.json \
+  '[$c[0].Results[]?.Vulnerabilities[]? | {VulnerabilityID, PkgName}] - [$b[0].Results[]?.Vulnerabilities[]? | {VulnerabilityID, PkgName}]'
 ```
 
 ### Pattern 3: License Compliance Scanning
@@ -297,15 +278,25 @@ Review findings:
 
 ### Pattern 4: Custom Policy Enforcement
 
-Apply custom security policies with OPA:
+`--ignore-policy` takes a Rego policy that decides which findings to *ignore* (it does not
+deny images). Gate on the remaining findings with `--exit-code`:
 
 ```bash
-# Create Rego policy in assets/policy_template.rego
-# Deny images with CRITICAL vulnerabilities or outdated packages
+cat > ignore.rego <<'EOF'
+package trivy
 
-# Run scan with policy enforcement
-trivy image --format json --output scan.json myapp:latest
-trivy image --ignore-policy assets/policy_template.rego myapp:latest
+import rego.v1
+
+default ignore := false
+
+# Accept LOW findings in a package after review (document the justification)
+ignore if {
+    input.PkgName == "libexample"
+    input.Severity == "LOW"
+}
+EOF
+
+trivy image --ignore-policy ignore.rego --severity CRITICAL,HIGH --exit-code 1 myapp:latest
 ```
 
 ## Integration Points
@@ -344,7 +335,7 @@ trivy image --ignore-policy assets/policy_template.rego myapp:latest
 2. Filter by exploitability: `trivy image --ignore-unfixed myapp:latest`
 3. Apply severity filtering: `--severity CRITICAL,HIGH`
 4. Review vendor-specific security advisories for false positive validation
-5. See `references/false_positives.md` for common patterns
+5. Record every suppression with a reason and expiry in `.trivyignore` (or `.trivyignore.yaml`) and review it periodically
 
 ### Issue: Performance Issues on Large Images
 
@@ -366,7 +357,7 @@ trivy image --ignore-policy assets/policy_template.rego myapp:latest
 2. Ensure dependency manifests are present (package.json, go.mod, requirements.txt)
 3. Include lock files for accurate version detection
 4. For compiled binaries, scan source code separately
-5. Consult `references/scanner_types.md` for language-specific requirements
+5. Check Trivy's language coverage documentation for the lock files each ecosystem needs
 
 ### Issue: Registry Authentication Failures
 

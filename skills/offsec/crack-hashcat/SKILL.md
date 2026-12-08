@@ -6,8 +6,8 @@ description: >
   passwords from captured hashes in forensic investigations, (3) Testing password policy strength
   and complexity, (4) Validating encryption implementations, (5) Conducting security research on
   cryptographic hash functions, (6) Demonstrating password weakness in penetration testing reports.
-version: 0.1.0
-maintainer: sirappsec@gmail.com
+version: 0.1.1
+maintainer: SirAppSec
 category: offsec
 tags: [password-cracking, hashcat, forensics, password-audit, cryptography]
 frameworks: [MITRE-ATT&CK, NIST]
