@@ -202,7 +202,7 @@ jobs:
       - run:
           name: Install Grype
           command: |
-            # Pinned Grype release, verified against its checksums (no curl | sh)
+            # Pinned Grype release, verified against its checksums before use
             GRYPE_VERSION=0.122.1
             curl -sSfLO "https://github.com/anchore/grype/releases/download/v${GRYPE_VERSION}/grype_${GRYPE_VERSION}_linux_amd64.tar.gz"
             curl -sSfLO "https://github.com/anchore/grype/releases/download/v${GRYPE_VERSION}/grype_${GRYPE_VERSION}_checksums.txt"
@@ -270,7 +270,7 @@ stages:
       - job: GrypeScan
         steps:
           - script: |
-              # Pinned Grype release, verified against its checksums (no curl | sh)
+              # Pinned Grype release, verified against its checksums before use
               GRYPE_VERSION=0.122.1
               curl -sSfLO "https://github.com/anchore/grype/releases/download/v${GRYPE_VERSION}/grype_${GRYPE_VERSION}_linux_amd64.tar.gz"
               curl -sSfLO "https://github.com/anchore/grype/releases/download/v${GRYPE_VERSION}/grype_${GRYPE_VERSION}_checksums.txt"

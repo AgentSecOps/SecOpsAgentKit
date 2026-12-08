@@ -1,6 +1,6 @@
 # Black Duck SCA scan (GitLab CI)
 #
-# - Runs a pinned Detect jar verified against its SHA-256 (no `curl | bash`).
+# - Runs a pinned Detect jar verified against its SHA-256 instead of a piped remote script.
 # - Set BLACKDUCK_URL and BLACKDUCK_API_TOKEN as masked, protected CI/CD
 #   variables; Detect reads them from the environment, so they never appear
 #   as command-line arguments.

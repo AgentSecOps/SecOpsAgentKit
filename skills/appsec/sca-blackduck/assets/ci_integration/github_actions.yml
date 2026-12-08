@@ -1,6 +1,6 @@
 # Black Duck SCA scan (GitHub Actions)
 #
-# - Runs a pinned Detect jar verified against its SHA-256 (no `curl | bash`).
+# - Runs a pinned Detect jar verified against its SHA-256 instead of a piped remote script.
 # - Credentials reach Detect only through environment variables
 #   (BLACKDUCK_URL, BLACKDUCK_API_TOKEN), never as command-line arguments.
 # - Policy enforcement: Detect exits non-zero on policy violations of the
