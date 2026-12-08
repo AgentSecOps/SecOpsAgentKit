@@ -61,7 +61,7 @@ export REVIEWDOG_GITHUB_API_TOKEN="${GITHUB_TOKEN}"
   env:
     REVIEWDOG_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   run: |
-    bandit -r . -f json | reviewdog -f=bandit -reporter=github-check
+    bandit -r . -f sarif | reviewdog -f=sarif -reporter=github-check
 ```
 
 ---
@@ -116,8 +116,8 @@ reviewdog -reporter=github-pr-review -filter-mode=file
 **Example with Suggested Changes**:
 ```bash
 # Some tools can suggest fixes
-semgrep --config=auto --json | \
-  reviewdog -f=semgrep -reporter=github-pr-review
+semgrep --config=auto --sarif | \
+  reviewdog -f=sarif -reporter=github-pr-review
 ```
 
 ---
@@ -154,7 +154,7 @@ export CI_PROJECT_ID="456"
 ```yaml
 security_review:
   script:
-    - bandit -r . -f json | reviewdog -f=bandit -reporter=gitlab-mr-discussion
+    - bandit -r . -f sarif | reviewdog -f=sarif -reporter=gitlab-mr-discussion
   variables:
     REVIEWDOG_GITLAB_API_TOKEN: $GITLAB_TOKEN
   only:
@@ -205,7 +205,7 @@ app/views.py:15:5: [warning] Use of hardcoded password (CWE-798) [semgrep]
 **Example**:
 ```bash
 # Quick local scan
-semgrep --config=auto --json | reviewdog -f=semgrep -reporter=local
+semgrep --config=auto --sarif | reviewdog -f=sarif -reporter=local
 ```
 
 ---
@@ -338,8 +338,8 @@ else
   REPORTER="local"
 fi
 
-semgrep --config=auto --json | \
-  reviewdog -f=semgrep -reporter="$REPORTER"
+semgrep --config=auto --sarif | \
+  reviewdog -f=sarif -reporter="$REPORTER"
 ```
 
 ---
@@ -351,22 +351,22 @@ Define multiple runners with different reporters:
 ```yaml
 runner:
   critical-findings:
-    cmd: semgrep --severity=ERROR --json
-    format: semgrep
+    cmd: semgrep --severity=ERROR --sarif
+    format: sarif
     name: Critical Security Issues
     level: error
     reporter: github-pr-review
 
   warnings:
-    cmd: semgrep --severity=WARNING --json
-    format: semgrep
+    cmd: semgrep --severity=WARNING --sarif
+    format: sarif
     name: Security Warnings
     level: warning
     reporter: github-pr-check
 
   info:
-    cmd: semgrep --severity=INFO --json
-    format: semgrep
+    cmd: semgrep --severity=INFO --sarif
+    format: sarif
     name: Security Info
     level: info
     reporter: local
@@ -402,12 +402,12 @@ jobs:
         env:
           REVIEWDOG_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          semgrep --severity=ERROR --json | \
-            reviewdog -f=semgrep \
+          semgrep --severity=ERROR --sarif | \
+            reviewdog -f=sarif \
                      -name="Critical" \
                      -reporter=github-pr-review \
                      -filter-mode=added \
-                     -fail-on-error=true \
+                     -fail-level=error \
                      -level=error
 
       # Warnings - Comment but don't block
@@ -416,8 +416,8 @@ jobs:
         env:
           REVIEWDOG_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          semgrep --severity=WARNING --json | \
-            reviewdog -f=semgrep \
+          semgrep --severity=WARNING --sarif | \
+            reviewdog -f=sarif \
                      -name="Warnings" \
                      -reporter=github-pr-check \
                      -filter-mode=diff_context \

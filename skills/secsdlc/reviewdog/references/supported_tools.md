@@ -23,19 +23,19 @@ pip install semgrep
 
 **Reviewdog Integration**:
 ```bash
-semgrep --config=auto --json | reviewdog -f=semgrep -reporter=github-pr-review
+semgrep --config=auto --sarif | reviewdog -f=sarif -reporter=github-pr-review
 ```
 
 **Custom Rules**:
 ```bash
 # OWASP Top 10
-semgrep --config "p/owasp-top-ten" --json | reviewdog -f=semgrep
+semgrep --config "p/owasp-top-ten" --sarif | reviewdog -f=sarif
 
 # Security audit
-semgrep --config "p/security-audit" --json | reviewdog -f=semgrep
+semgrep --config "p/security-audit" --sarif | reviewdog -f=sarif
 
 # Custom rules
-semgrep --config ./custom-rules.yml --json | reviewdog -f=semgrep
+semgrep --config ./custom-rules.yml --sarif | reviewdog -f=sarif
 ```
 
 **CWE Coverage**: CWE-20, CWE-22, CWE-78, CWE-79, CWE-89, CWE-94, CWE-611, CWE-798
@@ -53,7 +53,7 @@ pip install bandit
 
 **Reviewdog Integration**:
 ```bash
-bandit -r . -f json | reviewdog -f=bandit -reporter=github-pr-review
+bandit -r . -f sarif | reviewdog -f=sarif -reporter=github-pr-review
 ```
 
 **Configuration (.bandit)**:
@@ -122,7 +122,7 @@ docker pull zricethezav/gitleaks:latest
 
 **Reviewdog Integration**:
 ```bash
-gitleaks detect --report-format json | reviewdog -f=gitleaks -reporter=github-pr-review
+gitleaks git --redact --exit-code 0 --report-format sarif --report-path - | reviewdog -f=sarif -reporter=github-pr-review
 ```
 
 **Configuration (.gitleaks.toml)**:
@@ -171,13 +171,13 @@ pip install checkov
 
 **Reviewdog Integration**:
 ```bash
-checkov -d . -o json | reviewdog -f=checkov -reporter=github-pr-review
+checkov -d . -o sarif | reviewdog -f=sarif -reporter=github-pr-review
 ```
 
 **Filter by Severity**:
 ```bash
 # Only critical/high
-checkov -d . --severity CRITICAL,HIGH -o json | reviewdog -f=checkov
+checkov -d . --severity CRITICAL,HIGH -o sarif | reviewdog -f=sarif
 ```
 
 **CWE Coverage**: CWE-250, CWE-284, CWE-326, CWE-601, CWE-668
@@ -233,7 +233,7 @@ brew install hadolint
 
 **Reviewdog Integration**:
 ```bash
-hadolint Dockerfile --format json | reviewdog -f=hadolint -reporter=github-pr-review
+hadolint Dockerfile --format sarif | reviewdog -f=sarif -reporter=github-pr-review
 ```
 
 **Common Issues Detected**:
@@ -289,7 +289,7 @@ brew install shellcheck
 
 **Reviewdog Integration**:
 ```bash
-shellcheck -f json script.sh | reviewdog -f=shellcheck -reporter=github-pr-review
+shellcheck -f checkstyle script.sh | reviewdog -f=checkstyle -reporter=github-pr-review
 ```
 
 **Security Checks**:
@@ -343,32 +343,32 @@ Run all security tools in a single reviewdog session:
 # .reviewdog.yml
 runner:
   semgrep:
-    cmd: semgrep --config=auto --json
-    format: semgrep
+    cmd: semgrep --config=auto --sarif
+    format: sarif
     name: Semgrep SAST
     level: error
 
   bandit:
-    cmd: bandit -r . -f json
-    format: bandit
+    cmd: bandit -r . -f sarif
+    format: sarif
     name: Python Security
     level: warning
 
   gitleaks:
-    cmd: gitleaks detect --report-format json
-    format: gitleaks
+    cmd: gitleaks git --redact --exit-code 0 --report-format sarif --report-path -
+    format: sarif
     name: Secret Detection
     level: error
 
   hadolint:
-    cmd: hadolint Dockerfile --format json
-    format: hadolint
+    cmd: hadolint Dockerfile --format sarif
+    format: sarif
     name: Dockerfile Security
     level: warning
 
   checkov:
-    cmd: checkov -d . -o json --quiet
-    format: checkov
+    cmd: checkov -d . -o sarif --quiet
+    format: sarif
     name: IaC Security
     level: error
 ```

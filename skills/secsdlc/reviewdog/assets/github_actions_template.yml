@@ -1,161 +1,96 @@
-name: Security Review with Reviewdog
+# Security review with reviewdog (GitHub Actions)
+#
+# - Actions are pinned to full commit SHAs; update them deliberately.
+# - Every scanner emits SARIF, the format reviewdog parses for all of them.
+# - Gitleaks runs with --redact: reviewdog posts findings as PR comments.
+# - Downloaded binaries are verified against their release checksums.
+
+name: Security Review with reviewdog
 
 on:
   pull_request:
-    branches: [main, develop, master]
     types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
-  pull-requests: write
-  checks: write
+
+env:
+  GITLEAKS_VERSION: "8.30.1"
+  HADOLINT_VERSION: "v2.16.1"
 
 jobs:
-  security-scan:
-    name: Multi-Tool Security Scanning
+  security-review:
     runs-on: ubuntu-latest
-
+    permissions:
+      contents: read
+      pull-requests: write
+      checks: write
+    env:
+      REVIEWDOG_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0  # Full history for better diff analysis
+          fetch-depth: 0
 
-      - name: Setup reviewdog
-        uses: reviewdog/action-setup@v1
+      - uses: reviewdog/action-setup@d8a7baabd7f3e8544ee4dbde3ee41d0011c3a93f # v1.5.0
         with:
-          reviewdog_version: latest
+          reviewdog_version: v0.21.3
 
-      # Python setup for Bandit and Semgrep
-      - name: Set up Python
-        uses: actions/setup-python@v4
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.11'
+          python-version: "3.12"
 
-      - name: Install security tools
+      - name: Install scanners
         run: |
-          pip install bandit semgrep
+          pip install "bandit[sarif]==1.8.*" "semgrep==1.*" "checkov==3.*"
+          # Gitleaks and Hadolint release binaries, verified against published checksums
+          curl -sSfLO "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfLO "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          grep " gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz$" "gitleaks_${GITLEAKS_VERSION}_checksums.txt" | sha256sum -c -
+          sudo tar -xzf "gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" -C /usr/local/bin gitleaks
+          curl -sSfLo hadolint "https://github.com/hadolint/hadolint/releases/download/${HADOLINT_VERSION}/hadolint-linux-x86_64"
+          curl -sSfLO "https://github.com/hadolint/hadolint/releases/download/${HADOLINT_VERSION}/checksums.sha256"
+          grep " hadolint-linux-x86_64$" checksums.sha256 | sed 's/hadolint-linux-x86_64$/hadolint/' | sha256sum -c -
+          sudo install -m 0755 hadolint /usr/local/bin/hadolint
 
-      # Critical: Python SAST with Bandit
-      - name: Run Bandit SAST (Python)
+      - name: Bandit (Python SAST)
         if: hashFiles('**/*.py') != ''
-        env:
-          REVIEWDOG_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          bandit -r . -f json 2>/dev/null | \
-            reviewdog -f=bandit \
-                     -name="Bandit Security Scan" \
-                     -reporter=github-pr-review \
-                     -filter-mode=added \
-                     -fail-on-error=true \
-                     -level=error
+          bandit -r . -q -f sarif -o bandit.sarif || true
+          reviewdog -f=sarif -name="Bandit" -reporter=github-pr-review \
+            -filter-mode=added -fail-level=error < bandit.sarif
 
-      # Critical: Multi-language SAST with Semgrep
-      - name: Run Semgrep SAST
-        env:
-          REVIEWDOG_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Semgrep (multi-language SAST)
         run: |
-          semgrep --config=auto --severity=ERROR --json --quiet 2>/dev/null | \
-            reviewdog -f=semgrep \
-                     -name="Semgrep Critical" \
-                     -reporter=github-pr-review \
-                     -filter-mode=added \
-                     -fail-on-error=true \
-                     -level=error
+          semgrep scan --config p/security-audit --metrics=off --quiet --sarif --output semgrep.sarif
+          reviewdog -f=sarif -name="Semgrep" -reporter=github-pr-review \
+            -filter-mode=added -fail-level=error < semgrep.sarif
 
-      # High: Semgrep warnings
-      - name: Run Semgrep Warnings
-        if: always()
-        env:
-          REVIEWDOG_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Gitleaks (secrets, redacted)
         run: |
-          semgrep --config=auto --severity=WARNING --json --quiet 2>/dev/null | \
-            reviewdog -f=semgrep \
-                     -name="Semgrep Warnings" \
-                     -reporter=github-pr-check \
-                     -filter-mode=diff_context \
-                     -level=warning
+          gitleaks dir . --redact --no-banner --exit-code 0 \
+            --report-format sarif --report-path gitleaks.sarif
+          reviewdog -f=sarif -name="Gitleaks" -reporter=github-pr-review \
+            -filter-mode=added -fail-level=any < gitleaks.sarif
 
-      # Critical: Secret detection with Gitleaks
-      - name: Run Gitleaks Secret Scan
-        env:
-          REVIEWDOG_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Hadolint (Dockerfiles)
         run: |
-          docker run --rm -v ${{ github.workspace }}:/repo \
-            zricethezav/gitleaks:latest detect \
-            --source=/repo \
-            --report-format=json \
-            --report-path=/repo/gitleaks.json \
-            --no-git || true
+          mapfile -d '' files < <(git ls-files -z | grep -zE '(^|/)Dockerfile[^/]*$' || true)
+          [ "${#files[@]}" -eq 0 ] && exit 0
+          hadolint --no-fail -f sarif "${files[@]}" > hadolint.sarif
+          reviewdog -f=sarif -name="Hadolint" -reporter=github-pr-review \
+            -filter-mode=added -fail-level=error < hadolint.sarif
 
-          if [ -f gitleaks.json ]; then
-            cat gitleaks.json | \
-              reviewdog -f=gitleaks \
-                       -name="Secret Detection" \
-                       -reporter=github-pr-review \
-                       -filter-mode=added \
-                       -fail-on-error=true \
-                       -level=error
-          fi
-
-      # Container: Dockerfile linting with Hadolint
-      - name: Run Hadolint (Dockerfile)
-        if: hashFiles('**/Dockerfile*') != ''
-        env:
-          REVIEWDOG_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: ShellCheck (shell scripts)
         run: |
-          # Find all Dockerfiles
-          find . -type f \( -name "Dockerfile*" -o -name "*.dockerfile" \) | while read dockerfile; do
-            docker run --rm -i hadolint/hadolint < "$dockerfile" | \
-              reviewdog -f=checkstyle \
-                       -name="Hadolint: $dockerfile" \
-                       -reporter=github-pr-review \
-                       -filter-mode=diff_context \
-                       -level=warning || true
-          done
+          mapfile -d '' files < <(git ls-files -z | grep -zE '\.sh$' || true)
+          [ "${#files[@]}" -eq 0 ] && exit 0
+          shellcheck -f checkstyle "${files[@]}" > shellcheck.xml || true
+          reviewdog -f=checkstyle -name="ShellCheck" -reporter=github-pr-review \
+            -filter-mode=added -fail-level=error < shellcheck.xml
 
-      # IaC: Terraform/CloudFormation security with Checkov
-      - name: Run Checkov (IaC Security)
-        if: hashFiles('**/*.tf', '**/*.yml', '**/*.yaml') != ''
-        env:
-          REVIEWDOG_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Checkov (IaC)
         run: |
-          docker run --rm -v ${{ github.workspace }}:/workspace \
-            bridgecrew/checkov:latest \
-            -d /workspace \
-            --quiet \
-            --compact \
-            -o json 2>/dev/null | \
-              reviewdog -f=checkov \
-                       -name="Checkov IaC Security" \
-                       -reporter=github-pr-review \
-                       -filter-mode=diff_context \
-                       -level=warning || true
-
-      # Shell scripts: ShellCheck
-      - name: Run ShellCheck
-        if: hashFiles('**/*.sh') != ''
-        env:
-          REVIEWDOG_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          find . -type f -name "*.sh" | while read script; do
-            shellcheck -f json "$script" 2>/dev/null | \
-              reviewdog -f=shellcheck \
-                       -name="ShellCheck" \
-                       -reporter=github-pr-check \
-                       -filter-mode=diff_context || true
-          done
-
-  security-summary:
-    name: Security Scan Summary
-    runs-on: ubuntu-latest
-    needs: security-scan
-    if: always()
-
-    steps:
-      - name: Post summary
-        run: |
-          echo "## Security Scan Completed" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "All security scans have been executed." >> $GITHUB_STEP_SUMMARY
-          echo "Review the checks above for any findings." >> $GITHUB_STEP_SUMMARY
+          checkov -d . -o sarif --output-file-path . --quiet --compact || true
+          reviewdog -f=sarif -name="Checkov" -reporter=github-pr-review \
+            -filter-mode=added -fail-level=error < results_sarif.sarif

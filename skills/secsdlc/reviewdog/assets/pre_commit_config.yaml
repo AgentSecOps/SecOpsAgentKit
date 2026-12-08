@@ -9,7 +9,7 @@ repos:
     hooks:
       - id: reviewdog-bandit
         name: Reviewdog - Bandit Security Scan
-        entry: bash -c 'bandit -r . -f json 2>/dev/null | reviewdog -f=bandit -reporter=local -fail-on-error=true -level=error'
+        entry: bash -c 'bandit -r . -f sarif 2>/dev/null | reviewdog -f=sarif -reporter=local -fail-level=error -level=error'
         language: system
         types: [python]
         pass_filenames: false
@@ -20,7 +20,7 @@ repos:
     hooks:
       - id: reviewdog-semgrep-critical
         name: Reviewdog - Semgrep Critical
-        entry: bash -c 'semgrep --config=auto --severity=ERROR --json --quiet 2>/dev/null | reviewdog -f=semgrep -reporter=local -fail-on-error=true -level=error'
+        entry: bash -c 'semgrep --config=auto --severity=ERROR --sarif --quiet 2>/dev/null | reviewdog -f=sarif -reporter=local -fail-level=error -level=error'
         language: system
         types: [python, javascript, typescript, java, go, ruby, php]
         pass_filenames: false
@@ -28,7 +28,7 @@ repos:
 
       - id: reviewdog-semgrep-warnings
         name: Reviewdog - Semgrep Warnings
-        entry: bash -c 'semgrep --config=auto --severity=WARNING --json --quiet 2>/dev/null | reviewdog -f=semgrep -reporter=local -level=warning || true'
+        entry: bash -c 'semgrep --config=auto --severity=WARNING --sarif --quiet 2>/dev/null | reviewdog -f=sarif -reporter=local -level=warning || true'
         language: system
         types: [python, javascript, typescript, java, go, ruby, php]
         pass_filenames: false
@@ -39,7 +39,7 @@ repos:
     hooks:
       - id: reviewdog-gitleaks
         name: Reviewdog - Secret Detection
-        entry: bash -c 'gitleaks detect --report-format json --report-path /tmp/gitleaks.json --no-git 2>/dev/null || true; if [ -f /tmp/gitleaks.json ]; then cat /tmp/gitleaks.json | reviewdog -f=gitleaks -reporter=local -fail-on-error=true -level=error; fi'
+        entry: bash -c 'gitleaks git --pre-commit --staged --redact --exit-code 0 --no-banner --report-format sarif --report-path - | reviewdog -f=sarif -reporter=local -fail-level=any'
         language: system
         pass_filenames: false
         require_serial: true
@@ -49,7 +49,7 @@ repos:
     hooks:
       - id: reviewdog-hadolint
         name: Reviewdog - Hadolint Dockerfile
-        entry: bash -c 'find . -type f -name "Dockerfile*" -exec hadolint --format json {} \; 2>/dev/null | reviewdog -f=hadolint -reporter=local -level=warning || true'
+        entry: bash -c 'git ls-files -z | grep -zE "(^|/)Dockerfile[^/]*$" | xargs -0 -r hadolint --no-fail -f sarif | reviewdog -f=sarif -reporter=local -fail-level=error'
         language: system
         types: [dockerfile]
         pass_filenames: false
@@ -60,7 +60,7 @@ repos:
     hooks:
       - id: reviewdog-shellcheck
         name: Reviewdog - ShellCheck
-        entry: bash -c 'shellcheck -f json "$@" 2>/dev/null | reviewdog -f=shellcheck -reporter=local || true'
+        entry: bash -c 'shellcheck -f checkstyle "$@" | reviewdog -f=checkstyle -reporter=local -fail-level=error' --
         language: system
         types: [shell]
         require_serial: true
