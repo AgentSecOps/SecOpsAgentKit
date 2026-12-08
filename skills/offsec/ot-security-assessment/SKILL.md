@@ -7,8 +7,8 @@ description: >
   (Modbus, S7, IEC 104, DNP3, BACnet, EtherNet/IP), (3) Discovering industrial control devices and PLCs,
   (4) Assessing OT protocol vulnerabilities and security weaknesses, (5) Performing compliance scanning
   aligned with IEC 62443 standards, (6) Validating network segmentation and access controls in OT environments.
-version: 0.1.0
-maintainer: https://github.com/i8void/
+version: 0.2.0
+maintainer: i8void
 category: offsec
 tags: [ot, ics, scada, modbus, siemens, industrial-security, vulnerability-assessment, reconnaissance]
 frameworks: [MITRE-ATT&CK, IEC-62443, PTES]
@@ -48,11 +48,11 @@ Basic OT device discovery and protocol enumeration:
 # TCP Connect scan for common OT ports (no root required, safer for OT)
 nmap -sT -p 502,102,2404,20000,47808,2222 <target-ip>
 
-# Modbus enumeration (no root required)
-nmap -p 502 --script modbus-read-registers,modbus-read-coils <target-ip>
+# Modbus enumeration (no root required; modbus-discover is Nmap's built-in Modbus script)
+nmap -p 502 --script modbus-discover <target-ip>
 
-# Comprehensive OT scan with service detection (no root required)
-nmap -sV -p 502,102,2404,20000,47808,2222 --script modbus-read-registers,s7-info,bacnet-info <target-ip>
+# Comprehensive OT scan with service detection (no root required; BACnet is UDP, see below)
+nmap -sV -p 502,102,2404,20000,44818 --script modbus-discover,s7-info,enip-info,iec-identify <target-ip>
 ```
 
 ## Placeholder System
@@ -164,10 +164,10 @@ Enumerate and identify OT protocols and devices:
 
 ```bash
 # Basic Modbus enumeration
-nmap -p 502 --script modbus-read-registers,modbus-read-coils <target-ip>
+nmap -p 502 --script modbus-discover <target-ip>
 
 # Comprehensive Modbus enumeration
-nmap -p 502 --script modbus-read-registers,modbus-read-coils <target-ip> -oA modbus_enum
+nmap -p 502 --script modbus-discover <target-ip> -oA modbus_enum
 
 # Read holding registers (unit ID 1, start 0, count 10)
 modbus read <target-ip> 502 1 0 10
@@ -185,21 +185,16 @@ python3 -c "import snap7; client = snap7.client.Client(); client.connect('<targe
 
 #### DNP3 (Port 20000)
 
-The `dnp3-info` NSE script is not included in standard Nmap installations. Obtain it from the official Nmap community scripts repository:
+Nmap does not ship a DNP3 script (`dnp3-info.nse` is not in the Nmap repository; third-party
+copies are unmaintained). Identify DNP3 outstations with service detection and confirm with a
+passive capture of existing traffic rather than active DNP3 requests:
 
 ```bash
-# Download dnp3-info.nse from the official Nmap community scripts repo
-curl -o /usr/local/share/nmap/scripts/dnp3-info.nse \
-  https://raw.githubusercontent.com/nmap/nmap/master/scripts/dnp3-info.nse
+# Service detection only
+nmap -sV -p 20000 <target-ip> -oA dnp3_scan
 
-# Update Nmap script database
-nmap --script-updatedb
-
-# Verify script is available
-nmap --script-help dnp3-info
-
-# Run DNP3 enumeration
-nmap -p 20000 --script dnp3-info <target-ip> -oA dnp3_info
+# Passive confirmation from a SPAN/mirror port (Wireshark/tshark dissect DNP3 natively)
+tshark -i <span-interface> -f "tcp port 20000" -Y dnp3 -c 100
 ```
 
 #### Other OT Protocols
@@ -211,8 +206,8 @@ nmap -p 2404 -sV <target-ip> -oA iec104_scan
 # BACnet/IP (Port 47808/UDP) - requires root for UDP scan
 sudo nmap -sU -p 47808 --script bacnet-info <target-ip> -oA bacnet_info
 
-# EtherNet/IP (Port 2222)
-nmap -p 2222 -sV <target-ip> -oA ethernetip_tcp
+# EtherNet/IP (TCP 44818 explicit messaging; UDP 2222 is implicit I/O)
+nmap -p 44818 --script enip-info <target-ip> -oA ethernetip_tcp
 ```
 
 ### 5. Service and Device Information Gathering
@@ -221,12 +216,12 @@ Identify services and extract version information:
 
 ```bash
 # Service version detection for OT protocols
-nmap -sV -p 502,102,2404,20000,47808,2222 <target-ip>
+nmap -sV -p 502,102,2404,20000,44818 <target-ip>
 
 # OT-specific service enumeration (no root required for TCP scans)
-nmap -p 502 --script modbus-read-registers,modbus-read-coils <target-ip>
+nmap -p 502 --script modbus-discover <target-ip>
 nmap -p 102 --script s7-info <target-ip>
-nmap -p 20000 --script dnp3-info <target-ip>
+nmap -p 2404 --script iec-identify <target-ip>
 # UDP scan requires root
 sudo nmap -sU -p 47808 --script bacnet-info <target-ip>
 ```
@@ -271,40 +266,36 @@ msf6 auxiliary(scanner/scada/modbus_findunitid) > set RHOSTS <target-ip>
 msf6 auxiliary(scanner/scada/modbus_findunitid) > set RPORT 502
 msf6 auxiliary(scanner/scada/modbus_findunitid) > run
 
-# Read registers
-msf6 > use auxiliary/scanner/scada/modbus_read
-msf6 auxiliary(scanner/scada/modbus_read) > set RHOSTS <target-ip>
-msf6 auxiliary(scanner/scada/modbus_read) > set RPORT 502
-msf6 auxiliary(scanner/scada/modbus_read) > set UNIT_ID 1
-msf6 auxiliary(scanner/scada/modbus_read) > set REGISTER_START 0
-msf6 auxiliary(scanner/scada/modbus_read) > set REGISTER_COUNT 10
-msf6 auxiliary(scanner/scada/modbus_read) > run
+# Read holding registers (read-only action; never use the WRITE_* actions on production OT)
+msf6 > use auxiliary/scanner/scada/modbusclient
+msf6 auxiliary(scanner/scada/modbusclient) > set ACTION READ_HOLDING_REGISTERS
+msf6 auxiliary(scanner/scada/modbusclient) > set RHOSTS <target-ip>
+msf6 auxiliary(scanner/scada/modbusclient) > set UNIT_NUMBER 1
+msf6 auxiliary(scanner/scada/modbusclient) > set DATA_ADDRESS 0
+msf6 auxiliary(scanner/scada/modbusclient) > set NUMBER 10
+msf6 auxiliary(scanner/scada/modbusclient) > run
 ```
 
-#### Using S7/Siemens Metasploit Modules
+#### Siemens S7
 
-```bash
-msf6 > use auxiliary/gather/s7_comm_read
-msf6 auxiliary(gather/s7_comm_read) > set RHOSTS <target-ip>
-msf6 auxiliary(gather/s7_comm_read) > set RPORT 102
-msf6 auxiliary(gather/s7_comm_read) > run
-```
+Metasploit has no read-only S7comm scanner; use Nmap's `s7-info` (see above) for module,
+firmware and serial identification.
 
 #### Using Other OT Protocol Modules
 
 ```bash
-# DNP3
-msf6 > use auxiliary/scanner/scada/dnp3_info
-msf6 auxiliary(scanner/scada/dnp3_info) > set RHOSTS <target-ip>
-msf6 auxiliary(scanner/scada/dnp3_info) > set RPORT 20000
-msf6 auxiliary(scanner/scada/dnp3_info) > run
+# BACnet/IP device discovery on the local segment (broadcast from the given interface)
+msf6 > use auxiliary/scanner/scada/bacnet_l3
+msf6 auxiliary(scanner/scada/bacnet_l3) > set INTERFACE <interface>
+msf6 auxiliary(scanner/scada/bacnet_l3) > run
 
-# BACnet
-msf6 > use auxiliary/scanner/scada/bacnet_info
-msf6 auxiliary(scanner/scada/bacnet_info) > set RHOSTS <target-ip>
-msf6 auxiliary(scanner/scada/bacnet_info) > set RPORT 47808
-msf6 auxiliary(scanner/scada/bacnet_info) > run
+# OPC UA endpoint enumeration
+msf6 > use auxiliary/scanner/scada/opcua_enum
+msf6 auxiliary(scanner/scada/opcua_enum) > set RHOSTS <target-ip>
+msf6 auxiliary(scanner/scada/opcua_enum) > run
 ```
+
+Metasploit has no DNP3 information module; use service detection plus passive capture.
 
 ### 8. Documentation and Reporting
 
@@ -312,7 +303,7 @@ Organize findings and generate assessment reports:
 
 ```bash
 # Organized output with timestamps
-nmap -p 502 --script modbus-read-registers,modbus-read-coils <target-ip> -oA modbus_enum_$(date +%Y%m%d_%H%M%S)
+nmap -p 502 --script modbus-discover <target-ip> -oA modbus_enum_$(date +%Y%m%d_%H%M%S)
 
 # Create summary report
 cat > assessment_summary_$(date +%Y%m%d).md << EOF
@@ -392,7 +383,7 @@ nmap -sn -PE -PS502,102 -PA2404 <target-network>/24 -oG - | awk '/Up$/{print $2}
 nmap -Pn -sT -sV -p 502,102,2404,20000,47808,2222 -iL ot_hosts.txt -oA ot_scan
 
 # Phase 3: Protocol-specific enumeration
-nmap -p 502 --script modbus-read-registers,modbus-read-coils -iL ot_hosts.txt -oA modbus_enum
+nmap -p 502 --script modbus-discover -iL ot_hosts.txt -oA modbus_enum
 nmap -p 102 --script s7-info -iL ot_hosts.txt -oA s7_enum
 ```
 
@@ -400,10 +391,10 @@ nmap -p 102 --script s7-info -iL ot_hosts.txt -oA s7_enum
 
 ```bash
 # Phase 1: Discover Modbus devices
-nmap -p 502 --script modbus-read-registers,modbus-read-coils <target-network>/24 -oA modbus_discovery
+nmap -p 502 --script modbus-discover <target-network>/24 -oA modbus_discovery
 
 # Phase 2: Enumerate Modbus data
-nmap -p 502 --script modbus-read-registers,modbus-read-coils <target-ip> -oA modbus_enum
+nmap -p 502 --script modbus-discover <target-ip> -oA modbus_enum
 
 # Phase 3: Vulnerability assessment with Metasploit
 msfconsole -q
@@ -451,12 +442,9 @@ msf6 > search scada
 
 ### Issue: dnp3-info script not found
 
-**Solution**: The `dnp3-info` NSE script is not included in standard Nmap installations. Download it from the official Nmap scripts repository:
-```bash
-curl -o /usr/local/share/nmap/scripts/dnp3-info.nse \
-  https://raw.githubusercontent.com/nmap/nmap/master/scripts/dnp3-info.nse
-nmap --script-updatedb
-```
+**Solution**: Nmap does not ship a DNP3 script, and downloading unvetted NSE scripts into Nmap's
+script directory runs third-party code with your scan privileges. Use `nmap -sV -p 20000` plus
+passive `tshark -Y dnp3` capture instead.
 
 ### Issue: OT devices not responding to scans
 

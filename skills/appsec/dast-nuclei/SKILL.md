@@ -8,7 +8,7 @@ description: >
   (3) Running template-based security checks in CI/CD pipelines with customizable severity thresholds,
   (4) Creating custom security templates for organization-specific vulnerability patterns, (5) Scanning
   multiple targets efficiently with concurrent execution and rate limiting controls.
-version: 0.2.0
+version: 0.2.1
 maintainer: SirAppSec
 category: appsec
 tags: [dast, nuclei, vulnerability-scanning, cve, owasp, api-testing, automation, templates]
@@ -198,14 +198,6 @@ nuclei -u https://target-app.com \
   -header "Authorization: Bearer $AUTH_TOKEN" \
   -header "Cookie: session=$SESSION_COOKIE" \
   -tags cve,owasp
-
-# Scan with custom authentication using bundled script
-python3 scripts/nuclei_auth_scan.py \
-  --target https://target-app.com \
-  --auth-type bearer \
-  --token-env AUTH_TOKEN \
-  --severity critical,high \
-  --output auth-scan-results.jsonl
 ```
 
 For OAuth, SAML, and MFA scenarios, see `references/authentication_patterns.md`.
@@ -255,13 +247,11 @@ diff scan1.txt scan2.txt
 Generate comprehensive security reports:
 
 ```bash
-# Generate detailed report with OWASP/CWE mappings
-python3 scripts/nuclei_report_generator.py \
+# HTML report grouped by severity, with template tags and CWE IDs
+python3 scripts/parse_nuclei_results.py \
   --input scan-results.jsonl \
   --output security-report.html \
-  --format html \
-  --include-remediation \
-  --map-frameworks owasp,cwe
+  --format html
 
 # Export to SARIF for GitHub Security tab
 nuclei -u https://target-app.com \
@@ -269,7 +259,6 @@ nuclei -u https://target-app.com \
   -sarif-export github-sarif.json
 ```
 
-See `assets/report_templates/` for customizable report formats.
 
 ## Automation & CI/CD Integration
 
@@ -317,25 +306,20 @@ if grep -q '"severity":"critical"' nuclei-results.jsonl; then
 fi
 ```
 
-### Advanced Automation with Custom Scripts
+### Multi-Target and Scheduled Scanning
 
 ```bash
-# Automated multi-target scanning with parallel execution
-./scripts/nuclei_bulk_scanner.sh \
-  --targets-file production-apps.txt \
-  --severity critical,high \
-  --slack-webhook $SLACK_WEBHOOK \
-  --output-dir scan-reports/
+# Many authorized targets in one run (Nuclei parallelizes internally)
+nuclei -l production-apps.txt -severity critical,high -rate-limit 50 \
+  -jsonl-export scan-reports/$(date +%Y%m%d).jsonl
 
-# Scheduled vulnerability monitoring
-./scripts/nuclei_scheduler.sh \
-  --schedule daily \
-  --targets targets.txt \
-  --diff-mode \
-  --alert-on new-findings
+# Scheduled monitoring: run scripts/nuclei_ci.sh from a scheduled CI job and
+# diff consecutive JSONL exports to alert on new findings
+jq -r '"\(.["template-id"]) \(.["matched-at"])"' scan-reports/today.jsonl | sort > today.txt
+jq -r '"\(.["template-id"]) \(.["matched-at"])"' scan-reports/yesterday.jsonl | sort > yesterday.txt
+comm -13 yesterday.txt today.txt   # findings that are new today
 ```
 
-For complete CI/CD integration examples, see `scripts/ci_integration_examples/`.
 
 ## Custom Template Development
 
@@ -377,7 +361,6 @@ http:
 
 **Template Development Resources:**
 - `references/template_development.md` - Complete template authoring guide
-- `assets/template_examples/` - Sample templates for common patterns
 - [Nuclei Template Guide](https://docs.projectdiscovery.io/templates/introduction)
 
 ## Security Considerations
@@ -398,12 +381,7 @@ http:
 ### Scripts (`scripts/`)
 
 - `nuclei_ci.sh` - CI/CD integration wrapper with exit code handling and artifact generation
-- `nuclei_auth_scan.py` - Authenticated scanning with multiple authentication methods (Bearer, API key, Cookie)
-- `nuclei_bulk_scanner.sh` - Parallel scanning of multiple targets with aggregated reporting
-- `nuclei_scheduler.sh` - Scheduled scanning with diff detection and alerting
 - `parse_nuclei_results.py` - JSON/JSONL parser for generating HTML/CSV reports with severity grouping
-- `nuclei_report_generator.py` - Comprehensive report generator with OWASP/CWE mappings and remediation guidance
-- `template_validator.py` - Custom template validation and testing framework
 
 ### References (`references/`)
 

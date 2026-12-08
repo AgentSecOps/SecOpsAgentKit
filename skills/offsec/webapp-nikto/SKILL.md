@@ -7,8 +7,8 @@ description: >
   software and known vulnerabilities, (4) Performing compliance scans for web server hardening,
   (5) Enumerating web server information and enabled features, (6) Validating security controls
   and patch levels.
-version: 0.1.0
-maintainer: sirappsec@gmail.com
+version: 0.1.1
+maintainer: SirAppSec
 category: offsec
 tags: [web-security, vulnerability-scanner, nikto, server-security, web-assessment]
 frameworks: [OWASP, CWE, NIST]

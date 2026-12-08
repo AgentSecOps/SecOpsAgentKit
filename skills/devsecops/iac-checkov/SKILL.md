@@ -7,7 +7,7 @@ description: >
   HIPAA, and SOC2 benchmarks, (3) Detecting secrets and hardcoded credentials in IaC, (4) Implementing
   policy-as-code in CI/CD pipelines, (5) Generating compliance reports with remediation guidance for
   cloud security posture management.
-version: 0.2.0
+version: 0.2.1
 maintainer: SirAppSec
 category: devsecops
 tags: [iac, checkov, terraform, kubernetes, cloudformation, compliance, policy-as-code, cloud-security]
@@ -482,27 +482,19 @@ checkov -d ./terraform --framework secrets
 - `checkov_terraform_scan.sh` - Terraform-specific scanning with variable file support
 - `checkov_k8s_scan.sh` - Kubernetes manifest scanning with cluster comparison
 - `checkov_baseline_create.sh` - Baseline creation and drift detection workflow
-- `checkov_compliance_report.py` - Generate compliance reports (CIS, PCI-DSS, HIPAA, SOC2)
-- `ci_integration.sh` - CI/CD integration examples for multiple platforms
 
 ### References (`references/`)
 
 - `compliance_mapping.md` - Mapping of Checkov checks to CIS, PCI-DSS, HIPAA, SOC2, NIST
 - `custom_policies.md` - Guide for writing custom Python and YAML policies
 - `suppression_guide.md` - Best practices for suppressing false positives
-- `terraform_checks.md` - Comprehensive list of Terraform checks with remediation
-- `kubernetes_checks.md` - Kubernetes security checks and pod security standards
-- `cloudformation_checks.md` - CloudFormation security checks with examples
 
 ### Assets (`assets/`)
 
 - `checkov_config.yaml` - Checkov configuration file template
 - `github_actions.yml` - Complete GitHub Actions workflow
 - `gitlab_ci.yml` - Complete GitLab CI pipeline
-- `jenkins_pipeline.groovy` - Jenkins pipeline template
 - `pre_commit_config.yaml` - Pre-commit hook configuration
-- `custom_policy_template.py` - Template for custom Python policies
-- `policy_metadata.yaml` - Policy metadata for organization-specific policies
 
 ## Common Patterns
 

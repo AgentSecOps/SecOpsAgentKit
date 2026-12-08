@@ -8,7 +8,7 @@ description: >
   secrets and credentials in git history, (3) Integrating SAST into CI/CD pipelines for secure SDLC,
   (4) Performing comprehensive security analysis during development, (5) Managing false positives
   and prioritizing security findings.
-version: 0.1.0
+version: 0.1.1
 maintainer: asrour
 category: secsdlc
 tags: [sast, horusec, vulnerability-scanning, multi-language, secrets-detection, static-analysis, secure-sdlc]
@@ -295,7 +295,11 @@ Install Horusec CLI directly (requires all security tool dependencies):
 brew install horusec
 
 # Linux
-curl -fsSL https://raw.githubusercontent.com/ZupIT/horusec/main/deployments/scripts/install.sh | bash
+# Pinned release binary, verified against the release checksums (never pipe a remote script to bash)
+curl -sSfLO https://github.com/ZupIT/horusec/releases/download/v2.8.0/horusec_linux_amd64
+curl -sSfLO https://github.com/ZupIT/horusec/releases/download/v2.8.0/checksums.txt
+grep " horusec_linux_amd64$" checksums.txt | sha256sum -c -
+sudo install -m 0755 horusec_linux_amd64 /usr/local/bin/horusec
 
 # Windows
 # Download from GitHub releases

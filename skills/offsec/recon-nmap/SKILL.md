@@ -7,8 +7,8 @@ description: >
   security vulnerabilities through NSE scripts, (4) Mapping network topology and firewall rules,
   (5) Performing compliance scanning for security assessments, (6) Validating network segmentation
   and access controls.
-version: 0.1.0
-maintainer: sirappsec@gmail.com
+version: 0.1.1
+maintainer: SirAppSec
 category: offsec
 tags: [reconnaissance, nmap, port-scanning, service-enumeration, network-security, osint]
 frameworks: [MITRE-ATT&CK, OWASP, PTES]

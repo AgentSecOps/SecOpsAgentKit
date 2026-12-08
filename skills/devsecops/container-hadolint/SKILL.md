@@ -8,7 +8,7 @@ description: >
   (4) Validating compliance with CIS Docker Benchmark requirements, (5) Integrating shift-left
   container security into developer workflows, (6) Providing remediation guidance for insecure
   Dockerfile instructions.
-version: 0.2.0
+version: 0.2.1
 maintainer: SirAppSec
 category: devsecops
 tags: [docker, hadolint, dockerfile, container-security, cis-benchmark, linting, ci-cd]
@@ -216,11 +216,11 @@ See `references/security_rules.md` for complete security rule catalog with CIS m
 Scan complex multi-stage Dockerfiles:
 
 ```bash
-# Validate all stages
+# Hadolint lints every stage of a multi-stage Dockerfile in one pass
 hadolint Dockerfile
 
-# Stage-specific validation (use custom script)
-./scripts/hadolint_multistage.py Dockerfile
+# Machine-readable results for per-stage review (line numbers map back to stages)
+hadolint -f json Dockerfile | jq -r '.[] | "\(.line) \(.code) \(.message)"'
 ```
 
 **Common Multi-Stage Issues:**
@@ -278,7 +278,6 @@ Log the following for compliance and security auditing:
 
 ### Compliance Requirements
 
-- **CIS Docker Benchmark 1.6**: Hadolint rules map to CIS controls (see `references/cis_mapping.md`)
   - 4.1: Create a user for the container (DL3002)
   - 4.6: Add HEALTHCHECK instruction (DL3025)
   - 4.7: Do not use update alone in Dockerfile (DL3009)
@@ -291,16 +290,11 @@ Log the following for compliance and security auditing:
 ### Scripts (`scripts/`)
 
 - `hadolint_scan.py` - Comprehensive scanning with multiple Dockerfiles and output formats
-- `hadolint_multistage.py` - Multi-stage Dockerfile analysis with stage-specific validation
 - `install_precommit.sh` - Automated pre-commit hook installation
-- `ci_integration.sh` - CI/CD integration examples for multiple platforms
 
 ### References (`references/`)
 
 - `security_rules.md` - Complete Hadolint security rules with CIS Benchmark mappings
-- `cis_mapping.md` - Detailed CIS Docker Benchmark control mapping
-- `remediation_guide.md` - Rule-by-rule remediation guidance with secure examples
-- `shellcheck_integration.md` - ShellCheck rules for RUN instruction validation
 
 ### Assets (`assets/`)
 
@@ -309,7 +303,6 @@ Log the following for compliance and security auditing:
 - `hadolint-permissive.yaml` - Legacy Dockerfile migration configuration
 - `github-actions.yml` - Complete GitHub Actions workflow
 - `gitlab-ci.yml` - Complete GitLab CI pipeline
-- `precommit-config.yaml` - Pre-commit framework configuration
 
 ## Common Patterns
 
@@ -464,7 +457,6 @@ ignored:
 RUN apt-get update && apt-get install -y curl
 ```
 
-Consult `references/remediation_guide.md` for rule-specific guidance.
 
 ### Issue: Base Image Registry Not Trusted
 
@@ -496,7 +488,6 @@ RUN echo "$MY_VAR" > file.txt
 RUN echo $MY_VAR > file.txt
 ```
 
-See `references/shellcheck_integration.md` for complete ShellCheck guidance.
 
 ### Issue: Multi-Stage Build Not Recognized
 

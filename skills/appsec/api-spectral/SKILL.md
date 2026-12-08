@@ -9,7 +9,7 @@ description: >
   API specifications in CI/CD pipelines, (4) Detecting authentication, authorization, and data
   exposure issues in API definitions, (5) Ensuring API specifications comply with organizational
   security standards and regulatory requirements.
-version: 0.2.0
+version: 0.2.1
 maintainer: SirAppSec
 category: appsec
 tags: [api-security, openapi, asyncapi, linting, spectral, api-governance, owasp-api, specification-validation]
@@ -125,7 +125,7 @@ rules:
 - Use `warn` for recommended practices and information disclosure risks
 - Use `info` for style guide compliance and documentation completeness
 
-For advanced ruleset patterns, see `references/ruleset_patterns.md`.
+For ruleset syntax (`extends`, `overrides`, `aliases`), see the [Spectral rulesets documentation](https://docs.stoplight.io/docs/spectral/e5b9616d6d50c-rulesets).
 
 ### Step 2: Security-Focused API Linting
 
@@ -290,8 +290,7 @@ rules:
 
 **Custom Rule Development Resources:**
 - `references/custom_rules_guide.md` - Complete rule authoring guide with functions
-- `references/custom_functions.md` - Creating custom JavaScript/TypeScript functions
-- `assets/rule-templates/` - Reusable rule templates for common security patterns
+- `assets/spectral-owasp.yaml` - OWASP API Security Top 10 ruleset to extend
 
 ### Step 5: CI/CD Pipeline Integration
 
@@ -373,7 +372,7 @@ if jq -e '.[] | select(.severity == 0)' results.json > /dev/null; then
 fi
 ```
 
-For complete CI/CD integration examples, see `scripts/ci_integration_examples/`.
+For a CI wrapper with exit codes and reports, see `scripts/spectral_ci.sh`; for a GitHub Actions workflow, see `assets/github-actions-template.yml`.
 
 ### Step 6: Results Analysis and Remediation
 
@@ -386,11 +385,6 @@ python3 scripts/parse_spectral_results.py \
   --output security-report.html \
   --map-owasp \
   --severity-threshold error
-
-# Generate remediation guidance
-python3 scripts/generate_remediation.py \
-  --input spectral-report.json \
-  --output remediation-guide.md
 ```
 
 **Validation Workflow:**
@@ -412,8 +406,10 @@ spectral lint openapi.yaml --ruleset .spectral.yaml -o scan1.json
 # 3. Re-lint to verify fixes
 spectral lint openapi.yaml --ruleset .spectral.yaml -o scan2.json
 
-# 4. Compare results
-python3 scripts/compare_spectral_results.py scan1.json scan2.json
+# 4. Compare results: findings remaining after the fixes
+# Findings present in the new results but not the old ones (by rule, path and file)
+jq -n --slurpfile old scan1.json --slurpfile new scan2.json \
+  '[$new[0][] | {code, path: (.path|join(".")), source}] - [$old[0][] | {code, path: (.path|join(".")), source}]'
 ```
 
 ## Advanced Patterns
@@ -432,10 +428,10 @@ find api-specs/ -name "*.yaml" -o -name "*.json" | while read spec; do
     --output "reports/$(basename $spec .yaml)-report.json"
 done
 
-# Aggregate findings across portfolio
-python3 scripts/aggregate_api_findings.py \
-  --input-dir reports/ \
-  --output portfolio-security-report.html
+# Aggregate findings across the portfolio into one HTML report
+jq -s 'add' reports/*-report.json > portfolio.json
+python3 scripts/parse_spectral_results.py --input portfolio.json \
+  --output portfolio-security-report.html --format html --map-owasp
 ```
 
 ### Pattern 2: Progressive Severity Enforcement
@@ -492,17 +488,12 @@ fi
 Generate security review comments for pull requests:
 
 ```bash
-# Generate PR review comments from Spectral findings
-spectral lint openapi.yaml \
-  --ruleset .spectral.yaml \
-  --format json | \
-python3 scripts/generate_pr_comments.py \
-  --file openapi.yaml \
-  --severity error,warn \
-  --output pr-comments.json
+# In GitHub Actions, Spectral's github-actions format becomes inline PR annotations
+spectral lint openapi.yaml --ruleset .spectral.yaml --format github-actions
 
-# Post to GitHub PR via gh CLI
-gh pr comment $PR_NUMBER --body-file pr-comments.json
+# Elsewhere, feed SARIF to reviewdog (see the reviewdog skill)
+spectral lint openapi.yaml --ruleset .spectral.yaml --format sarif | \
+  reviewdog -f=sarif -name=Spectral -reporter=github-pr-review
 ```
 
 ## Custom Functions for Advanced Security Rules
@@ -539,33 +530,16 @@ rules:
       function: check-jwt-expiry
 ```
 
-For complete custom function development guide, see `references/custom_functions.md`.
+For the custom function API, see the [Spectral custom functions documentation](https://docs.stoplight.io/docs/spectral/a781e290eb9f9-custom-functions).
 
 ## Automation & Continuous Validation
 
 ### Scheduled API Security Scanning
 
-```bash
-# Automated daily API specification scanning
-./scripts/spectral_scheduler.sh \
-  --schedule daily \
-  --specs-dir api-specs/ \
-  --ruleset .spectral-owasp.yaml \
-  --output-dir scan-results/ \
-  --alert-on error \
-  --slack-webhook $SLACK_WEBHOOK
-```
-
-### API Specification Monitoring
-
-```bash
-# Monitor API specifications for security regressions
-./scripts/spectral_monitor.sh \
-  --baseline baseline-scan.json \
-  --current-scan latest-scan.json \
-  --alert-on-new-findings \
-  --email security-team@example.com
-```
+Run `scripts/spectral_ci.sh --generate-report` from a scheduled CI job (for example a nightly
+`schedule:` trigger) against the specification directory, and alert on a non-zero exit code.
+Keep the previous run's JSON as an artifact and diff it against the new run (see Pattern 2) to
+spot regressions.
 
 ## Security Considerations
 
@@ -584,30 +558,18 @@ For complete custom function development guide, see `references/custom_functions
 
 ### Scripts (`scripts/`)
 
-- `parse_spectral_results.py` - Parse Spectral JSON output and generate security reports with OWASP mapping
-- `generate_remediation.py` - Generate remediation guidance based on Spectral findings
-- `compare_spectral_results.py` - Compare two Spectral scans to track remediation progress
-- `aggregate_api_findings.py` - Aggregate findings across multiple API specifications
-- `spectral_ci.sh` - CI/CD integration wrapper with exit code handling
-- `spectral_scheduler.sh` - Scheduled scanning with alerting
-- `spectral_monitor.sh` - Continuous monitoring with baseline comparison
-- `generate_pr_comments.py` - Convert Spectral findings to PR review comments
+- `spectral_ci.sh` - CI wrapper: lint files or directories, gate on `--fail-severity`, optional JSON + HTML report
+- `parse_spectral_results.py` - Render Spectral JSON as HTML/Markdown/JSON with keyword-based OWASP API mapping
 
 ### References (`references/`)
 
-- `owasp_api_mappings.md` - Complete OWASP API Security Top 10 rule mappings
+- `owasp_api_mappings.md` - OWASP API Security Top 10 rule mappings
 - `custom_rules_guide.md` - Custom rule authoring with examples
-- `custom_functions.md` - Creating custom JavaScript/TypeScript validation functions
-- `ruleset_patterns.md` - Reusable ruleset patterns for common security scenarios
-- `api_security_checklist.md` - API security validation checklist
 
 ### Assets (`assets/`)
 
-- `spectral-owasp.yaml` - Comprehensive OWASP API Security Top 10 ruleset
-- `spectral-org-template.yaml` - Organization-wide API security standards template
-- `github-actions-template.yml` - Complete GitHub Actions workflow
-- `gitlab-ci-template.yml` - GitLab CI integration template
-- `rule-templates/` - Reusable security rule templates
+- `spectral-owasp.yaml` - OWASP API Security Top 10 ruleset
+- `github-actions-template.yml` - GitHub Actions workflow
 
 ## Common Patterns
 
@@ -632,10 +594,9 @@ Detect security regressions between API versions:
 spectral lint api-v2.yaml --ruleset .spectral.yaml -o v2-findings.json
 spectral lint api-v1.yaml --ruleset .spectral.yaml -o v1-findings.json
 
-python3 scripts/compare_spectral_results.py \
-  --baseline v1-findings.json \
-  --current v2-findings.json \
-  --show-regressions
+# Findings present in the new results but not the old ones (by rule, path and file)
+jq -n --slurpfile old v1-findings.json --slurpfile new v2-findings.json \
+  '[$new[0][] | {code, path: (.path|join(".")), source}] - [$old[0][] | {code, path: (.path|join(".")), source}]'
 ```
 
 ### Pattern 3: Multi-Environment API Security
@@ -673,7 +634,7 @@ rules:
 - Start with `error` severity only: `spectral lint --fail-severity error`
 - Progressively add rules and adjust severity levels
 - Use `overrides` section in ruleset to exclude specific paths
-- See `references/ruleset_patterns.md` for filtering strategies
+- See the Spectral `overrides` documentation for path-based filtering
 
 ### Issue: Custom Rules Not Working
 

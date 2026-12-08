@@ -6,8 +6,8 @@ description: >
   (2) Exploiting SQL injection flaws to demonstrate impact, (3) Extracting database information for
   security validation, (4) Bypassing authentication mechanisms through SQL injection, (5) Identifying
   vulnerable parameters in web requests, (6) Automating database enumeration and data extraction.
-version: 0.1.0
-maintainer: sirappsec@gmail.com
+version: 0.1.1
+maintainer: SirAppSec
 category: offsec
 tags: [sqli, sql-injection, webapp, database-security, exploitation, sqlmap]
 frameworks: [OWASP, CWE, MITRE-ATT&CK]
