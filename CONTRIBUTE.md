@@ -135,7 +135,7 @@ version: 0.1.0
 ```
 
 #### `maintainer` (string, required)
-Your GitHub username or email.
+Your GitHub username only (no e-mail address or profile URL). Enforced by `validate_skill.py`.
 ```yaml
 maintainer: github-username
 ```

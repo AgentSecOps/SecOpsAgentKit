@@ -9,7 +9,7 @@ description: >
   API specifications in CI/CD pipelines, (4) Detecting authentication, authorization, and data
   exposure issues in API definitions, (5) Ensuring API specifications comply with organizational
   security standards and regulatory requirements.
-version: 0.2.2
+version: 0.2.3
 maintainer: SirAppSec
 category: appsec
 tags: [api-security, openapi, asyncapi, linting, spectral, api-governance, owasp-api, specification-validation]
@@ -414,123 +414,11 @@ jq -n --slurpfile old scan1.json --slurpfile new scan2.json \
 
 ## Advanced Patterns
 
-### Pattern 1: Multi-Specification Governance
-
-Enforce consistent security standards across API portfolio:
-
-```bash
-# Scan all API specifications with organization ruleset
-find api-specs/ -name "*.yaml" -o -name "*.json" | while read spec; do
-  echo "Linting: $spec"
-  spectral lint "$spec" \
-    --ruleset .spectral-org-standards.yaml \
-    --format json \
-    --output "reports/$(basename $spec .yaml)-report.json"
-done
-
-# Aggregate findings across the portfolio into one HTML report
-jq -s 'add' reports/*-report.json > portfolio.json
-python3 scripts/parse_spectral_results.py --input portfolio.json \
-  --output portfolio-security-report.html --format html --map-owasp
-```
-
-### Pattern 2: Progressive Severity Enforcement
-
-Start with warnings and progressively enforce stricter rules:
-
-```yaml
-# .spectral-phase1.yaml - Initial rollout (warnings only)
-extends: ["spectral:oas"]
-rules:
-  servers-use-https: warn
-  operation-security-defined: warn
-
-# .spectral-phase2.yaml - Enforcement phase (errors)
-extends: ["spectral:oas"]
-rules:
-  servers-use-https: error
-  operation-security-defined: error
-```
-
-```bash
-# Phase 1: Awareness (don't fail builds)
-spectral lint openapi.yaml --ruleset .spectral-phase1.yaml
-
-# Phase 2: Enforcement (fail on violations)
-spectral lint openapi.yaml --ruleset .spectral-phase2.yaml --fail-severity error
-```
-
-### Pattern 3: API Security Pre-Commit Validation
-
-Prevent insecure API specifications from being committed:
-
-```bash
-# .git/hooks/pre-commit
-#!/bin/bash
-
-# Find staged API specification files
-SPECS=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(yaml|yml|json)$' | grep -E '(openapi|swagger|api)')
-
-if [ -n "$SPECS" ]; then
-  echo "Validating API specifications..."
-  for spec in $SPECS; do
-    spectral lint "$spec" --ruleset .spectral.yaml --fail-severity error
-    if [ $? -ne 0 ]; then
-      echo "Security validation failed for $spec"
-      exit 1
-    fi
-  done
-fi
-```
-
-### Pattern 4: Automated Security Review Comments
-
-Generate security review comments for pull requests:
-
-```bash
-# In GitHub Actions, Spectral's github-actions format becomes inline PR annotations
-spectral lint openapi.yaml --ruleset .spectral.yaml --format github-actions
-
-# Elsewhere, feed SARIF to reviewdog (see the reviewdog skill)
-spectral lint openapi.yaml --ruleset .spectral.yaml --format sarif | \
-  reviewdog -f=sarif -name=Spectral -reporter=github-pr-review
-```
+See `references/advanced_patterns.md` for advanced patterns.
 
 ## Custom Functions for Advanced Security Rules
 
-Create custom JavaScript functions for complex security validation:
-
-```javascript
-// spectral-functions/check-jwt-expiry.js
-export default (targetVal, opts) => {
-  // Validate JWT security scheme includes expiration
-  if (targetVal.type === 'http' && targetVal.scheme === 'bearer') {
-    if (!targetVal.bearerFormat || targetVal.bearerFormat !== 'JWT') {
-      return [{
-        message: 'Bearer authentication should specify JWT format'
-      }];
-    }
-  }
-  return [];
-};
-```
-
-```yaml
-# .spectral.yaml with custom function
-functions:
-  - check-jwt-expiry
-functionsDir: ./spectral-functions
-
-rules:
-  jwt-security-check:
-    description: Validate JWT security configuration
-    severity: error
-    given: $.components.securitySchemes[*]
-    then:
-      function: check-jwt-expiry
-```
-
-For the custom function API, see the [Spectral custom functions documentation](https://docs.stoplight.io/docs/spectral/a781e290eb9f9-custom-functions).
+See `references/custom_functions_for_advanced_security_rules.md` for custom functions for advanced security rules.
 
 ## Automation & Continuous Validation
 
@@ -573,92 +461,15 @@ spot regressions.
 
 ## Common Patterns
 
-### Pattern 1: Security-First API Design Validation
-
-Validate API specifications during design phase:
-
-```bash
-# Design phase validation (strict security rules)
-spectral lint api-design.yaml \
-  --ruleset .spectral-owasp.yaml \
-  --fail-severity warn \
-  --verbose
-```
-
-### Pattern 2: API Specification Diff Analysis
-
-Detect security regressions between API versions:
-
-```bash
-# Compare two API specification versions
-spectral lint api-v2.yaml --ruleset .spectral.yaml -o v2-findings.json
-spectral lint api-v1.yaml --ruleset .spectral.yaml -o v1-findings.json
-
-# Findings present in the new results but not the old ones (by rule, path and file)
-jq -n --slurpfile old v1-findings.json --slurpfile new v2-findings.json \
-  '[$new[0][] | {code, path: (.path|join(".")), source}] - [$old[0][] | {code, path: (.path|join(".")), source}]'
-```
-
-### Pattern 3: Multi-Environment API Security
-
-Different rulesets for development, staging, production:
-
-```yaml
-# .spectral-dev.yaml (permissive)
-extends: ["spectral:oas"]
-rules:
-  servers-use-https: warn
-
-# .spectral-prod.yaml (strict)
-extends: ["spectral:oas"]
-rules:
-  servers-use-https: error
-  operation-security-defined: error
-```
+See `references/common_patterns.md` for common patterns.
 
 ## Integration Points
 
-- **CI/CD**: GitHub Actions, GitLab CI, Jenkins, CircleCI, Azure DevOps
-- **API Gateways**: Kong, Apigee, AWS API Gateway (validate specs before deployment)
-- **IDE Integration**: VS Code extension, JetBrains plugins for real-time validation
-- **API Documentation**: Stoplight Studio, Swagger UI, Redoc
-- **Issue Tracking**: Jira, GitHub Issues, Linear (automated ticket creation for findings)
-- **API Governance**: Backstage, API catalogs (enforce standards across portfolios)
-- **Security Platforms**: Defect Dojo, SIEM platforms (via JSON export)
+See `references/integration_points.md` for integration points.
 
 ## Troubleshooting
 
-### Issue: Too Many False Positives
-
-**Solution**:
-- Start with `error` severity only: `spectral lint --fail-severity error`
-- Progressively add rules and adjust severity levels
-- Use `overrides` section in ruleset to exclude specific paths
-- See the Spectral `overrides` documentation for path-based filtering
-
-### Issue: Custom Rules Not Working
-
-**Solution**:
-- Verify JSONPath expressions using online JSONPath testers
-- Check rule syntax with `spectral lint --ruleset .spectral.yaml --verbose`
-- Use `--verbose` flag to see which rules are being applied
-- Test rules in isolation before combining them
-
-### Issue: Performance Issues with Large Specifications
-
-**Solution**:
-- Lint specific paths only: `spectral lint api-spec.yaml --ignore-paths "components/examples"`
-- Use `--skip-rules` to disable expensive rules temporarily
-- Split large specifications into smaller modules
-- Run Spectral in parallel for multiple specifications
-
-### Issue: CI/CD Integration Failing
-
-**Solution**:
-- Check Node.js version compatibility (requires Node 14+)
-- Verify ruleset path is correct relative to specification file
-- Use `--fail-severity` to control when builds should fail
-- Review exit codes in `scripts/spectral_ci.sh`
+See `references/troubleshooting.md` for troubleshooting.
 
 ## References
 

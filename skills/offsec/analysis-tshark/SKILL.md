@@ -7,7 +7,7 @@ description: >
   forensic analysis, (3) Extracting credentials and sensitive data from network captures, (4)
   Investigating network anomalies and attack patterns, (5) Validating encryption and security
   controls, (6) Performing protocol analysis for vulnerability research.
-version: 0.1.1
+version: 0.1.2
 maintainer: SirAppSec
 category: offsec
 tags: [packet-capture, network-analysis, forensics, tshark, wireshark, traffic-analysis]
@@ -434,182 +434,15 @@ Document all packet capture activities:
 
 ## Common Patterns
 
-### Pattern 1: Incident Response Investigation
-
-```bash
-# Capture traffic during incident
-sudo tshark -i eth0 -w incident_$(date +%Y%m%d_%H%M%S).pcap -a duration:300
-
-# Analyze for lateral movement
-tshark -r incident.pcap -Y "smb2 or rdp or ssh" -T fields -e ip.src -e ip.dst
-
-# Identify C2 communication
-tshark -r incident.pcap -Y "http or dns" -T fields -e ip.dst -e http.host -e dns.qry.name
-
-# Extract IOCs
-tshark -r incident.pcap -Y "ip.dst" -T fields -e ip.dst | sort -u > ioc_ips.txt
-tshark -r incident.pcap -Y "dns.qry.name" -T fields -e dns.qry.name | sort -u > ioc_domains.txt
-```
-
-### Pattern 2: Malware Traffic Analysis
-
-```bash
-# Capture malware sandbox traffic
-sudo tshark -i eth0 -w malware_traffic.pcap
-
-# Extract C2 indicators
-tshark -r malware_traffic.pcap -Y "http.host" -T fields -e ip.src -e http.host -e http.user_agent
-
-# Identify DNS tunneling
-tshark -r malware_traffic.pcap -Y "dns" -T fields -e dns.qry.name | awk 'length > 50'
-
-# Extract downloaded payloads
-tshark -r malware_traffic.pcap --export-objects http,malware_artifacts/
-
-# Analyze encryption/encoding
-tshark -r malware_traffic.pcap -Y "http.request.method == POST" -T fields -e data.data
-```
-
-### Pattern 3: Credential Harvesting Detection
-
-```bash
-# Monitor for credential transmission
-sudo tshark -i eth0 -Y "(http.authorization or ftp or pop or imap) and not tls" -T fields -e ip.src -e ip.dst
-
-# Extract all HTTP POST data
-tshark -r capture.pcap -Y "http.request.method == POST" -T fields -e http.file_data > post_data.txt
-
-# Search for password keywords
-tshark -r capture.pcap -Y "http contains \"password\" or http contains \"passwd\"" -T fields -e ip.src -e http.request.uri
-
-# NTLM hash extraction
-tshark -r capture.pcap -Y "ntlmssp.auth.ntlmv2response" -T fields -e ntlmssp.auth.username -e ntlmssp.auth.domain -e ntlmssp.auth.ntlmv2response > ntlm_hashes.txt
-```
-
-### Pattern 4: Network Forensics
-
-```bash
-# Reconstruct HTTP conversation
-tshark -r capture.pcap -q -z follow,http,ascii,0
-
-# Timeline analysis
-tshark -r capture.pcap -T fields -e frame.time -e ip.src -e ip.dst -e tcp.dstport
-
-# Identify file transfers
-tshark -r capture.pcap -Y "http.content_type contains \"application/\" or ftp-data" -T fields -e frame.number -e http.content_type
-
-# Geolocation of connections (requires GeoIP)
-tshark -r capture.pcap -T fields -e ip.src -e ip.dst -e ip.geoip.src_country -e ip.geoip.dst_country
-```
-
-### Pattern 5: Wireless Security Assessment
-
-```bash
-# Capture wireless traffic (monitor mode required)
-sudo tshark -i mon0 -w wireless_capture.pcap
-
-# Identify wireless networks
-tshark -r wireless_capture.pcap -Y "wlan.fc.type_subtype == 0x08" -T fields -e wlan.ssid -e wlan.bssid
-
-# Detect deauth attacks
-tshark -r wireless_capture.pcap -Y "wlan.fc.type_subtype == 0x0c"
-
-# WPA handshake capture
-tshark -r wireless_capture.pcap -Y "eapol"
-
-# Client probing activity
-tshark -r wireless_capture.pcap -Y "wlan.fc.type_subtype == 0x04" -T fields -e wlan.sa -e wlan.ssid
-```
+See `references/common_patterns.md` for common patterns.
 
 ## Integration Points
 
-### SIEM Integration
-
-Export packet analysis to SIEM platforms:
-
-```bash
-# Export to JSON for Splunk/ELK
-tshark -r capture.pcap -T ek > packets.json
-
-# Export specific fields in JSON
-tshark -r capture.pcap -Y "http" -T json -e ip.src -e ip.dst -e http.host -e http.request.uri
-
-# CSV export for analysis
-tshark -r capture.pcap -T fields -E separator=, -e frame.time -e ip.src -e ip.dst -e tcp.dstport > packets.csv
-```
-
-### Scripting and Automation
-
-```bash
-#!/bin/bash
-# continuous_monitor.sh - Continuous network monitoring
-
-INTERFACE="eth0"
-ALERT_FILTER="http contains \"cmd.exe\" or dns.qry.name contains \".tk\" or dns.qry.name contains \".xyz\""
-
-sudo tshark -i $INTERFACE -Y "$ALERT_FILTER" -T fields -e frame.time -e ip.src -e ip.dst -e http.host -e dns.qry.name | \
-while read line; do
-  echo "[ALERT] $(date): $line" | tee -a security_alerts.log
-  # Trigger incident response workflow
-  echo "$line" | mail -s "Security Alert" soc@company.com
-done
-```
+See `references/integration_points.md` for integration points.
 
 ## Troubleshooting
 
-### Issue: "Permission denied" when capturing
-
-**Solutions**:
-```bash
-# Run with sudo
-sudo tshark -i eth0
-
-# Or add user to wireshark group (Linux)
-sudo usermod -a -G wireshark $USER
-sudo setcap cap_net_raw,cap_net_admin+eip /usr/bin/tshark
-
-# Logout and login for group changes to take effect
-```
-
-### Issue: "No interfaces found"
-
-**Solutions**:
-```bash
-# Verify tshark installation
-tshark --version
-
-# List interfaces with sudo
-sudo tshark -D
-
-# Check interface status
-ip link show
-ifconfig -a
-```
-
-### Issue: Capture file is huge
-
-**Solutions**:
-```bash
-# Use capture filters to reduce size
-sudo tshark -i eth0 -f "not port 22" -w capture.pcap
-
-# Use ring buffer
-sudo tshark -i eth0 -w capture.pcap -b filesize:100000 -b files:5
-
-# Limit packet size (snaplen)
-sudo tshark -i eth0 -s 128 -w capture.pcap
-```
-
-### Issue: Cannot decrypt TLS traffic
-
-**Solutions**:
-```bash
-# Provide SSL key log file (requires SSLKEYLOGFILE environment variable)
-tshark -r capture.pcap -o tls.keylog_file:sslkeys.log -Y "http"
-
-# Use pre-master secret
-tshark -r capture.pcap -o tls.keys_list:192.168.1.100,443,http,/path/to/server.key
-```
+See `references/troubleshooting.md` for troubleshooting.
 
 ## Defensive Considerations
 

@@ -6,7 +6,7 @@ description: >
   passwords from captured hashes in forensic investigations, (3) Testing password policy strength
   and complexity, (4) Validating encryption implementations, (5) Conducting security research on
   cryptographic hash functions, (6) Demonstrating password weakness in penetration testing reports.
-version: 0.1.1
+version: 0.1.2
 maintainer: SirAppSec
 category: offsec
 tags: [password-cracking, hashcat, forensics, password-audit, cryptography]
@@ -434,45 +434,7 @@ chmod +x audit_report.sh
 
 ## Troubleshooting
 
-### Issue: Slow Cracking Speed
-
-**Solutions**:
-```bash
-# Use optimized kernel
-hashcat -m 0 -a 0 hashes.txt wordlist.txt -O
-
-# Increase workload
-hashcat -m 0 -a 0 hashes.txt wordlist.txt -w 3
-
-# Check GPU utilization
-hashcat -m 0 -a 0 hashes.txt wordlist.txt --status
-
-# Verify GPU drivers
-nvidia-smi  # For NVIDIA
-rocm-smi    # For AMD
-```
-
-### Issue: Out of Memory
-
-**Solutions**:
-```bash
-# Reduce wordlist size
-head -n 1000000 large_wordlist.txt > smaller_wordlist.txt
-
-# Disable optimizations
-hashcat -m 0 -a 0 hashes.txt wordlist.txt (remove -O flag)
-
-# Split hash file
-split -l 1000 hashes.txt hash_chunk_
-```
-
-### Issue: Hash Format Errors
-
-**Solutions**:
-- Verify hash mode (-m) matches hash type
-- Check hash file format (remove extra spaces, newlines)
-- Ensure proper salt format for salted hashes
-- Use --username flag if hashes include usernames
+See `references/troubleshooting.md` for troubleshooting.
 
 ## Defensive Considerations
 

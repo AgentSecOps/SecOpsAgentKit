@@ -68,5 +68,29 @@ class ReferenceTargetTests(unittest.TestCase):
         self.assertIn("outside skill directory", result.message)
 
 
+
+class MaintainerFormatTests(unittest.TestCase):
+    def check(self, value):
+        return validator.check_maintainer({"maintainer": value})[0]
+
+    def test_github_usernames_pass(self) -> None:
+        for name in ("SirAppSec", "i8void", "a-b", "a"):
+            self.assertTrue(self.check(name).passed, name)
+
+    def test_emails_urls_and_invalid_names_fail(self) -> None:
+        for name in ("someone@example.com", "https://github.com/i8void/", "-lead", "trail-",
+                     "dou--ble", "x" * 40, ""):
+            self.assertFalse(self.check(name).passed, name)
+
+
+class LineCountTests(unittest.TestCase):
+    def test_limit_is_500(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            skill_md = Path(tmp) / "SKILL.md"
+            skill_md.write_text("x\n" * 499)
+            self.assertTrue(validator.check_line_count(skill_md)[0].passed)
+            skill_md.write_text("x\n" * 500)
+            self.assertFalse(validator.check_line_count(skill_md)[0].passed)
+
 if __name__ == "__main__":
     unittest.main()

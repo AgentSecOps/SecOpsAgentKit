@@ -13,7 +13,7 @@ description: >                            # Multi-line, include "Use when" claus
   What the skill does and specific use cases.
   Use when: (1) First scenario, (2) Second scenario, (3) Third scenario
 version: 0.1.0                            # Semantic versioning: MAJOR.MINOR.PATCH
-maintainer: github-username               # Your GitHub username or email
+maintainer: github-username               # GitHub username only (no e-mail or URL)
 category: appsec                          # One of the valid categories
 tags: [sast, security, owasp]            # Array of searchable tags
 frameworks: [OWASP, CWE, MITRE-ATT&CK]   # Referenced security frameworks
