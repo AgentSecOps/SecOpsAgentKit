@@ -7,8 +7,10 @@ absent from the latest scan, tracking remediation progress over time).
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
+from urllib.parse import urlparse
 
 try:
     import requests
@@ -23,16 +25,19 @@ def parse_args():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
+  # The API token is read from $DD_API_KEY (never pass it on the command line)
+  export DD_API_KEY=...
+
   # First import of a Semgrep scan
-  %(prog)s --host http://localhost:8080 --api-key TOKEN --engagement-id 1 \\
+  %(prog)s --host http://localhost:8080 --engagement-id 1 \\
            --scan-type "Semgrep JSON Report" semgrep.json
 
   # Re-import after fixes (auto-closes resolved findings)
-  %(prog)s --reimport --host $DD_HOST --api-key $DD_API_KEY \\
-           --engagement-id 1 --scan-type "Trivy Scan" trivy-new.json
+  %(prog)s --reimport --host $DD_HOST --engagement-id 1 \\
+           --scan-type "Trivy Scan" trivy-new.json
 
   # Import with verified flag and high minimum severity
-  %(prog)s --host $DD_HOST --api-key $DD_API_KEY --engagement-id 1 \\
+  %(prog)s --host $DD_HOST --engagement-id 1 \\
            --scan-type "ZAP Scan" --verified --minimum-severity High zap.xml
 
 See references/tool-parser-map.md for the complete list of --scan-type values.
@@ -44,8 +49,12 @@ See references/tool-parser-map.md for the complete list of --scan-type values.
         help="DefectDojo base URL, e.g. http://localhost:8080"
     )
     parser.add_argument(
-        "--api-key", required=True,
-        help="DefectDojo API v2 token (User → API v2 Key in the UI)"
+        "--api-key-env", default="DD_API_KEY",
+        help="Environment variable holding the DefectDojo API v2 token (default: DD_API_KEY)"
+    )
+    parser.add_argument(
+        "--api-key",
+        help=argparse.SUPPRESS  # deprecated: exposes the token in process lists and shell history
     )
     parser.add_argument(
         "--engagement-id", type=int, required=True,
@@ -80,7 +89,24 @@ def import_scan(args):
     host = args.host.rstrip("/")
     endpoint = "reimport-scan" if args.reimport else "import-scan"
     url = f"{host}/api/v2/{endpoint}/"
-    headers = {"Authorization": f"Token {args.api_key}"}
+
+    api_key = os.getenv(args.api_key_env)
+    if args.api_key:
+        print("Warning: --api-key exposes the token in process lists; use $DD_API_KEY instead",
+              file=sys.stderr)
+        api_key = args.api_key
+    if not api_key:
+        print(f"Error: set the API token in ${args.api_key_env}", file=sys.stderr)
+        return 1
+
+    parsed = urlparse(host)
+    if parsed.scheme not in ("http", "https"):
+        print(f"Error: --host must be an http(s) URL: {host}", file=sys.stderr)
+        return 1
+    if parsed.scheme == "http" and parsed.hostname not in ("localhost", "127.0.0.1", "::1"):
+        print("Warning: sending the API token over plain HTTP; use HTTPS for remote DefectDojo",
+              file=sys.stderr)
+    headers = {"Authorization": f"Token {api_key}"}
 
     if not args.scan_file.exists():
         print(f"Error: scan file not found: {args.scan_file}", file=sys.stderr)
@@ -102,7 +128,10 @@ def import_scan(args):
         response = requests.post(url, headers=headers, data=data, files=files, timeout=120)
 
     if args.verbose:
-        print(json.dumps(response.json(), indent=2))
+        try:
+            print(json.dumps(response.json(), indent=2))
+        except ValueError:
+            print(response.text[:2000])
 
     if response.status_code not in (200, 201):
         print(f"Error: DefectDojo returned HTTP {response.status_code}", file=sys.stderr)

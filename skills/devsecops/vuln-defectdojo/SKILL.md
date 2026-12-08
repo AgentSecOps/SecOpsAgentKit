@@ -10,7 +10,7 @@ description: >
   thresholds, (3) Deduplicating overlapping findings across security tools,
   (4) Generating vulnerability reports for compliance audits (SOC2, PCI-DSS, GDPR),
   (5) Managing security debt and vulnerability backlog across teams and applications.
-version: 0.1.0
+version: 0.1.1
 maintainer: SirAppSec
 category: devsecops
 tags: [vulnerability-management, defectdojo, findings-aggregation, deduplication, sla-tracking, risk-management, compliance-reporting]
@@ -49,9 +49,9 @@ cd django-DefectDojo && docker compose up -d
 Import the first scan result:
 ```bash
 pip install requests
+export DD_API_KEY=<your-api-key>   # read from the environment, never passed as an argument
 ./scripts/import_findings.py \
   --host http://localhost:8080 \
-  --api-key <your-api-key> \
   --engagement-id 1 \
   --scan-type "Semgrep JSON Report" \
   semgrep-results.json
@@ -85,19 +85,19 @@ See [assets/defectdojo-engagement-template.json](assets/defectdojo-engagement-te
 
 ```bash
 # Semgrep (SAST)
-./scripts/import_findings.py --host $DD_HOST --api-key $DD_API_KEY \
+./scripts/import_findings.py --host $DD_HOST \
   --engagement-id $EID --scan-type "Semgrep JSON Report" semgrep.json
 
 # Trivy (containers/filesystem)
-./scripts/import_findings.py --host $DD_HOST --api-key $DD_API_KEY \
+./scripts/import_findings.py --host $DD_HOST \
   --engagement-id $EID --scan-type "Trivy Scan" trivy.json
 
 # Gitleaks (secrets)
-./scripts/import_findings.py --host $DD_HOST --api-key $DD_API_KEY \
+./scripts/import_findings.py --host $DD_HOST \
   --engagement-id $EID --scan-type "Gitleaks Scan" gitleaks.json
 
 # Re-import after fixes — auto-closes resolved findings
-./scripts/import_findings.py --reimport --host $DD_HOST --api-key $DD_API_KEY \
+./scripts/import_findings.py --reimport --host $DD_HOST \
   --engagement-id $EID --scan-type "Trivy Scan" trivy-new.json
 ```
 
@@ -118,7 +118,6 @@ Add an import step after each scanner in any pipeline:
     pip install requests
     ./scripts/import_findings.py \
       --host "$DD_HOST" \
-      --api-key "$DD_API_KEY" \
       --engagement-id "$DD_ENGAGEMENT_ID" \
       --scan-type "Semgrep JSON Report" \
       semgrep-results.json

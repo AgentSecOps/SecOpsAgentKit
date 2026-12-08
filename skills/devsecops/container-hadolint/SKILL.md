@@ -8,7 +8,7 @@ description: >
   (4) Validating compliance with CIS Docker Benchmark requirements, (5) Integrating shift-left
   container security into developer workflows, (6) Providing remediation guidance for insecure
   Dockerfile instructions.
-version: 0.1.0
+version: 0.2.0
 maintainer: SirAppSec
 category: devsecops
 tags: [docker, hadolint, dockerfile, container-security, cis-benchmark, linting, ci-cd]

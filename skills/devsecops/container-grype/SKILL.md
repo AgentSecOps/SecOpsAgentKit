@@ -8,7 +8,7 @@ description: >
   security risks, (4) Prioritizing remediation based on threat metrics (CVSS, EPSS, KEV),
   (5) Generating vulnerability reports in multiple formats (JSON, SARIF, CycloneDX) for security
   toolchain integration.
-version: 0.1.0
+version: 0.2.0
 maintainer: SirAppSec
 category: devsecops
 tags: [container-security, vulnerability-scanning, sca, sbom, cvss, cve, docker, grype]

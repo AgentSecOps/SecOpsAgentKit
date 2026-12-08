@@ -7,7 +7,7 @@ description: >
   HIPAA, and SOC2 benchmarks, (3) Detecting secrets and hardcoded credentials in IaC, (4) Implementing
   policy-as-code in CI/CD pipelines, (5) Generating compliance reports with remediation guidance for
   cloud security posture management.
-version: 0.1.0
+version: 0.2.0
 maintainer: SirAppSec
 category: devsecops
 tags: [iac, checkov, terraform, kubernetes, cloudformation, compliance, policy-as-code, cloud-security]
@@ -534,7 +534,7 @@ python3 scripts/checkov_scan.py \
   --infrastructure-dir ./infrastructure \
   --frameworks terraform,kubernetes,dockerfile \
   --output-dir ./security-reports \
-  --compliance CIS,PCI-DSS
+  --checks CKV_AWS_19,CKV_AWS_21,CKV_K8S_16
 ```
 
 ### Pattern 3: Policy-as-Code Repository
