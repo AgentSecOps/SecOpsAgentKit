@@ -8,7 +8,7 @@ description: >
   (4) Validating compliance with CIS Docker Benchmark requirements, (5) Integrating shift-left
   container security into developer workflows, (6) Providing remediation guidance for insecure
   Dockerfile instructions.
-version: 0.2.1
+version: 0.2.2
 maintainer: SirAppSec
 category: devsecops
 tags: [docker, hadolint, dockerfile, container-security, cis-benchmark, linting, ci-cd]
@@ -114,10 +114,10 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Hadolint Dockerfile
-        uses: hadolint/hadolint-action@v3.1.0
+        uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
         with:
           dockerfile: Dockerfile
           failure-threshold: warning
@@ -126,7 +126,7 @@ jobs:
 
       - name: Upload SARIF to GitHub Security
         if: always()
-        uses: github/codeql-action/upload-sarif@v2
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: hadolint.sarif
 ```

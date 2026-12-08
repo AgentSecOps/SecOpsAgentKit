@@ -9,7 +9,7 @@ description: >
   SCA into CI/CD pipelines for continuous dependency monitoring, (5) Providing remediation
   guidance for vulnerable dependencies with CVE and CWE mappings, (6) Assessing supply
   chain security risks and third-party component threats.
-version: 0.2.0
+version: 0.2.1
 maintainer: SirAppSec
 category: appsec
 tags: [sca, blackduck, dependency-scanning, vulnerability-management, license-compliance, supply-chain, cve, owasp]
@@ -102,7 +102,7 @@ Work through each step systematically. Check off completed items.
 
 ### Workflow 4: CI/CD Integration
 
-1. Add Black Duck Detect to the CI/CD pipeline (see Integration Points)
+1. Add Black Duck Detect to the CI/CD pipeline using `assets/ci_integration/`
 2. Configure environment variables for Black Duck URL and API token
 3. Set policy thresholds (fail on CRITICAL/HIGH vulnerabilities)
 4. Enable SBOM generation for supply chain transparency
@@ -164,6 +164,14 @@ Black Duck Detect automatically identifies and scans:
 - `references/remediation_strategies.md` - Vulnerability remediation patterns and upgrade strategies
 - `references/license_risk_guide.md` - License compliance risk assessment and legal guidance
 - `references/supply_chain_threats.md` - Common supply chain attack patterns and mitigations
+
+### Assets
+
+- `assets/ci_integration/github_actions.yml` - GitHub Actions workflow (pinned, checksum-verified Detect; SHA-pinned actions)
+- `assets/ci_integration/gitlab_ci.yml` - GitLab CI policy gate and scheduled full report
+- `assets/ci_integration/jenkins_pipeline.groovy` - Jenkins pipeline using credential bindings
+- `assets/policy_templates/` - Pre-configured security and compliance policies
+- `assets/blackduck_config.yml` - Recommended Black Duck Detect configuration
 
 ## Common Patterns
 
@@ -249,7 +257,7 @@ Black Duck classifies vulnerabilities by CVSS score and severity:
 ### Creating Security Policies
 
 1. Define organizational risk thresholds (e.g., fail on CVSS >= 7.0)
-2. Configure license compliance rules in Black Duck policy management
+2. Configure license compliance rules in Black Duck policy management (starting point: `assets/policy_templates/`)
 3. Set component usage policies (blocklists for known malicious packages)
 4. Enable operational risk policies (unmaintained dependencies, age thresholds)
 5. Document policy exceptions with business justification and expiration dates

@@ -8,7 +8,7 @@ description: >
   POST parameters to identify injection vulnerabilities, (3) Enumerating virtual hosts and subdomains,
   (4) Testing authentication endpoints with credential fuzzing, (5) Finding backup files and sensitive
   data exposures, (6) Performing comprehensive web application reconnaissance.
-version: 0.1.0
+version: 0.1.1
 maintainer: SirAppSec
 category: appsec
 tags: [dast, fuzzing, web-fuzzer, directory-enumeration, parameter-fuzzing, vhost-discovery, ffuf, reconnaissance]
@@ -64,7 +64,7 @@ For discovering hidden resources on web applications:
 
 1. Start with common directory wordlist:
    ```bash
-   ffuf -u https://target.com/FUZZ \
+   ffuf -u https://target.example/FUZZ \
      -w /usr/share/seclists/Discovery/Web-Content/common.txt \
      -mc 200,204,301,302,307,401,403 \
      -o results.json
@@ -72,14 +72,14 @@ For discovering hidden resources on web applications:
 2. Review discovered directories (focus on 200, 403 status codes)
 3. Enumerate files in discovered directories:
    ```bash
-   ffuf -u https://target.com/admin/FUZZ \
+   ffuf -u https://target.example/admin/FUZZ \
      -w /usr/share/seclists/Discovery/Web-Content/raft-small-files.txt \
      -e .php,.bak,.txt,.zip \
      -mc all -fc 404
    ```
 4. Use recursive mode for deep enumeration:
    ```bash
-   ffuf -u https://target.com/FUZZ \
+   ffuf -u https://target.example/FUZZ \
      -w wordlist.txt \
      -recursion -recursion-depth 2 \
      -e .php,.html \
@@ -103,14 +103,14 @@ Work through each step systematically. Check off completed items.
 
 **GET Parameter Name Fuzzing:**
 ```bash
-ffuf -u https://target.com/api?FUZZ=test \
+ffuf -u https://target.example/api?FUZZ=test \
   -w /usr/share/seclists/Discovery/Web-Content/burp-parameter-names.txt \
   -fs 0  # Filter out empty responses
 ```
 
 **GET Parameter Value Fuzzing:**
 ```bash
-ffuf -u https://target.com/api?id=FUZZ \
+ffuf -u https://target.example/api?id=FUZZ \
   -w payloads.txt \
   -mc all
 ```
@@ -118,14 +118,14 @@ ffuf -u https://target.com/api?id=FUZZ \
 **POST Data Fuzzing:**
 ```bash
 # Form data
-ffuf -u https://target.com/login \
+ffuf -u https://target.example/login \
   -X POST \
   -d "username=admin&password=FUZZ" \
   -w passwords.txt \
   -H "Content-Type: application/x-www-form-urlencoded"
 
 # JSON data
-ffuf -u https://target.com/api/login \
+ffuf -u https://target.example/api/login \
   -X POST \
   -d '{"username":"admin","password":"FUZZ"}' \
   -w passwords.txt \
@@ -139,8 +139,8 @@ For identifying virtual hosts and subdomains:
 1. Prepare subdomain wordlist (or use SecLists)
 2. Run vhost fuzzing:
    ```bash
-   ffuf -u https://target.com \
-     -H "Host: FUZZ.target.com" \
+   ffuf -u https://target.example \
+     -H "Host: FUZZ.target.example" \
      -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt \
      -fs 0  # Filter by response size to identify valid vhosts
    ```
@@ -156,7 +156,7 @@ For testing login forms and authentication mechanisms:
 1. Identify authentication endpoint
 2. Fuzz usernames:
    ```bash
-   ffuf -u https://target.com/login \
+   ffuf -u https://target.example/login \
      -X POST \
      -d "username=FUZZ&password=test123" \
      -w usernames.txt \
@@ -165,7 +165,7 @@ For testing login forms and authentication mechanisms:
    ```
 3. For identified users, fuzz passwords:
    ```bash
-   ffuf -u https://target.com/login \
+   ffuf -u https://target.example/login \
      -X POST \
      -d "username=admin&password=FUZZ" \
      -w /usr/share/seclists/Passwords/Common-Credentials/10-million-password-list-top-1000.txt \
@@ -174,7 +174,7 @@ For testing login forms and authentication mechanisms:
    ```
 4. Use clusterbomb mode for combined username/password fuzzing:
    ```bash
-   ffuf -u https://target.com/login \
+   ffuf -u https://target.example/login \
      -X POST \
      -d "username=FUZZ1&password=FUZZ2" \
      -w usernames.txt:FUZZ1 \
@@ -189,7 +189,7 @@ For finding exposed backup files and sensitive data:
 1. Create wordlist of common backup patterns
 2. Fuzz for backup files:
    ```bash
-   ffuf -u https://target.com/FUZZ \
+   ffuf -u https://target.example/FUZZ \
      -w backup-files.txt \
      -e .bak,.backup,.old,.zip,.tar.gz,.sql,.7z \
      -mc 200 \
@@ -197,7 +197,7 @@ For finding exposed backup files and sensitive data:
    ```
 3. Test common sensitive file locations:
    ```bash
-   ffuf -u https://target.com/FUZZ \
+   ffuf -u https://target.example/FUZZ \
      -w /usr/share/seclists/Discovery/Web-Content/sensitive-files.txt \
      -mc 200,403
    ```
@@ -210,7 +210,7 @@ ffuf supports multiple fuzzing modes for different attack scenarios:
 
 **Clusterbomb Mode** - Cartesian product of all wordlists (default):
 ```bash
-ffuf -u https://target.com/FUZZ1/FUZZ2 \
+ffuf -u https://target.example/FUZZ1/FUZZ2 \
   -w dirs.txt:FUZZ1 \
   -w files.txt:FUZZ2 \
   -mode clusterbomb
@@ -219,7 +219,7 @@ Tests every combination: dir1/file1, dir1/file2, dir2/file1, dir2/file2
 
 **Pitchfork Mode** - Parallel iteration of wordlists:
 ```bash
-ffuf -u https://target.com/login \
+ffuf -u https://target.example/login \
   -X POST \
   -d "username=FUZZ1&password=FUZZ2" \
   -w users.txt:FUZZ1 \
@@ -230,7 +230,7 @@ Tests pairs: user1/pass1, user2/pass2 (stops at shortest wordlist)
 
 **Sniper Mode** - One wordlist, multiple positions:
 ```bash
-ffuf -u https://target.com/FUZZ \
+ffuf -u https://target.example/FUZZ \
   -w wordlist.txt \
   -mode sniper
 ```
@@ -257,7 +257,7 @@ Effective filtering is crucial for reducing noise:
 **Auto-Calibration:**
 ```bash
 # Automatically filter baseline responses
-ffuf -u https://target.com/FUZZ -w wordlist.txt -ac
+ffuf -u https://target.example/FUZZ -w wordlist.txt -ac
 ```
 
 ## Common Patterns
@@ -268,13 +268,13 @@ Discover REST API endpoints:
 
 ```bash
 # Enumerate API paths
-ffuf -u https://api.target.com/v1/FUZZ \
+ffuf -u https://api.target.example/v1/FUZZ \
   -w /usr/share/seclists/Discovery/Web-Content/api/api-endpoints.txt \
   -mc 200,201,401,403 \
   -o api-endpoints.json
 
 # Fuzz API versions
-ffuf -u https://api.target.com/FUZZ/users \
+ffuf -u https://api.target.example/FUZZ/users \
   -w <(seq 1 10 | sed 's/^/v/') \
   -mc 200
 ```
@@ -285,12 +285,12 @@ Test multiple file extensions:
 
 ```bash
 # Brute-force extensions on known files
-ffuf -u https://target.com/admin.FUZZ \
+ffuf -u https://target.example/admin.FUZZ \
   -w /usr/share/seclists/Discovery/Web-Content/web-extensions.txt \
   -mc 200
 
 # Or use -e flag for multiple extensions
-ffuf -u https://target.com/FUZZ \
+ffuf -u https://target.example/FUZZ \
   -w filenames.txt \
   -e .php,.asp,.aspx,.jsp,.html,.bak,.txt
 ```
@@ -301,12 +301,12 @@ Respect rate limits and avoid detection:
 
 ```bash
 # Add delay between requests
-ffuf -u https://target.com/FUZZ \
+ffuf -u https://target.example/FUZZ \
   -w wordlist.txt \
   -p 0.5-1.0  # Random delay 0.5-1.0 seconds
 
 # Limit concurrent requests
-ffuf -u https://target.com/FUZZ \
+ffuf -u https://target.example/FUZZ \
   -w wordlist.txt \
   -t 5  # Only 5 concurrent threads
 ```
@@ -317,13 +317,13 @@ Fuzz HTTP headers for security misconfigurations:
 
 ```bash
 # Fuzz custom headers
-ffuf -u https://target.com/admin \
+ffuf -u https://target.example/admin \
   -w headers.txt:HEADER \
   -H "HEADER: true" \
   -mc all
 
 # Fuzz header values
-ffuf -u https://target.com/admin \
+ffuf -u https://target.example/admin \
   -H "X-Forwarded-For: FUZZ" \
   -w /usr/share/seclists/Fuzzing/IPs.txt \
   -mc 200
@@ -335,13 +335,13 @@ Test cookie-based authentication and session management:
 
 ```bash
 # Fuzz cookie values
-ffuf -u https://target.com/dashboard \
+ffuf -u https://target.example/dashboard \
   -b "session=FUZZ" \
   -w session-tokens.txt \
   -mc 200
 
 # Fuzz cookie names
-ffuf -u https://target.com/admin \
+ffuf -u https://target.example/admin \
   -b "FUZZ=admin" \
   -w cookie-names.txt
 ```
@@ -352,16 +352,16 @@ Save results in multiple formats:
 
 ```bash
 # JSON output (recommended for parsing)
-ffuf -u https://target.com/FUZZ -w wordlist.txt -o results.json -of json
+ffuf -u https://target.example/FUZZ -w wordlist.txt -o results.json -of json
 
 # CSV output
-ffuf -u https://target.com/FUZZ -w wordlist.txt -o results.csv -of csv
+ffuf -u https://target.example/FUZZ -w wordlist.txt -o results.csv -of csv
 
 # HTML report
-ffuf -u https://target.com/FUZZ -w wordlist.txt -o results.html -of html
+ffuf -u https://target.example/FUZZ -w wordlist.txt -o results.html -of html
 
 # All formats
-ffuf -u https://target.com/FUZZ -w wordlist.txt -o results -of all
+ffuf -u https://target.example/FUZZ -w wordlist.txt -o results -of all
 ```
 
 ## Security Considerations
@@ -420,17 +420,17 @@ fi
 **Solution**: Use auto-calibration or manual filtering:
 ```bash
 # Auto-calibration
-ffuf -u https://target.com/FUZZ -w wordlist.txt -ac
+ffuf -u https://target.example/FUZZ -w wordlist.txt -ac
 
 # Manual filtering by size
-ffuf -u https://target.com/FUZZ -w wordlist.txt -fs 1234,5678
+ffuf -u https://target.example/FUZZ -w wordlist.txt -fs 1234,5678
 ```
 
 ### Issue: Rate Limiting or Blocking
 
 **Solution**: Reduce concurrency and add delays:
 ```bash
-ffuf -u https://target.com/FUZZ \
+ffuf -u https://target.example/FUZZ \
   -w wordlist.txt \
   -t 1 \
   -p 2.0 \
@@ -443,14 +443,14 @@ ffuf -u https://target.com/FUZZ \
 ```bash
 # Use top 1000 instead of full list
 head -1000 /usr/share/seclists/Discovery/Web-Content/directory-list-2.3-medium.txt > small.txt
-ffuf -u https://target.com/FUZZ -w small.txt
+ffuf -u https://target.example/FUZZ -w small.txt
 ```
 
 ### Issue: Missing Discovered Content
 
 **Solution**: Test with multiple extensions and match codes:
 ```bash
-ffuf -u https://target.com/FUZZ \
+ffuf -u https://target.example/FUZZ \
   -w wordlist.txt \
   -e .php,.html,.txt,.asp,.aspx,.jsp \
   -mc all \

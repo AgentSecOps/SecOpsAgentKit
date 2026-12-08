@@ -25,14 +25,14 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build Docker image
         run: |
           docker build -t ${{ github.repository }}:${{ github.sha }} .
 
       - name: Install Grype
-        uses: anchore/scan-action@v3
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
         id: grype
         with:
           image: ${{ github.repository }}:${{ github.sha }}
@@ -41,7 +41,7 @@ jobs:
           output-format: sarif
 
       - name: Upload SARIF results to GitHub Security
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         if: always()
         with:
           sarif_file: ${{ steps.grype.outputs.sarif }}
@@ -52,7 +52,7 @@ jobs:
           grype ${{ github.repository }}:${{ github.sha }} -o table > grype-report.txt
 
       - name: Upload scan report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: grype-scan-report
@@ -202,7 +202,12 @@ jobs:
       - run:
           name: Install Grype
           command: |
-            curl -sSfL https://raw.githubusercontent.com/anchore/grype/main/install.sh | sh -s -- -b /usr/local/bin
+            # Pinned Grype release, verified against its checksums (no curl | sh)
+            GRYPE_VERSION=0.122.1
+            curl -sSfLO "https://github.com/anchore/grype/releases/download/v${GRYPE_VERSION}/grype_${GRYPE_VERSION}_linux_amd64.tar.gz"
+            curl -sSfLO "https://github.com/anchore/grype/releases/download/v${GRYPE_VERSION}/grype_${GRYPE_VERSION}_checksums.txt"
+            grep " grype_${GRYPE_VERSION}_linux_amd64.tar.gz$" "grype_${GRYPE_VERSION}_checksums.txt" | sha256sum -c -
+            sudo tar -xzf "grype_${GRYPE_VERSION}_linux_amd64.tar.gz" -C /usr/local/bin grype
 
       - run:
           name: Scan with Grype
@@ -265,8 +270,12 @@ stages:
       - job: GrypeScan
         steps:
           - script: |
-              # Install Grype
-              curl -sSfL https://raw.githubusercontent.com/anchore/grype/main/install.sh | sh -s -- -b /usr/local/bin
+              # Pinned Grype release, verified against its checksums (no curl | sh)
+              GRYPE_VERSION=0.122.1
+              curl -sSfLO "https://github.com/anchore/grype/releases/download/v${GRYPE_VERSION}/grype_${GRYPE_VERSION}_linux_amd64.tar.gz"
+              curl -sSfLO "https://github.com/anchore/grype/releases/download/v${GRYPE_VERSION}/grype_${GRYPE_VERSION}_checksums.txt"
+              grep " grype_${GRYPE_VERSION}_linux_amd64.tar.gz$" "grype_${GRYPE_VERSION}_checksums.txt" | sha256sum -c -
+              sudo tar -xzf "grype_${GRYPE_VERSION}_linux_amd64.tar.gz" -C /usr/local/bin grype
 
               # Run scan
               grype $(imageName):$(imageTag) \

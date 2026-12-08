@@ -7,7 +7,7 @@ description: >
   (3) Generating security reports with severity classifications for CI/CD pipelines,
   (4) Providing remediation guidance with security framework references,
   (5) Enforcing Python security best practices in development workflows.
-version: 0.2.0
+version: 0.2.1
 maintainer: SirAppSec
 category: appsec
 tags: [sast, bandit, python, vulnerability-scanning, owasp, cwe, security-linting]
@@ -146,8 +146,8 @@ jobs:
   bandit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-python@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
       - name: Install Bandit

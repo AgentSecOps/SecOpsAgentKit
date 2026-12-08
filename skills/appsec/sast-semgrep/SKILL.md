@@ -8,7 +8,7 @@ description: >
   SAST checks into CI/CD pipelines, (4) Providing remediation guidance with OWASP Top 10
   and CWE mappings, (5) Creating custom security rules for organization-specific patterns,
   (6) Analyzing dependencies for known vulnerabilities.
-version: 0.2.1
+version: 0.2.2
 maintainer: SirAppSec
 category: appsec
 tags: [sast, semgrep, vulnerability-scanning, code-security, owasp, cwe, security-review]

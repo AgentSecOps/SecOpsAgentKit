@@ -25,14 +25,19 @@ import os
 import re
 import subprocess
 import sys
+import hashlib
 import tempfile
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
 
+# Pinned PEASS-ng release; update both values together after verifying the
+# digest GitHub records for the release asset.
+LINPEAS_RELEASE = "20261207-948540be"
+LINPEAS_SHA256 = "ae49c7569ca1733ff21ce3112b82e2d8f57e758d352252608314f8988a7989e8"
 LINPEAS_URL = (
-    "https://github.com/peass-ng/PEASS-ng/releases/latest/download/linpeas.sh"
+    f"https://github.com/peass-ng/PEASS-ng/releases/download/{LINPEAS_RELEASE}/linpeas.sh"
 )
 
 # Severity patterns extracted from LinPEAS ANSI color codes and section headers
@@ -114,7 +119,16 @@ def parse_args():
     parser.add_argument(
         "--url",
         default=LINPEAS_URL,
-        help="Custom LinPEAS download URL",
+        help="Custom LinPEAS download URL (requires --sha256)",
+    )
+    parser.add_argument(
+        "--sha256",
+        help="Expected SHA-256 of the downloaded linpeas.sh (default: pinned release digest)",
+    )
+    parser.add_argument(
+        "--allow-unverified",
+        action="store_true",
+        help="Run a downloaded linpeas.sh without checksum verification (not recommended)",
     )
     parser.add_argument(
         "--verbose",
@@ -124,14 +138,23 @@ def parse_args():
     return parser.parse_args()
 
 
-def fetch_linpeas(url: str, dest: str) -> None:
-    """Download linpeas.sh to dest path."""
+def fetch_linpeas(url: str, dest: str, expected_sha256: str = None) -> None:
+    """Download linpeas.sh to dest and verify it before it is made executable."""
     print(f"[*] Fetching LinPEAS from {url}", file=sys.stderr)
     try:
         urllib.request.urlretrieve(url, dest)
     except Exception as exc:
         print(f"[!] Failed to download LinPEAS: {exc}", file=sys.stderr)
         sys.exit(1)
+    if expected_sha256:
+        with open(dest, "rb") as f:
+            actual = hashlib.sha256(f.read()).hexdigest()
+        if actual != expected_sha256.lower():
+            os.remove(dest)
+            print(f"[!] Checksum mismatch for {url} (expected {expected_sha256}, got {actual})",
+                  file=sys.stderr)
+            sys.exit(1)
+        print("[+] SHA-256 verified", file=sys.stderr)
     os.chmod(dest, 0o700)
     print(f"[+] LinPEAS saved to {dest}", file=sys.stderr)
 
@@ -282,9 +305,18 @@ def main():
     if args.linpeas and Path(args.linpeas).exists():
         linpeas_path = args.linpeas
     else:
+        if args.sha256:
+            expected = args.sha256
+        elif args.url == LINPEAS_URL:
+            expected = LINPEAS_SHA256
+        elif args.allow_unverified:
+            expected = None
+        else:
+            print("[!] --url requires --sha256 (or --allow-unverified)", file=sys.stderr)
+            sys.exit(2)
         fd, linpeas_path = tempfile.mkstemp(suffix=".sh", prefix="linpeas_")
         os.close(fd)
-        fetch_linpeas(args.url, linpeas_path)
+        fetch_linpeas(args.url, linpeas_path, expected)
         cleanup_linpeas = True
 
     try:

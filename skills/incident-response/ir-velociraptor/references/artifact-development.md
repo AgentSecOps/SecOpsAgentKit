@@ -128,7 +128,7 @@ parameters:
 parameters:
   - name: IOCList
     default: |
-      evil.com
+      evil.example
       malicious.net
     type: csv
     description: List of IOC domains

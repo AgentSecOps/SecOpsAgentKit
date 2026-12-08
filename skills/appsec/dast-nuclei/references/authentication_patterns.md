@@ -14,13 +14,13 @@
 
 ```bash
 # Using header flag
-nuclei -u https://api.target.com \
+nuclei -u https://api.target.example \
   -header "Authorization: Bearer $AUTH_TOKEN" \
   -severity critical,high
 
 # Using environment variable
 export AUTH_TOKEN="your-token-here"
-nuclei -u https://api.target.com \
+nuclei -u https://api.target.example \
   -header "Authorization: Bearer $AUTH_TOKEN"
 ```
 
@@ -28,17 +28,17 @@ nuclei -u https://api.target.com \
 
 ```bash
 # Initial authentication to get token
-TOKEN=$(curl -X POST https://api.target.com/auth/login \
+TOKEN=$(curl -X POST https://api.target.example/auth/login \
   -d '{"username":"test","password":"test"}' \
   -H "Content-Type: application/json" | jq -r '.access_token')
 
 # Scan with token
-nuclei -u https://api.target.com \
+nuclei -u https://api.target.example \
   -header "Authorization: Bearer $TOKEN" \
   -tags api,cve
 
 # Refresh token if needed
-REFRESH_TOKEN=$(curl -X POST https://api.target.com/auth/refresh \
+REFRESH_TOKEN=$(curl -X POST https://api.target.example/auth/refresh \
   -H "Authorization: Bearer $TOKEN" | jq -r '.access_token')
 ```
 
@@ -48,14 +48,14 @@ REFRESH_TOKEN=$(curl -X POST https://api.target.com/auth/refresh \
 
 ```bash
 # Login and extract session cookie
-curl -c cookies.txt -X POST https://target-app.com/login \
+curl -c cookies.txt -X POST https://target-app.example/login \
   -d "username=testuser&password=testpass"
 
 # Extract cookie value
 SESSION=$(grep session cookies.txt | awk '{print $7}')
 
 # Scan with session cookie
-nuclei -u https://target-app.com \
+nuclei -u https://target-app.example \
   -header "Cookie: session=$SESSION" \
   -severity critical,high
 ```
@@ -64,7 +64,7 @@ nuclei -u https://target-app.com \
 
 ```bash
 # Multiple cookies can be specified
-nuclei -u https://target-app.com \
+nuclei -u https://target-app.example \
   -header "Cookie: session=$SESSION; user_id=$USER_ID; csrf_token=$CSRF" \
   -tags cve,owasp
 ```
@@ -75,12 +75,12 @@ nuclei -u https://target-app.com \
 
 ```bash
 # API key in header
-nuclei -u https://api.target.com \
+nuclei -u https://api.target.example \
   -header "X-API-Key: $API_KEY" \
   -tags api,exposure
 
 # Multiple API authentication headers
-nuclei -u https://api.target.com \
+nuclei -u https://api.target.example \
   -header "X-API-Key: $API_KEY" \
   -header "X-Client-ID: $CLIENT_ID" \
   -tags api
@@ -113,14 +113,14 @@ http:
 
 ```bash
 # Get access token
-ACCESS_TOKEN=$(curl -X POST https://auth.target.com/oauth/token \
+ACCESS_TOKEN=$(curl -X POST https://auth.target.example/oauth/token \
   -d "grant_type=client_credentials" \
   -d "client_id=$CLIENT_ID" \
   -d "client_secret=$CLIENT_SECRET" \
   -H "Content-Type: application/x-www-form-urlencoded" | jq -r '.access_token')
 
 # Scan with OAuth token
-nuclei -u https://api.target.com \
+nuclei -u https://api.target.example \
   -header "Authorization: Bearer $ACCESS_TOKEN" \
   -tags api,cve
 ```
@@ -129,11 +129,11 @@ nuclei -u https://api.target.com \
 
 ```bash
 # Step 1: Manual authorization to get code
-# Navigate to: https://auth.target.com/oauth/authorize?client_id=$CLIENT_ID&redirect_uri=$REDIRECT_URI&response_type=code
+# Navigate to: https://auth.target.example/oauth/authorize?client_id=$CLIENT_ID&redirect_uri=$REDIRECT_URI&response_type=code
 
 # Step 2: Exchange code for token
 AUTH_CODE="received-from-redirect"
-ACCESS_TOKEN=$(curl -X POST https://auth.target.com/oauth/token \
+ACCESS_TOKEN=$(curl -X POST https://auth.target.example/oauth/token \
   -d "grant_type=authorization_code" \
   -d "code=$AUTH_CODE" \
   -d "client_id=$CLIENT_ID" \
@@ -141,7 +141,7 @@ ACCESS_TOKEN=$(curl -X POST https://auth.target.com/oauth/token \
   -d "redirect_uri=$REDIRECT_URI" | jq -r '.access_token')
 
 # Step 3: Scan
-nuclei -u https://api.target.com \
+nuclei -u https://api.target.example \
   -header "Authorization: Bearer $ACCESS_TOKEN"
 ```
 
@@ -157,7 +157,7 @@ REFRESH_TOKEN="your-refresh-token"
 
 # Function to get fresh access token
 get_access_token() {
-  curl -s -X POST https://auth.target.com/oauth/token \
+  curl -s -X POST https://auth.target.example/oauth/token \
     -d "grant_type=refresh_token" \
     -d "refresh_token=$REFRESH_TOKEN" \
     -d "client_id=$CLIENT_ID" \
@@ -166,7 +166,7 @@ get_access_token() {
 
 # Get token and scan
 ACCESS_TOKEN=$(get_access_token)
-nuclei -u https://api.target.com \
+nuclei -u https://api.target.example \
   -header "Authorization: Bearer $ACCESS_TOKEN" \
   -tags api,cve,owasp
 ```
@@ -192,7 +192,7 @@ def login_and_get_session():
     }
 
     response = session.post(
-        "https://target-app.com/login",
+        "https://target-app.example/login",
         data=login_data
     )
 
@@ -218,7 +218,7 @@ def run_nuclei_scan(session_cookie, target_url):
     return result.returncode
 
 if __name__ == "__main__":
-    target = sys.argv[1] if len(sys.argv) > 1 else "https://target-app.com"
+    target = sys.argv[1] if len(sys.argv) > 1 else "https://target-app.example"
 
     print("Authenticating...")
     session = login_and_get_session()
@@ -242,7 +242,7 @@ def saml_login(idp_url, username, password):
     session = requests.Session()
 
     # Step 1: Get SAML request from SP
-    sp_response = session.get("https://target-app.com/saml/login")
+    sp_response = session.get("https://target-app.example/saml/login")
 
     # Step 2: Submit credentials to IdP
     soup = BeautifulSoup(sp_response.text, 'html.parser')
@@ -262,7 +262,7 @@ def saml_login(idp_url, username, password):
     saml_response = soup.find('input', {'name': 'SAMLResponse'})['value']
 
     sp_acs = session.post(
-        "https://target-app.com/saml/acs",
+        "https://target-app.example/saml/acs",
         data={'SAMLResponse': saml_response}
     )
 
@@ -279,7 +279,7 @@ cookies = saml_login(
 cookie_header = "; ".join([f"{k}={v}" for k, v in cookies.items()])
 subprocess.run([
     "nuclei",
-    "-u", "https://target-app.com",
+    "-u", "https://target-app.example",
     "-header", f"Cookie: {cookie_header}",
     "-severity", "critical,high"
 ])
@@ -301,7 +301,7 @@ def login_with_mfa(username, password, totp_secret):
 
     # Step 1: Submit username and password
     login_response = session.post(
-        "https://target-app.com/login",
+        "https://target-app.example/login",
         data={
             "username": username,
             "password": password
@@ -313,7 +313,7 @@ def login_with_mfa(username, password, totp_secret):
     mfa_code = totp.now()
 
     mfa_response = session.post(
-        "https://target-app.com/mfa/verify",
+        "https://target-app.example/mfa/verify",
         data={"code": mfa_code}
     )
 
@@ -331,7 +331,7 @@ session_cookie = login_with_mfa(
 
 subprocess.run([
     "nuclei",
-    "-u", "https://target-app.com",
+    "-u", "https://target-app.example",
     "-header", f"Cookie: session={session_cookie}",
     "-tags", "cve,owasp"
 ])
@@ -344,19 +344,19 @@ subprocess.run([
 # mfa_manual_scan.sh
 
 echo "Step 1: Performing initial login..."
-curl -c cookies.txt -X POST https://target-app.com/login \
+curl -c cookies.txt -X POST https://target-app.example/login \
   -d "username=testuser&password=testpass"
 
 echo "Step 2: MFA code sent. Please check your email/SMS."
 read -p "Enter MFA code: " MFA_CODE
 
 echo "Step 3: Submitting MFA code..."
-curl -b cookies.txt -c cookies.txt -X POST https://target-app.com/mfa/verify \
+curl -b cookies.txt -c cookies.txt -X POST https://target-app.example/mfa/verify \
   -d "code=$MFA_CODE"
 
 echo "Step 4: Running Nuclei scan with authenticated session..."
 SESSION=$(grep session cookies.txt | awk '{print $7}')
-nuclei -u https://target-app.com \
+nuclei -u https://target-app.example \
   -header "Cookie: session=$SESSION" \
   -severity critical,high \
   -tags cve,owasp
@@ -372,8 +372,8 @@ echo "Scan complete!"
 #!/bin/bash
 # token_rotation_scan.sh
 
-TARGET_URL="https://api.target.com"
-AUTH_ENDPOINT="https://auth.target.com/token"
+TARGET_URL="https://api.target.example"
+AUTH_ENDPOINT="https://auth.target.example/token"
 CLIENT_ID="client-id"
 CLIENT_SECRET="client-secret"
 
@@ -445,12 +445,12 @@ echo "All scans complete!"
 
 ```bash
 # Add token refresh logic
-nuclei -u https://api.target.com \
+nuclei -u https://api.target.example \
   -header "Authorization: Bearer $TOKEN" \
   -severity critical || {
     echo "Scan failed, refreshing token..."
     TOKEN=$(refresh_token)
-    nuclei -u https://api.target.com \
+    nuclei -u https://api.target.example \
       -header "Authorization: Bearer $TOKEN" \
       -severity critical
   }
@@ -460,7 +460,7 @@ nuclei -u https://api.target.com \
 
 ```bash
 # Debug session cookie
-curl -v https://target-app.com/protected-page \
+curl -v https://target-app.example/protected-page \
   -H "Cookie: session=$SESSION"
 
 # Check cookie expiration
@@ -474,7 +474,7 @@ SESSION=$(re_authenticate)
 
 ```bash
 # Some APIs require multiple auth headers
-nuclei -u https://api.target.com \
+nuclei -u https://api.target.example \
   -header "Authorization: Bearer $TOKEN" \
   -header "X-API-Key: $API_KEY" \
   -header "X-Client-ID: $CLIENT_ID" \

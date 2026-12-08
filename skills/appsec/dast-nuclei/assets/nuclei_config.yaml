@@ -185,8 +185,8 @@ advanced:
 exclude:
   # Exclude specific hosts
   # hosts:
-  #   - https://safe-domain.com
-  #   - https://third-party.com
+  #   - https://safe-domain.example
+  #   - https://third-party.example
 
   # Exclude URL patterns (regex)
   # urls:
@@ -222,4 +222,4 @@ debug:
   # debug-resp: false
 
 # Example usage:
-# nuclei -u https://target.com -config nuclei_config.yaml
+# nuclei -u https://target.example -config nuclei_config.yaml
