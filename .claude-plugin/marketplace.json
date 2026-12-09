@@ -48,7 +48,8 @@
       "skills": [
         "./secsdlc/reviewdog",
         "./secsdlc/sast-horusec",
-        "./secsdlc/sbom-syft"
+        "./secsdlc/sbom-syft",
+        "./secsdlc/supply-chain-cosign"
       ]
     },
     {

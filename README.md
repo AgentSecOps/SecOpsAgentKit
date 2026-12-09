@@ -51,6 +51,7 @@ claude plugin update <plugin>@agent-sec-ops-kit-skills
 - **[reviewdog](skills/secsdlc/reviewdog/SKILL.md)** - Automated code review and security linting integration for CI/CD pipelines using [reviewdog](https://github.com/reviewdog/reviewdog)
 - **[sast-horusec](skills/secsdlc/sast-horusec/SKILL.md)** - Multi-language static application security testing using [Horusec](https://github.com/ZupIT/horusec) (18+ languages, 20+ tools)
 - **[sbom-syft](skills/secsdlc/sbom-syft/SKILL.md)** - Software Bill of Materials (SBOM) generation using [Syft](https://github.com/anchore/syft) for container images and filesystems
+- **[supply-chain-cosign](skills/secsdlc/supply-chain-cosign/SKILL.md)** - Keyless image and artifact signing, SBOM/provenance attestations, identity-pinned verification and Kyverno admission enforcement using [Sigstore cosign](https://github.com/sigstore/cosign)
 
 ### Compliance (compliance/)
 
