@@ -9,7 +9,7 @@ description: >
   in Terraform, Kubernetes, Dockerfile, (4) Integrating vulnerability scanning into CI/CD
   pipelines with SARIF output, (5) Generating Software Bill of Materials (SBOM) in CycloneDX
   or SPDX format, (6) Prioritizing remediation by CVSS score and exploitability.
-version: 0.1.2
+version: 0.1.3
 maintainer: SirAppSec
 category: devsecops
 tags: [sca, trivy, container-security, vulnerability-scanning, sbom, iac-security, dependency-scanning, cvss]
@@ -37,22 +37,25 @@ integration, and remediation prioritization aligned with CVSS and OWASP standard
 Scan a container image for vulnerabilities:
 
 ```bash
+# Telemetry off in every command below. Equivalent environment variables:
+#   export TRIVY_SKIP_VERSION_CHECK=true TRIVY_DISABLE_TELEMETRY=true
 # Install Trivy
 brew install trivy  # macOS
 # or: apt-get install trivy  # Debian/Ubuntu
 # or: docker pull aquasec/trivy:latest
 
 # Scan container image
-trivy image nginx:latest
+# Telemetry off: --skip-version-check --disable-telemetry (both share one request to check.trivy.dev)
+trivy image --skip-version-check --disable-telemetry nginx:latest
 
 # Scan local filesystem for dependencies
-trivy fs .
+trivy fs --skip-version-check --disable-telemetry .
 
 # Scan IaC files for misconfigurations
-trivy config .
+trivy config --skip-version-check --disable-telemetry .
 
 # Generate SBOM
-trivy image --format cyclonedx --output sbom.json nginx:latest
+trivy image --skip-version-check --disable-telemetry --format cyclonedx --output sbom.json nginx:latest
 ```
 
 ## Core Workflows
@@ -61,7 +64,7 @@ trivy image --format cyclonedx --output sbom.json nginx:latest
 
 Progress:
 [ ] 1. Identify target container image (repository:tag)
-[ ] 2. Run comprehensive Trivy scan with `trivy image <image-name>`
+[ ] 2. Run comprehensive Trivy scan with `trivy image --skip-version-check --disable-telemetry <image-name>`
 [ ] 3. Analyze vulnerability findings by severity (CRITICAL, HIGH, MEDIUM, LOW)
 [ ] 4. Map CVE findings to CWE categories and OWASP references
 [ ] 5. Check for available patches and updated base images
@@ -75,16 +78,16 @@ Scan project dependencies for known vulnerabilities:
 
 ```bash
 # Scan filesystem for all dependencies
-trivy fs --severity CRITICAL,HIGH .
+trivy fs --skip-version-check --disable-telemetry --severity CRITICAL,HIGH .
 
 # Scan specific package manifest
-trivy fs --scanners vuln package-lock.json
+trivy fs --skip-version-check --disable-telemetry --scanners vuln package-lock.json
 
 # Generate JSON report for analysis
-trivy fs --format json --output trivy-report.json .
+trivy fs --skip-version-check --disable-telemetry --format json --output trivy-report.json .
 
 # Generate SARIF for GitHub/GitLab integration
-trivy fs --format sarif --output trivy.sarif .
+trivy fs --skip-version-check --disable-telemetry --format sarif --output trivy.sarif .
 ```
 
 For each vulnerability:
@@ -100,16 +103,16 @@ Detect misconfigurations in IaC files:
 
 ```bash
 # Scan Terraform configurations
-trivy config ./terraform --severity CRITICAL,HIGH
+trivy config --skip-version-check --disable-telemetry ./terraform --severity CRITICAL,HIGH
 
 # Scan Kubernetes manifests
-trivy config ./k8s --severity CRITICAL,HIGH
+trivy config --skip-version-check --disable-telemetry ./k8s --severity CRITICAL,HIGH
 
 # Scan Dockerfile best practices
-trivy config --file-patterns dockerfile:Dockerfile .
+trivy config --skip-version-check --disable-telemetry --file-patterns dockerfile:Dockerfile .
 
 # Generate report with remediation guidance
-trivy config --format json --output iac-findings.json .
+trivy config --skip-version-check --disable-telemetry --format json --output iac-findings.json .
 ```
 
 Review findings by category:
@@ -133,6 +136,10 @@ jobs:
 
       - name: Run Trivy vulnerability scanner
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        env:
+          # Telemetry off: no version check / anonymous usage report to check.trivy.dev
+          TRIVY_SKIP_VERSION_CHECK: "true"
+          TRIVY_DISABLE_TELEMETRY: "true"
         with:
           scan-type: 'fs'
           scan-ref: '.'
@@ -153,7 +160,7 @@ trivy-scan:
   stage: test
   image: aquasec/trivy:latest
   script:
-    - trivy fs --exit-code 1 --severity CRITICAL,HIGH --format json --output trivy-report.json .
+    - trivy fs --skip-version-check --disable-telemetry --exit-code 1 --severity CRITICAL,HIGH --format json --output trivy-report.json .
   artifacts:
     reports:
       dependency_scanning: trivy-report.json
@@ -168,13 +175,13 @@ Generate Software Bill of Materials for supply chain transparency:
 
 ```bash
 # Generate CycloneDX SBOM
-trivy image --format cyclonedx --output sbom-cyclonedx.json nginx:latest
+trivy image --skip-version-check --disable-telemetry --format cyclonedx --output sbom-cyclonedx.json nginx:latest
 
 # Generate SPDX SBOM
-trivy image --format spdx-json --output sbom-spdx.json nginx:latest
+trivy image --skip-version-check --disable-telemetry --format spdx-json --output sbom-spdx.json nginx:latest
 
 # SBOM for filesystem/project
-trivy fs --format cyclonedx --output project-sbom.json .
+trivy fs --skip-version-check --disable-telemetry --format cyclonedx --output project-sbom.json .
 ```
 
 SBOM use cases:
@@ -230,19 +237,19 @@ Comprehensive security assessment combining multiple scan types:
 
 ```bash
 # 1. Scan container image for vulnerabilities
-trivy image --severity CRITICAL,HIGH myapp:latest
+trivy image --skip-version-check --disable-telemetry --severity CRITICAL,HIGH myapp:latest
 
 # 2. Scan IaC for misconfigurations
-trivy config ./infrastructure --severity CRITICAL,HIGH
+trivy config --skip-version-check --disable-telemetry ./infrastructure --severity CRITICAL,HIGH
 
 # 3. Scan filesystem for dependency vulnerabilities
-trivy fs --severity CRITICAL,HIGH ./app
+trivy fs --skip-version-check --disable-telemetry --severity CRITICAL,HIGH ./app
 
 # 4. Scan for exposed secrets
-trivy fs --scanners secret ./app
+trivy fs --skip-version-check --disable-telemetry --scanners secret ./app
 
 # 5. Generate comprehensive SBOM
-trivy image --format cyclonedx --output sbom.json myapp:latest
+trivy image --skip-version-check --disable-telemetry --format cyclonedx --output sbom.json myapp:latest
 ```
 
 ### Pattern 2: Baseline Vulnerability Tracking
@@ -251,10 +258,10 @@ Implement baseline scanning to track only new vulnerabilities:
 
 ```bash
 # Initial scan - create baseline
-trivy image --format json --output baseline.json nginx:latest
+trivy image --skip-version-check --disable-telemetry --format json --output baseline.json nginx:latest
 
 # Subsequent scans - list vulnerabilities not present in the baseline
-trivy image --format json --output current.json nginx:latest
+trivy image --skip-version-check --disable-telemetry --format json --output current.json nginx:latest
 jq -n --slurpfile b baseline.json --slurpfile c current.json \
   '[$c[0].Results[]?.Vulnerabilities[]? | {VulnerabilityID, PkgName}] - [$b[0].Results[]?.Vulnerabilities[]? | {VulnerabilityID, PkgName}]'
 ```
@@ -265,10 +272,10 @@ Detect license compliance risks:
 
 ```bash
 # Scan for license information
-trivy image --scanners license --format json --output licenses.json myapp:latest
+trivy image --skip-version-check --disable-telemetry --scanners license --format json --output licenses.json myapp:latest
 
 # Filter by license type
-trivy image --scanners license --severity HIGH,CRITICAL myapp:latest
+trivy image --skip-version-check --disable-telemetry --scanners license --severity HIGH,CRITICAL myapp:latest
 ```
 
 Review findings:
@@ -296,7 +303,7 @@ ignore if {
 }
 EOF
 
-trivy image --ignore-policy ignore.rego --severity CRITICAL,HIGH --exit-code 1 myapp:latest
+trivy image --skip-version-check --disable-telemetry --ignore-policy ignore.rego --severity CRITICAL,HIGH --exit-code 1 myapp:latest
 ```
 
 ## Integration Points
@@ -332,7 +339,7 @@ trivy image --ignore-policy ignore.rego --severity CRITICAL,HIGH --exit-code 1 m
 
 **Solution**:
 1. Use `.trivyignore` file to suppress specific CVEs with justification
-2. Filter by exploitability: `trivy image --ignore-unfixed myapp:latest`
+2. Filter by exploitability: `trivy image --skip-version-check --disable-telemetry --ignore-unfixed myapp:latest`
 3. Apply severity filtering: `--severity CRITICAL,HIGH`
 4. Review vendor-specific security advisories for false positive validation
 5. Record every suppression with a reason and expiry in `.trivyignore` (or `.trivyignore.yaml`) and review it periodically
@@ -342,7 +349,7 @@ trivy image --ignore-policy ignore.rego --severity CRITICAL,HIGH --exit-code 1 m
 **Symptoms**: Scans taking excessive time or high memory usage
 
 **Solution**:
-1. Use cached DB: `trivy image --cache-dir /path/to/cache myapp:latest`
+1. Use cached DB: `trivy image --skip-version-check --disable-telemetry --cache-dir /path/to/cache myapp:latest`
 2. Skip unnecessary scanners: `--scanners vuln` (exclude config, secret)
 3. Use offline mode after initial DB download: `--offline-scan`
 4. Increase timeout: `--timeout 30m`
@@ -367,15 +374,15 @@ trivy image --ignore-policy ignore.rego --severity CRITICAL,HIGH --exit-code 1 m
 ```bash
 # Use Docker credential helper
 docker login registry.example.com
-trivy image registry.example.com/private/image:tag
+trivy image --skip-version-check --disable-telemetry registry.example.com/private/image:tag
 
 # Or use environment variables
 export TRIVY_USERNAME=user
 export TRIVY_PASSWORD=pass
-trivy image registry.example.com/private/image:tag
+trivy image --skip-version-check --disable-telemetry registry.example.com/private/image:tag
 
 # Or use credential file
-trivy image --username user --password pass registry.example.com/private/image:tag
+trivy image --skip-version-check --disable-telemetry --username user --password pass registry.example.com/private/image:tag
 ```
 
 ## Advanced Configuration
@@ -398,6 +405,11 @@ skip-files:
 cache:
   dir: /tmp/trivy-cache
 
+# Telemetry off: version check and anonymous usage report both go to check.trivy.dev
+scan:
+  skip-version-check: true
+  disable-telemetry: true
+
 db:
   repository: ghcr.io/aquasecurity/trivy-db:latest
 
@@ -406,7 +418,7 @@ output:
   severity-sort: true
 ```
 
-Use with: `trivy image --config trivy.yaml myapp:latest`
+Use with: `trivy image --skip-version-check --disable-telemetry --config trivy.yaml myapp:latest`
 
 ### Trivy Ignore File
 
@@ -430,12 +442,12 @@ For air-gapped environments:
 
 ```bash
 # On internet-connected machine:
-trivy image --download-db-only --cache-dir /path/to/db
+trivy image --skip-version-check --disable-telemetry --download-db-only --cache-dir /path/to/db
 
 # Transfer cache to air-gapped environment
 
 # On air-gapped machine:
-trivy image --skip-db-update --cache-dir /path/to/db --offline-scan myapp:latest
+trivy image --skip-version-check --disable-telemetry --skip-db-update --cache-dir /path/to/db --offline-scan myapp:latest
 ```
 
 ## References

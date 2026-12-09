@@ -64,8 +64,10 @@ if [ "$UPDATE_TEMPLATES" = "true" ]; then
     nuclei -update-templates -silent </dev/null || echo -e "${YELLOW}Warning: template update failed; using installed templates${NC}" >&2
 fi
 
+# Telemetry/third-party off: -disable-update-check stops the api.pdtm.sh version check (OS, arch,
+# machine ID); -no-interactsh stops OAST callbacks to ProjectDiscovery's public servers.
 NUCLEI_CMD=(nuclei -u "$TARGET_URL" -severity "$SEVERITY" -rate-limit "$RATE_LIMIT"
-    -concurrency "$CONCURRENCY" -silent -no-color -disable-update-check
+    -concurrency "$CONCURRENCY" -silent -no-color -disable-update-check -no-interactsh
     -o "$REPORT_FILE.txt" -jsonl-export "$JSONL_FILE")
 if [ -n "$EXCLUDE_TAGS" ]; then
     NUCLEI_CMD+=(-exclude-tags "$EXCLUDE_TAGS")

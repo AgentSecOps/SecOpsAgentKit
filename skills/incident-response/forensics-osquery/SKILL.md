@@ -10,7 +10,7 @@ description: >
   state during incident response, (5) Querying file hashes, user activity, and system
   configuration for compromise indicators, (6) Building detection queries for continuous
   monitoring with osqueryd.
-version: 0.2.1
+version: 0.2.2
 maintainer: SirAppSec
 category: incident-response
 tags: [forensics, osquery, incident-response, threat-hunting, endpoint-detection, dfir, live-forensics, sql]
@@ -417,7 +417,9 @@ Combine with endpoint detection:
 ### Threat Intelligence Enrichment
 
 Enrich findings with threat intel:
-- Query file hashes against VirusTotal, MISP, or threat feeds
+- Query file hashes against MISP or internal threat feeds; VirusTotal only with approval (third
+  party: submitted hashes are visible to VirusTotal and its subscribers, which can tip off an
+  attacker or expose an investigation). Never upload files, only hashes
 - Match network indicators with IOC databases
 - Tag findings with MITRE ATT&CK techniques
 - Generate hunting hypotheses from threat reports

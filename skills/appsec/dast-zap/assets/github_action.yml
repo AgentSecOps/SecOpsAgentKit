@@ -33,7 +33,9 @@ jobs:
         with:
           target: ${{ secrets.STAGING_URL }}
           rules_file_name: '.zap/rules.tsv'
-          cmd_options: '-a -j'
+          # -silent: no ZAP telemetry/update checks/add-on downloads. -a (alpha rules) is omitted because
+          # it needs an add-on download; add it back and drop -silent only if call-home is acceptable.
+          cmd_options: '-j -z "-silent"'
           fail_action: true
           allow_issue_writing: false
 
@@ -74,7 +76,9 @@ jobs:
         with:
           target: ${{ secrets.STAGING_URL }}
           rules_file_name: '.zap/rules.tsv'
-          cmd_options: '-a -j -x report.xml'
+          # -silent: no ZAP telemetry/update checks/add-on downloads. -a (alpha rules) is omitted because
+          # it needs an add-on download; add it back and drop -silent only if call-home is acceptable.
+          cmd_options: '-j -x report.xml -z "-silent"'
           fail_action: true
           allow_issue_writing: true
           issue_title: 'ZAP Full Scan: Security Vulnerabilities Detected'
@@ -111,7 +115,9 @@ jobs:
           target: ${{ secrets.API_URL }}
           format: openapi
           api_spec_file: './openapi.yaml'
-          cmd_options: '-a -j'
+          # -silent: no ZAP telemetry/update checks/add-on downloads. -a (alpha rules) is omitted because
+          # it needs an add-on download; add it back and drop -silent only if call-home is acceptable.
+          cmd_options: '-j -z "-silent"'
           fail_action: true
 
       - name: Upload API Scan Report

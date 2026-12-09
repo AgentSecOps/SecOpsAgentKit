@@ -10,7 +10,7 @@ semgrep-scan:
   stage: security
   image: semgrep/semgrep:latest
   script:
-    - semgrep --config="p/security-audit"
+    - semgrep --metrics=off --disable-version-check --config="p/security-audit"
               --config="p/owasp-top-ten"
               --gitlab-sast
               --output=gl-sast-report.json
@@ -32,7 +32,7 @@ semgrep-strict:
     - pip install semgrep
   script:
     - |
-      semgrep --config="p/security-audit" \
+      semgrep --metrics=off --disable-version-check --config="p/security-audit" \
                --severity=ERROR \
                --json \
                --output=results.json
@@ -59,7 +59,7 @@ semgrep-diff:
   script:
     - git fetch origin $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
     - |
-      semgrep --config="p/security-audit" \
+      semgrep --metrics=off --disable-version-check --config="p/security-audit" \
                --baseline-commit="origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" \
                --gitlab-sast \
                --output=gl-sast-report.json
@@ -75,7 +75,7 @@ semgrep-scheduled:
   image: semgrep/semgrep:latest
   script:
     - |
-      semgrep --config="p/security-audit" \
+      semgrep --metrics=off --disable-version-check --config="p/security-audit" \
                --config="p/owasp-top-ten" \
                --config="p/cwe-top-25" \
                --json \
@@ -93,7 +93,7 @@ semgrep-custom:
   image: semgrep/semgrep:latest
   script:
     - |
-      semgrep --config="p/owasp-top-ten" \
+      semgrep --metrics=off --disable-version-check --config="p/owasp-top-ten" \
                --config="custom-rules/security.yaml" \
                --gitlab-sast \
                --output=gl-sast-report.json

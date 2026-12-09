@@ -43,10 +43,11 @@ fi
 echo -e "${YELLOW}=== Semgrep baseline security scan: $TARGET ===${NC}"
 
 set +e
-semgrep scan --config p/owasp-top-ten \
+# Telemetry off: --metrics=off (no usage metrics to Semgrep), --disable-version-check (no semgrep.dev call)
+semgrep scan --metrics=off --disable-version-check --config p/owasp-top-ten \
     --severity ERROR --severity WARNING \
     --exclude vendor/ --exclude node_modules/ --exclude test/ --exclude tests/ \
-    --metrics=off --error \
+    --error \
     "$TARGET"
 EXIT_CODE=$?
 set -e

@@ -51,7 +51,7 @@ fi
 mkdir -p "$OUTPUT_DIR"
 
 # Checkov renders Helm charts and kustomize overlays itself (helm/kustomize binaries required)
-CHECKOV_CMD=(checkov -d "$SCAN_DIR" --framework "$SCAN_TYPE"
+CHECKOV_CMD=(checkov --skip-download -d "$SCAN_DIR" --framework "$SCAN_TYPE"
     -o cli -o json -o sarif --output-file-path "$OUTPUT_DIR" --compact)
 if [ -n "${SKIP_CHECKS:-}" ]; then
     CHECKOV_CMD+=(--skip-check "$SKIP_CHECKS")

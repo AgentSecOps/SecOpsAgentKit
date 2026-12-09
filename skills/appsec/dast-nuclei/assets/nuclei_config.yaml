@@ -1,6 +1,13 @@
 # Nuclei Configuration File
 # Save as ~/.config/nuclei/config.yaml or specify with -config flag
 
+# Telemetry and third-party callbacks off (keys are the long flag names):
+# - disable-update-check: no version check to api.pdtm.sh (sends OS, arch, machine ID)
+# - no-interactsh: no OAST callbacks to ProjectDiscovery's public servers (oast.pro, oast.live, ...).
+#   For out-of-band testing, self-host interactsh and set interactsh-server/interactsh-token instead.
+disable-update-check: true
+no-interactsh: true
+
 # Template configuration
 templates:
   # Auto-update templates on each run
@@ -124,8 +131,7 @@ performance:
   # Memory optimization (reduces memory usage)
   # stream: true
 
-  # Disable update check
-  # disable-update-check: false
+  # Update check: disabled at the top of this file (disable-update-check: true)
 
 # CI/CD specific settings
 ci:
@@ -199,8 +205,8 @@ interactsh:
   # Enable interactsh
   # enable: true
 
-  # Custom interactsh server
-  # server: https://interact.sh
+  # Disabled at the top of this file (no-interactsh: true). If OAST testing is required, use a
+  # self-hosted server only: interactsh-server: https://oast.your-domain.example
 
   # Disable automatic polling
   # disable-polling: false

@@ -27,13 +27,13 @@
 ### Semgrep Rules
 ```bash
 # Path traversal detection
-semgrep --config "r/python.lang.security.audit.path-traversal"
+semgrep --metrics=off --config "r/python.lang.security.audit.path-traversal"
 
 # Missing authorization checks
-semgrep --config "r/generic.secrets.security.detected-generic-secret"
+semgrep --metrics=off --config "r/generic.secrets.security.detected-generic-secret"
 
 # CSRF protection
-semgrep --config "r/javascript.express.security.audit.express-check-csurf-middleware-usage"
+semgrep --metrics=off --config "r/javascript.express.security.audit.express-check-csurf-middleware-usage"
 ```
 
 ### Detection Patterns
@@ -55,13 +55,13 @@ semgrep --config "r/javascript.express.security.audit.express-check-csurf-middle
 ### Semgrep Rules
 ```bash
 # Weak crypto algorithms
-semgrep --config "p/crypto"
+semgrep --metrics=off --config "p/crypto"
 
 # Hard-coded secrets
-semgrep --config "p/secrets"
+semgrep --metrics=off --config "p/secrets"
 
 # Insecure random
-semgrep --config "r/python.lang.security.audit.insecure-random"
+semgrep --metrics=off --config "r/python.lang.security.audit.insecure-random"
 ```
 
 ### Detection Patterns
@@ -82,19 +82,19 @@ semgrep --config "r/python.lang.security.audit.insecure-random"
 ### Semgrep Rules
 ```bash
 # SQL Injection
-semgrep --config "r/python.django.security.injection.sql"
-semgrep --config "r/javascript.sequelize.security.audit.sequelize-injection"
+semgrep --metrics=off --config "r/python.django.security.injection.sql"
+semgrep --metrics=off --config "r/javascript.sequelize.security.audit.sequelize-injection"
 
 # XSS
-semgrep --config "r/javascript.express.security.audit.xss"
-semgrep --config "r/python.flask.security.audit.template-xss"
+semgrep --metrics=off --config "r/javascript.express.security.audit.xss"
+semgrep --metrics=off --config "r/python.flask.security.audit.template-xss"
 
 # Command Injection
-semgrep --config "r/python.lang.security.audit.dangerous-subprocess-use"
+semgrep --metrics=off --config "r/python.lang.security.audit.dangerous-subprocess-use"
 
 # Code Injection
-semgrep --config "r/python.lang.security.audit.exec-used"
-semgrep --config "r/javascript.lang.security.audit.eval-detected"
+semgrep --metrics=off --config "r/python.lang.security.audit.exec-used"
+semgrep --metrics=off --config "r/javascript.lang.security.audit.eval-detected"
 ```
 
 ### Detection Patterns
@@ -114,10 +114,10 @@ semgrep --config "r/javascript.lang.security.audit.eval-detected"
 ### Semgrep Rules
 ```bash
 # Information disclosure
-semgrep --config "r/python.flask.security.audit.debug-enabled"
+semgrep --metrics=off --config "r/python.flask.security.audit.debug-enabled"
 
 # Missing security controls
-semgrep --config "p/security-audit"
+semgrep --metrics=off --config "p/security-audit"
 ```
 
 ### Detection Patterns
@@ -138,13 +138,13 @@ semgrep --config "p/security-audit"
 ### Semgrep Rules
 ```bash
 # XXE vulnerabilities
-semgrep --config "r/python.lang.security.audit.avoid-lxml-in-xml-parsing"
+semgrep --metrics=off --config "r/python.lang.security.audit.avoid-lxml-in-xml-parsing"
 
 # Insecure cookie settings
-semgrep --config "r/javascript.express.security.audit.express-cookie-settings"
+semgrep --metrics=off --config "r/javascript.express.security.audit.express-cookie-settings"
 
 # CORS misconfiguration
-semgrep --config "r/javascript.express.security.audit.express-cors-misconfiguration"
+semgrep --metrics=off --config "r/javascript.express.security.audit.express-cors-misconfiguration"
 ```
 
 ### Detection Patterns
@@ -162,10 +162,10 @@ semgrep --config "r/javascript.express.security.audit.express-cors-misconfigurat
 ### Semgrep Rules
 ```bash
 # Known vulnerable dependencies
-semgrep --config "p/supply-chain"
+semgrep --metrics=off --config "p/supply-chain"
 
 # Deprecated APIs
-semgrep --config "p/owasp-top-ten"
+semgrep --metrics=off --config "p/owasp-top-ten"
 ```
 
 ### Detection Patterns
@@ -188,13 +188,13 @@ semgrep --config "p/owasp-top-ten"
 ### Semgrep Rules
 ```bash
 # Weak password hashing
-semgrep --config "r/python.lang.security.audit.hashlib-md5-used"
+semgrep --metrics=off --config "r/python.lang.security.audit.hashlib-md5-used"
 
 # Missing authentication
-semgrep --config "p/jwt"
+semgrep --metrics=off --config "p/jwt"
 
 # Session management
-semgrep --config "r/javascript.express.security.audit.express-session-misconfiguration"
+semgrep --metrics=off --config "r/javascript.express.security.audit.express-session-misconfiguration"
 ```
 
 ### Detection Patterns
@@ -214,11 +214,11 @@ semgrep --config "r/javascript.express.security.audit.express-session-misconfigu
 ### Semgrep Rules
 ```bash
 # Unsafe deserialization
-semgrep --config "r/python.lang.security.audit.unsafe-pickle"
-semgrep --config "r/javascript.lang.security.audit.unsafe-deserialization"
+semgrep --metrics=off --config "r/python.lang.security.audit.unsafe-pickle"
+semgrep --metrics=off --config "r/javascript.lang.security.audit.unsafe-deserialization"
 
 # Prototype pollution
-semgrep --config "r/javascript.lang.security.audit.prototype-pollution"
+semgrep --metrics=off --config "r/javascript.lang.security.audit.prototype-pollution"
 ```
 
 ### Detection Patterns
@@ -238,10 +238,10 @@ semgrep --config "r/javascript.lang.security.audit.prototype-pollution"
 ### Semgrep Rules
 ```bash
 # Log injection
-semgrep --config "r/python.lang.security.audit.logging-unsanitized-input"
+semgrep --metrics=off --config "r/python.lang.security.audit.logging-unsanitized-input"
 
 # Sensitive data in logs
-semgrep --config "p/secrets"
+semgrep --metrics=off --config "p/secrets"
 ```
 
 ### Detection Patterns
@@ -258,8 +258,8 @@ semgrep --config "p/secrets"
 ### Semgrep Rules
 ```bash
 # SSRF detection
-semgrep --config "r/python.requests.security.audit.requests-http-request"
-semgrep --config "r/javascript.lang.security.audit.detect-unsafe-url"
+semgrep --metrics=off --config "r/python.requests.security.audit.requests-http-request"
+semgrep --metrics=off --config "r/javascript.lang.security.audit.detect-unsafe-url"
 ```
 
 ### Detection Patterns
@@ -274,7 +274,7 @@ semgrep --config "r/javascript.lang.security.audit.detect-unsafe-url"
 
 ```bash
 # Example: Scan for Injection vulnerabilities (A03)
-semgrep --config "r/python.django.security.injection.sql" \
+semgrep --metrics=off --config "r/python.django.security.injection.sql" \
         --config "r/python.lang.security.audit.exec-used" \
         /path/to/code
 ```
@@ -282,14 +282,14 @@ semgrep --config "r/python.django.security.injection.sql" \
 ### Comprehensive OWASP Top 10 Scan
 
 ```bash
-semgrep --config="p/owasp-top-ten" /path/to/code
+semgrep --metrics=off --config="p/owasp-top-ten" /path/to/code
 ```
 
 ### Filter by CWE
 
 ```bash
 # Scan and filter results by CWE
-semgrep --config="p/security-audit" --json /path/to/code | \
+semgrep --metrics=off --config="p/security-audit" --json /path/to/code | \
   jq '.results[] | select(.extra.metadata.cwe == "CWE-89")'
 ```
 

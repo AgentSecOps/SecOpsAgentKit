@@ -29,7 +29,9 @@ def run_checkov_scan(
         output_formats = ['cli', 'json']
 
     # Build checkov command
-    cmd = ['checkov', '-d', str(directory)]
+    # --skip-download: telemetry/third-party off; without it Checkov fetches its run config and
+    # guidelines from Prisma Cloud on every run, even with no API key.
+    cmd = ['checkov', '-d', str(directory), '--skip-download']
 
     # Add framework filters
     if frameworks:

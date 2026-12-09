@@ -49,7 +49,9 @@ jobs:
         uses: projectdiscovery/nuclei-action@cc153d0541e1adf8a42bbe31c0a4fb2376147538 # v3.1.1
         with:
           # workflow_dispatch inputs come from users with write access; keep them trusted
+          # -duc: no update check (api.pdtm.sh); -ni: no callbacks to ProjectDiscovery's public OAST servers
           args: >-
+            -duc -ni
             -u ${{ github.event.inputs.target_url || env.TARGET_URL }}
             -severity ${{ github.event.inputs.severity || env.SEVERITY }}
             -tags ${{ env.TEMPLATE_TAGS }}
@@ -186,7 +188,8 @@ jobs:
           # Headers go through a private file so secrets never appear in process arguments
           umask 077
           printf 'Authorization: Bearer %s\nCookie: session=%s\n' "$API_TOKEN" "$SESSION_COOKIE" > "$RUNNER_TEMP/headers.txt"
-          nuclei -u "$TARGET_URL" -severity critical,high -tags cve,owasp \
+          # -duc: no update check; -ni: no callbacks to ProjectDiscovery's public OAST servers
+          nuclei -duc -ni -u "$TARGET_URL" -severity critical,high -tags cve,owasp \
             -H "$RUNNER_TEMP/headers.txt" -jsonl-export nuclei-auth-results.jsonl
           rm -f "$RUNNER_TEMP/headers.txt"
 

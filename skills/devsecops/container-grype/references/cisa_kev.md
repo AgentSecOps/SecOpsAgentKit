@@ -54,6 +54,7 @@ Grype includes KEV data in vulnerability assessments:
 
 ```bash
 # Standard scan includes KEV indicators
+# Telemetry off: export GRYPE_CHECK_FOR_APP_UPDATE=false first (no update check to toolbox-data.anchore.io)
 grype <image> -o json > results.json
 
 # Check for KEV matches

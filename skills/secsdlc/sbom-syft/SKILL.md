@@ -8,7 +8,7 @@ description: >
   dependencies and packages for vulnerability scanning, (3) Tracking license compliance across
   dependencies, (4) Integrating SBOM generation into CI/CD for supply chain security, (5) Creating
   signed SBOM attestations for software provenance.
-version: 0.1.1
+version: 0.1.2
 maintainer: SirAppSec
 category: secsdlc
 tags: [sbom, syft, supply-chain, dependencies, cyclonedx, spdx, vulnerability-management, license-compliance]
@@ -39,8 +39,10 @@ OCI images, Docker images, Singularity, container layers, Linux distributions
 Generate SBOM for container image:
 
 ```bash
+export SYFT_CHECK_FOR_APP_UPDATE=false  # telemetry off: no version check to toolbox-data.anchore.io
+
 # Using Docker
-docker run --rm -v $(pwd):/out anchore/syft:latest <image> -o cyclonedx-json=/out/sbom.json
+docker run --rm -e SYFT_CHECK_FOR_APP_UPDATE=false -v $(pwd):/out anchore/syft:latest <image> -o cyclonedx-json=/out/sbom.json
 
 # Local installation
 syft <image> -o cyclonedx-json=sbom.json
@@ -305,6 +307,8 @@ cat full-sbom.json | jq '.artifacts | group_by(.type) | map({type: .[0].type, co
 ```yaml
 - name: Generate SBOM with Syft
   uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+  env:
+    SYFT_CHECK_FOR_APP_UPDATE: "false"  # telemetry off: no update check to toolbox-data.anchore.io
   with:
     image: ${{ env.IMAGE_NAME }}:${{ github.sha }}
     format: cyclonedx-json
@@ -321,6 +325,8 @@ cat full-sbom.json | jq '.artifacts | group_by(.type) | map({type: .[0].type, co
 ```yaml
 sbom-generation:
   image: anchore/syft:latest
+  variables:
+    SYFT_CHECK_FOR_APP_UPDATE: "false"  # telemetry off: no update check to toolbox-data.anchore.io
   script:
     - syft $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA -o cyclonedx-json=sbom.json
   artifacts:

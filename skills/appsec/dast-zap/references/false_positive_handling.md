@@ -240,13 +240,16 @@ alert_id	URL_pattern	parameter	CWE_id	action
 
 ```bash
 # Baseline scan with rules
+# -z "-silent": no telemetry, update checks or add-on downloads (ZAP call-home is on by default)
 docker run -t zaproxy/zap-stable zap-baseline.py \
+  -z "-silent" \
   -t https://example.com \
   -c .zap/rules.tsv \
   -r report.html
 
 # Full scan with rules
 docker run -v $(pwd):/zap/wrk/:rw -t zaproxy/zap-stable zap-full-scan.py \
+  -z "-silent" \
   -t https://example.com \
   -c /zap/wrk/.zap/rules.tsv \
   -r /zap/wrk/report.html

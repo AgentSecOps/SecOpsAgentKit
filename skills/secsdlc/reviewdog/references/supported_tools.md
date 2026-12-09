@@ -23,19 +23,20 @@ pip install semgrep
 
 **Reviewdog Integration**:
 ```bash
-semgrep --config=auto --sarif | reviewdog -f=sarif -reporter=github-pr-review
+# Telemetry off: --metrics=off (no usage metrics to Semgrep); never --config auto (sends the repo URL)
+semgrep --metrics=off --config p/default --sarif | reviewdog -f=sarif -reporter=github-pr-review
 ```
 
 **Custom Rules**:
 ```bash
 # OWASP Top 10
-semgrep --config "p/owasp-top-ten" --sarif | reviewdog -f=sarif
+semgrep --metrics=off --config "p/owasp-top-ten" --sarif | reviewdog -f=sarif
 
 # Security audit
-semgrep --config "p/security-audit" --sarif | reviewdog -f=sarif
+semgrep --metrics=off --config "p/security-audit" --sarif | reviewdog -f=sarif
 
 # Custom rules
-semgrep --config ./custom-rules.yml --sarif | reviewdog -f=sarif
+semgrep --metrics=off --config ./custom-rules.yml --sarif | reviewdog -f=sarif
 ```
 
 **CWE Coverage**: CWE-20, CWE-22, CWE-78, CWE-79, CWE-89, CWE-94, CWE-611, CWE-798
@@ -171,13 +172,14 @@ pip install checkov
 
 **Reviewdog Integration**:
 ```bash
-checkov -d . -o sarif | reviewdog -f=sarif -reporter=github-pr-review
+# --skip-download: telemetry/third-party off (no run-config/guideline download from Prisma Cloud)
+checkov --skip-download -d . -o sarif | reviewdog -f=sarif -reporter=github-pr-review
 ```
 
 **Filter by Severity**:
 ```bash
 # Only critical/high
-checkov -d . --severity CRITICAL,HIGH -o sarif | reviewdog -f=sarif
+checkov --skip-download -d . --severity CRITICAL,HIGH -o sarif | reviewdog -f=sarif
 ```
 
 **CWE Coverage**: CWE-250, CWE-284, CWE-326, CWE-601, CWE-668
@@ -257,19 +259,20 @@ brew install trivy
 
 **Reviewdog Integration**:
 ```bash
-trivy fs --format json . | reviewdog -f=trivy -reporter=github-pr-review
+# Telemetry off: --skip-version-check --disable-telemetry (both share one request to check.trivy.dev)
+trivy fs --skip-version-check --disable-telemetry --format json . | reviewdog -f=trivy -reporter=github-pr-review
 ```
 
 **Scan Types**:
 ```bash
 # Container images
-trivy image --format json myimage:tag | reviewdog -f=trivy
+trivy image --skip-version-check --disable-telemetry --format json myimage:tag | reviewdog -f=trivy
 
 # Filesystem
-trivy fs --security-checks vuln,secret --format json . | reviewdog -f=trivy
+trivy fs --skip-version-check --disable-telemetry --security-checks vuln,secret --format json . | reviewdog -f=trivy
 
 # Kubernetes manifests
-trivy k8s --report=summary --format json | reviewdog -f=trivy
+trivy k8s --skip-version-check --disable-telemetry --report=summary --format json | reviewdog -f=trivy
 ```
 
 **CWE Coverage**: Varies by vulnerability database
@@ -343,7 +346,7 @@ Run all security tools in a single reviewdog session:
 # .reviewdog.yml
 runner:
   semgrep:
-    cmd: semgrep --config=auto --sarif
+    cmd: semgrep --metrics=off --config p/default --sarif
     format: sarif
     name: Semgrep SAST
     level: error
@@ -367,7 +370,7 @@ runner:
     level: warning
 
   checkov:
-    cmd: checkov -d . -o sarif --quiet
+    cmd: checkov --skip-download -d . -o sarif --quiet
     format: sarif
     name: IaC Security
     level: error

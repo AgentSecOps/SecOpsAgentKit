@@ -104,7 +104,7 @@ run_bandit() {
 run_semgrep() {
     has semgrep || return 0
     log "Semgrep ($SEMGREP_CONFIG)"
-    run_tool Semgrep "0" semgrep scan --config "$SEMGREP_CONFIG" --metrics=off --quiet \
+    run_tool Semgrep "0" semgrep scan --config "$SEMGREP_CONFIG" --metrics=off --disable-version-check --quiet \
         --sarif --output "$WORK/semgrep.sarif" || return 0
     report "Semgrep" sarif "$WORK/semgrep.sarif"
 }
@@ -143,7 +143,7 @@ run_shellcheck() {
 run_checkov() {
     has checkov || return 0
     log "Checkov (IaC)"
-    run_tool Checkov "0 1" checkov -d . -o sarif --output-file-path "$WORK" --quiet --compact >/dev/null || return 0
+    run_tool Checkov "0 1" checkov --skip-download -d . -o sarif --output-file-path "$WORK" --quiet --compact >/dev/null || return 0
     report "Checkov" sarif "$WORK/results_sarif.sarif"
 }
 

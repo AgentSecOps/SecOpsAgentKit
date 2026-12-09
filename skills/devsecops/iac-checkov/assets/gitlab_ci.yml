@@ -17,7 +17,7 @@ checkov_terraform:
   script:
     - mkdir -p $REPORTS_DIR
     - |
-      checkov -d terraform/ \
+      checkov --skip-download -d terraform/ \
         --framework terraform \
         -o json -o junitxml -o sarif \
         --output-file-path $REPORTS_DIR \
@@ -45,7 +45,7 @@ checkov_kubernetes:
   script:
     - mkdir -p $REPORTS_DIR
     - |
-      checkov -d k8s/ \
+      checkov --skip-download -d k8s/ \
         --framework kubernetes \
         -o json -o junitxml \
         --output-file-path $REPORTS_DIR \
@@ -72,7 +72,7 @@ checkov_cloudformation:
   script:
     - mkdir -p $REPORTS_DIR
     - |
-      checkov -d cloudformation/ \
+      checkov --skip-download -d cloudformation/ \
         --framework cloudformation \
         -o json -o junitxml \
         --output-file-path $REPORTS_DIR \
@@ -99,7 +99,7 @@ checkov_compliance:
     - mkdir -p $REPORTS_DIR/compliance
     - |
       # CIS AWS Benchmark
-      checkov -d terraform/ \
+      checkov --skip-download -d terraform/ \
         --framework terraform \
         --check CIS_AWS \
         -o json -o cli \
@@ -130,7 +130,7 @@ security_gate:
     - mkdir -p $REPORTS_DIR/gate
     - |
       # Run scan with severity filtering
-      checkov -d terraform/ \
+      checkov --skip-download -d terraform/ \
         --framework terraform \
         --hard-fail-on CRITICAL,HIGH \
         -o json \

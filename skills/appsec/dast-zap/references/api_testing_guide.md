@@ -22,7 +22,9 @@ Modern applications rely heavily on APIs. This guide covers comprehensive API se
 
 ```bash
 # Basic OpenAPI scan
+# -z "-silent": no telemetry, update checks or add-on downloads (ZAP call-home is on by default)
 docker run -v $(pwd):/zap/wrk/:rw -t zaproxy/zap-stable zap-api-scan.py \
+  -z "-silent" \
   -t https://api.example.com \
   -f openapi \
   -d /zap/wrk/openapi.yaml \
@@ -38,7 +40,7 @@ When no specification is available:
 docker run -v $(pwd):/zap/wrk/:rw -t zaproxy/zap-stable zap-full-scan.py \
   -t https://api.example.com \
   -r /zap/wrk/api-report.html \
-  -z "-config spider.parseComments=true -config spider.parseRobotsTxt=true"
+  -z "-silent -config spider.parseComments=true -config spider.parseRobotsTxt=true"
 ```
 
 ### Authentication Patterns
@@ -130,6 +132,7 @@ done
 ```bash
 # Scan GraphQL endpoint with schema
 docker run -v $(pwd):/zap/wrk/:rw -t zaproxy/zap-stable zap-api-scan.py \
+  -z "-silent" \
   -t https://api.example.com/graphql \
   -f graphql \
   -d /zap/wrk/schema.graphql \
@@ -208,6 +211,7 @@ query {
 ```bash
 # SOAP API scan with WSDL
 docker run -v $(pwd):/zap/wrk/:rw -t zaproxy/zap-stable zap-api-scan.py \
+  -z "-silent" \
   -t https://api.example.com/soap \
   -f soap \
   -d /zap/wrk/service.wsdl \
@@ -351,7 +355,7 @@ Run:
 ```bash
 export API_TOKEN="your-token-here"
 docker run -v $(pwd):/zap/wrk/:rw -t zaproxy/zap-stable \
-  zap.sh -cmd -autorun /zap/wrk/api_automation.yaml
+  zap.sh -cmd -silent -autorun /zap/wrk/api_automation.yaml
 ```
 
 ## Custom API Scan Policies
@@ -464,7 +468,7 @@ curl -v https://api.example.com/protected-endpoint \
 ```bash
 docker run -t zaproxy/zap-stable zap-api-scan.py \
   -t https://api.example.com -f openapi -d /zap/wrk/spec.yaml \
-  -z "-config scanner.delayInMs=1000"
+  -z "-silent -config scanner.delayInMs=1000"
 ```
 
 ## Additional Resources

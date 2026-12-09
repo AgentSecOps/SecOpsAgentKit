@@ -39,7 +39,8 @@ jobs:
       - name: Run Semgrep
         run: |
           pipx install "semgrep==1.*"
-          semgrep scan --metrics=off \
+          # Telemetry off: no usage metrics to Semgrep, no version check to semgrep.dev
+          semgrep scan --metrics=off --disable-version-check \
             --config p/security-audit --config p/owasp-top-ten --config p/cwe-top-25 \
             --sarif --output semgrep.sarif --error --severity ERROR
 
@@ -82,7 +83,7 @@ jobs:
 
       - name: Run Semgrep Scan
         run: |
-          semgrep --config="p/security-audit" \
+          semgrep --metrics=off --disable-version-check --config="p/security-audit" \
                    --config="p/owasp-top-ten" \
                    --sarif \
                    --output=semgrep-results.sarif \
@@ -115,7 +116,7 @@ jobs:
 
       - name: Scan changed files only
         run: |
-          semgrep --config="p/security-audit" \
+          semgrep --metrics=off --disable-version-check --config="p/security-audit" \
                    --baseline-commit="${{ github.event.pull_request.base.sha }}" \
                    --json \
                    --output=results.json

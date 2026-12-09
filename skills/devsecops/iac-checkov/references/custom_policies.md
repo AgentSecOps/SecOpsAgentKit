@@ -281,13 +281,14 @@ custom_checks/
 
 ```bash
 # Load from directory
-checkov -d ./terraform --external-checks-dir ./custom_checks
+# --skip-download: telemetry/third-party off (no run-config/guideline download from Prisma Cloud)
+checkov --skip-download -d ./terraform --external-checks-dir ./custom_checks
 
 # Load specific policy
-checkov -d ./terraform --external-checks-git https://github.com/org/policies.git
+checkov --skip-download -d ./terraform --external-checks-git https://github.com/org/policies.git
 
 # List loaded custom checks
-checkov -d ./terraform --external-checks-dir ./custom_checks --list
+checkov --skip-download -d ./terraform --external-checks-dir ./custom_checks --list
 ```
 
 ## Testing Custom Policies
@@ -339,12 +340,12 @@ if __name__ == '__main__':
 
 ```bash
 # Test against sample infrastructure
-checkov -d ./tests/fixtures/terraform \
+checkov --skip-download -d ./tests/fixtures/terraform \
   --external-checks-dir ./custom_checks \
   --check CKV_AWS_CUSTOM_001
 
 # Verify output format
-checkov -d ./tests/fixtures/terraform \
+checkov --skip-download -d ./tests/fixtures/terraform \
   --external-checks-dir ./custom_checks \
   -o json | jq '.results.failed_checks[] | select(.check_id == "CKV_AWS_CUSTOM_001")'
 ```
@@ -434,7 +435,7 @@ class EC2InstanceSizing(BaseResourceCheck):
 
 ```bash
 # Debug loading
-checkov -d ./terraform --external-checks-dir ./custom_checks -v
+checkov --skip-download -d ./terraform --external-checks-dir ./custom_checks -v
 
 # Verify syntax
 python3 custom_checks/my_policy.py
@@ -447,10 +448,10 @@ python3 -c "import custom_checks.my_policy"
 
 ```bash
 # Verify resource type matches
-checkov -d ./terraform --external-checks-dir ./custom_checks --list
+checkov --skip-download -d ./terraform --external-checks-dir ./custom_checks --list
 
 # Test with specific check
-checkov -d ./terraform --check CKV_AWS_CUSTOM_001 -v
+checkov --skip-download -d ./terraform --check CKV_AWS_CUSTOM_001 -v
 ```
 
 ## Additional Resources

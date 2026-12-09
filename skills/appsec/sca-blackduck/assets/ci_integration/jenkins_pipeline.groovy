@@ -11,6 +11,8 @@ pipeline {
     agent any
 
     environment {
+        // Telemetry off: Detect sends usage metrics to Google Analytics ("phone home") unless this is set
+        BLACKDUCK_SKIP_PHONE_HOME = 'true'
         DETECT_VERSION = '11.5.1'
         DETECT_SHA256  = '340f6baa0697881e48c7b27b21db993f7b161388cca42add56cb8ca997568005'
         PROJECT_NAME    = "${env.JOB_NAME}"

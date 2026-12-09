@@ -7,7 +7,7 @@ description: >
   security vulnerabilities through NSE scripts, (4) Mapping network topology and firewall rules,
   (5) Performing compliance scanning for security assessments, (6) Validating network segmentation
   and access controls.
-version: 0.1.2
+version: 0.1.3
 maintainer: SirAppSec
 category: offsec
 tags: [reconnaissance, nmap, port-scanning, service-enumeration, network-security, osint]
@@ -41,7 +41,9 @@ nmap -F <target-ip>
 nmap -sV <target-ip>
 
 # Comprehensive scan with OS detection and default scripts
-nmap -A <target-ip>
+# -A would add -sC, whose "default" scripts include http-open-proxy/socks-open-proxy (external:
+# they fetch www.google.com through the target). Equivalent without third-party traffic:
+sudo nmap -O -sV --traceroute --script "default and not external" <target-ip>
 ```
 
 ## Core Workflow
@@ -146,9 +148,11 @@ nmap -p 1-1024,3000-9000 -iL live_hosts.txt
   nmap -sV <target-ip>
   ```
 
-- **Aggressive Scan (-A)**: Enable OS detection, version detection, script scanning, traceroute
+- **Aggressive Scan (-A)**: Enable OS detection, version detection, script scanning, traceroute.
+  `-A` runs the "default" scripts, which include two external ones; use the expanded form instead:
   ```bash
-  sudo nmap -A <target-ip>
+  # Same as -A, minus scripts that contact third parties
+  sudo nmap -O -sV --traceroute --script "default and not external" <target-ip>
   ```
 
 **Timing and performance**:
@@ -233,8 +237,8 @@ Identify target operating systems:
 # OS detection
 sudo nmap -O <target-ip>
 
-# Aggressive OS detection with version scanning
-sudo nmap -A <target-ip>
+# Aggressive OS detection with version scanning (-A minus third-party "external" scripts)
+sudo nmap -O -sV --traceroute --script "default and not external" <target-ip>
 
 # Limit OS detection to promising targets
 sudo nmap -O --osscan-limit <target-ip>
@@ -254,13 +258,17 @@ sudo nmap -O --osscan-guess <target-ip>
 Nmap Scripting Engine for advanced reconnaissance and vulnerability detection:
 
 ```bash
-# Run default NSE scripts
-nmap -sC <target-ip>
+# Third-party lookups off: NSE "external" scripts send target data to outside services
+# (vulners -> vulners.com gets service versions; whois/asn/geolocation/robtex/crt.sh/Google get
+# target IPs and hostnames). Exclude them with "and not external" unless the engagement allows it.
+
+# Run default NSE scripts (-sC minus external ones)
+nmap --script "default and not external" <target-ip>
 
 # Run all scripts in category
-nmap --script=vuln <target-ip>
-nmap --script=exploit <target-ip>
-nmap --script=discovery <target-ip>
+nmap --script "vuln and not external" <target-ip>
+nmap --script "exploit and not external" <target-ip>
+nmap --script "discovery and not external" <target-ip>
 
 # Run specific script
 nmap --script=http-sql-injection <target-ip>

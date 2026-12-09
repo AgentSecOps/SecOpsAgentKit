@@ -8,16 +8,17 @@ Gradually increase security posture:
 
 ```bash
 # Phase 1: Scan without failing (awareness)
-checkov -d ./terraform --soft-fail
+# --skip-download: telemetry/third-party off (no run-config/guideline download from Prisma Cloud)
+checkov --skip-download -d ./terraform --soft-fail
 
 # Phase 2: Fail only on CRITICAL issues
-checkov -d ./terraform --hard-fail-on CRITICAL
+checkov --skip-download -d ./terraform --hard-fail-on CRITICAL
 
 # Phase 3: Fail on CRITICAL and HIGH
-checkov -d ./terraform --hard-fail-on CRITICAL,HIGH
+checkov --skip-download -d ./terraform --hard-fail-on CRITICAL,HIGH
 
 # Phase 4: Full enforcement with baseline
-checkov -d ./terraform --baseline .checkov.baseline
+checkov --skip-download -d ./terraform --baseline .checkov.baseline
 ```
 
 ### Pattern 2: Multi-Framework Infrastructure
@@ -55,14 +56,14 @@ Focus on specific compliance requirements:
 
 ```bash
 # CIS AWS Foundations Benchmark
-checkov -d ./terraform --check CIS_AWS
+checkov --skip-download -d ./terraform --check CIS_AWS
 
 # PCI-DSS compliance
-checkov -d ./terraform --framework terraform \
+checkov --skip-download -d ./terraform --framework terraform \
   --check CKV_AWS_19,CKV_AWS_21,CKV_AWS_61 \
   -o json --output-file-path ./pci-dss-report
 
 # HIPAA compliance
-checkov -d ./terraform --framework terraform \
+checkov --skip-download -d ./terraform --framework terraform \
   --compact --check CKV_AWS_17,CKV_AWS_19,CKV_AWS_61,CKV_AWS_93
 ```

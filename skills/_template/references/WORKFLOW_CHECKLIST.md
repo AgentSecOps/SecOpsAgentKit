@@ -235,7 +235,7 @@ Use this pattern for security incident handling.
 
 ### Checklist Best Practices
 
-- **Be specific**: "Run semgrep --config=auto ." not "Scan the code"
+- **Be specific**: "Run semgrep --metrics=off --config p/security-audit ." not "Scan the code"
 - **Include success criteria**: "Validation passes with 0 errors"
 - **Reference standards**: Link to OWASP, CWE, NIST where relevant
 - **Show progress**: Checkbox format helps track completion

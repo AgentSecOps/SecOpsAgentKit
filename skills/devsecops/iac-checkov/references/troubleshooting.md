@@ -8,10 +8,11 @@ Detailed troubleshooting for the `iac-checkov` skill, moved out of SKILL.md to k
 
 ```bash
 # Create baseline with current state
-checkov -d ./terraform --create-baseline
+# --skip-download: telemetry/third-party off (no run-config/guideline download from Prisma Cloud)
+checkov --skip-download -d ./terraform --create-baseline
 
 # Only fail on new issues
-checkov -d ./terraform --baseline .checkov.baseline --soft-fail-on LOW,MEDIUM
+checkov --skip-download -d ./terraform --baseline .checkov.baseline --soft-fail-on LOW,MEDIUM
 ```
 
 ### Issue: False Positives for Legitimate Use Cases
@@ -37,13 +38,13 @@ resource "aws_security_group" "allow_office" {
 
 ```bash
 # Skip unnecessary paths
-checkov -d ./terraform \
+checkov --skip-download -d ./terraform \
   --skip-path .terraform/ \
   --skip-path modules/vendor/ \
   --skip-framework secrets
 
 # Use compact output
-checkov -d ./terraform --compact --quiet
+checkov --skip-download -d ./terraform --compact --quiet
 ```
 
 ### Issue: Custom Policies Not Loading
@@ -55,12 +56,12 @@ checkov -d ./terraform --compact --quiet
 python3 custom_checks/my_policy.py
 
 # Ensure proper directory structure
-checkov -d ./terraform \
+checkov --skip-download -d ./terraform \
   --external-checks-dir ./custom_checks \
   --list
 
 # Debug with verbose output
-checkov -d ./terraform --external-checks-dir ./custom_checks -v
+checkov --skip-download -d ./terraform --external-checks-dir ./custom_checks -v
 ```
 
 ### Issue: Integration with Private Terraform Modules
@@ -72,9 +73,9 @@ checkov -d ./terraform --external-checks-dir ./custom_checks -v
 export TF_TOKEN_app_terraform_io="your-token"
 
 # Download external modules
-checkov -d ./terraform --download-external-modules true
+checkov --skip-download -d ./terraform --download-external-modules true
 
 # Or scan after terraform init
 cd ./terraform && terraform init
-checkov -d .
+checkov --skip-download -d .
 ```

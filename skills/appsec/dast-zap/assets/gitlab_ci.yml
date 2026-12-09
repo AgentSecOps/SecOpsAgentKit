@@ -23,6 +23,7 @@ zap_baseline_scan:
         -v $(pwd)/$REPORTS_DIR:/zap/wrk/:rw \
         $ZAP_IMAGE \
         zap-baseline.py \
+        -z "-silent" \
         -t $STAGING_URL \
         -r /zap/wrk/baseline-report.html \
         -J /zap/wrk/baseline-report.json \
@@ -57,6 +58,7 @@ zap_full_scan:
         -v $(pwd)/.zap:/zap/config/:ro \
         $ZAP_IMAGE \
         zap-full-scan.py \
+        -z "-silent" \
         -t $STAGING_URL \
         -c /zap/config/rules.tsv \
         -r /zap/wrk/full-scan-report.html \
@@ -100,6 +102,7 @@ zap_api_scan:
           -v $(pwd):/zap/specs/:ro \
           $ZAP_IMAGE \
           zap-api-scan.py \
+          -z "-silent" \
           -t $STAGING_URL \
           -f openapi \
           -d /zap/specs/openapi.yaml \

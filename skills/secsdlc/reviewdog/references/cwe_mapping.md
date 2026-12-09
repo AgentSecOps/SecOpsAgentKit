@@ -47,13 +47,14 @@ Map OWASP Top 10 2021 vulnerabilities to their primary CWEs:
 **Example Detections**:
 ```bash
 # SQL Injection (CWE-89)
-semgrep --config "p/sql-injection" --sarif | reviewdog -f=sarif
+# Telemetry off: --metrics=off (no usage metrics to Semgrep); never --config auto (sends the repo URL)
+semgrep --metrics=off --config "p/sql-injection" --sarif | reviewdog -f=sarif
 
 # XSS (CWE-79)
-semgrep --config "p/xss" --sarif | reviewdog -f=sarif
+semgrep --metrics=off --config "p/xss" --sarif | reviewdog -f=sarif
 
 # Command Injection (CWE-78)
-semgrep --config "p/command-injection" --sarif | reviewdog -f=sarif
+semgrep --metrics=off --config "p/command-injection" --sarif | reviewdog -f=sarif
 ```
 
 ---
@@ -137,7 +138,8 @@ gitleaks git --redact --exit-code 0 --report-format sarif --report-path - | revi
 # Overly permissive IAM (CWE-250, CWE-284)
 # Missing encryption in transit (CWE-319)
 
-checkov -d . --framework terraform -o sarif | reviewdog -f=sarif
+# --skip-download: telemetry/third-party off (no run-config/guideline download from Prisma Cloud)
+checkov --skip-download -d . --framework terraform -o sarif | reviewdog -f=sarif
 ```
 
 ---
@@ -224,7 +226,7 @@ Map CWE to severity levels for reviewdog filtering:
 
 **Reviewdog Configuration**:
 ```bash
-semgrep --severity=ERROR --sarif | \
+semgrep --metrics=off --severity=ERROR --sarif | \
   reviewdog -f=sarif -level=error -fail-level=error
 ```
 
@@ -244,7 +246,7 @@ semgrep --severity=ERROR --sarif | \
 
 **Reviewdog Configuration**:
 ```bash
-semgrep --severity=WARNING --sarif | \
+semgrep --metrics=off --severity=WARNING --sarif | \
   reviewdog -f=sarif -level=error -fail-level=error
 ```
 
@@ -263,7 +265,7 @@ semgrep --severity=WARNING --sarif | \
 
 **Reviewdog Configuration**:
 ```bash
-semgrep --severity=WARNING --sarif | \
+semgrep --metrics=off --severity=WARNING --sarif | \
   reviewdog -f=sarif -level=warning
 ```
 
@@ -278,7 +280,7 @@ semgrep --severity=WARNING --sarif | \
 
 **Reviewdog Configuration**:
 ```bash
-semgrep --severity=INFO --sarif | \
+semgrep --metrics=off --severity=INFO --sarif | \
   reviewdog -f=sarif -level=info
 ```
 
@@ -304,7 +306,7 @@ jobs:
           REVIEWDOG_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           # CWE-78, 89, 94 - Injection
-          semgrep --config "p/security-audit" \
+          semgrep --metrics=off --config "p/security-audit" \
                   --severity=ERROR \
                   --sarif | \
             reviewdog -f=sarif \
@@ -330,7 +332,7 @@ jobs:
         env:
           REVIEWDOG_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          semgrep --config "p/owasp-top-ten" \
+          semgrep --metrics=off --config "p/owasp-top-ten" \
                   --sarif | \
             reviewdog -f=sarif \
                      -name="High: OWASP/CWE" \

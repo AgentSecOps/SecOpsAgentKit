@@ -8,7 +8,7 @@ description: >
   (3) Running template-based security checks in CI/CD pipelines with customizable severity thresholds,
   (4) Creating custom security templates for organization-specific vulnerability patterns, (5) Scanning
   multiple targets efficiently with concurrent execution and rate limiting controls.
-version: 0.2.2
+version: 0.2.3
 maintainer: SirAppSec
 category: appsec
 tags: [dast, nuclei, vulnerability-scanning, cve, owasp, api-testing, automation, templates]
@@ -42,31 +42,40 @@ go install -v github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest
 # Or using Docker
 docker pull projectdiscovery/nuclei:latest
 
-# Update templates (automatically downloads 7000+ community templates)
+# Update templates (automatically downloads 7000+ community templates from GitHub)
 nuclei -update-templates
 ```
+
+> **Telemetry and third-party callbacks are off in this skill.** Every scan passes `-duc` (no update
+> check to `api.pdtm.sh`, which receives OS, arch, Go version and a machine ID) and `-ni` (no OAST
+> callbacks to ProjectDiscovery's public interactsh servers `oast.pro`/`.live`/`.site`/`.online`/
+> `.fun`/`.me`, which would learn which targets reach out). `-ni` skips blind SSRF/RCE/XXE templates;
+> to run them, self-host interactsh and pass `-iserver https://oast.your-domain.example -itoken
+> "$INTERACTSH_TOKEN"` instead, or use public servers only if the engagement allows it. Never use
+> `-dashboard`/`-pd`/`-pdu` (uploads results to ProjectDiscovery Cloud) unless the client agrees.
 
 ### Basic Vulnerability Scan
 
 ```bash
 # Scan single target with all templates
-nuclei -u https://target-app.example
+# -duc: no update check (sends OS/arch/machine ID to api.pdtm.sh); -ni: no OAST callbacks to ProjectDiscovery's public servers
+nuclei -duc -ni -u https://target-app.example
 
 # Scan with specific severity levels
-nuclei -u https://target-app.example -severity critical,high
+nuclei -duc -ni -u https://target-app.example -severity critical,high
 
 # Scan multiple targets from file
-nuclei -list targets.txt -severity critical,high,medium -o results.txt
+nuclei -duc -ni -list targets.txt -severity critical,high,medium -o results.txt
 ```
 
 ### Quick CVE Scan
 
 ```bash
 # Scan for specific CVEs
-nuclei -u https://target-app.example -tags cve -severity critical,high
+nuclei -duc -ni -u https://target-app.example -tags cve -severity critical,high
 
 # Scan for recent CVEs
-nuclei -u https://target-app.example -tags cve -severity critical -template-condition "contains(id, 'CVE-')"
+nuclei -duc -ni -u https://target-app.example -tags cve -severity critical -template-condition "contains(id, 'CVE-')"
 ```
 
 ## Core Workflow
@@ -91,14 +100,14 @@ Identify target applications and select relevant template categories:
 
 ```bash
 # List available template categories
-nuclei -tl
+nuclei -duc -tl
 
 # List templates by tag
-nuclei -tl -tags owasp
-nuclei -tl -tags cve,misconfig
+nuclei -duc -tl -tags owasp
+nuclei -duc -tl -tags cve,misconfig
 
 # Show template statistics
-nuclei -tl -tags cve -severity critical | wc -l
+nuclei -duc -tl -tags cve -severity critical | wc -l
 ```
 
 **Template Categories:**
@@ -122,14 +131,14 @@ Set appropriate rate limiting and concurrency for target environment:
 
 ```bash
 # Conservative scan (avoid overwhelming target)
-nuclei -u https://target-app.example \
+nuclei -duc -ni -u https://target-app.example \
   -severity critical,high \
   -rate-limit 50 \
   -concurrency 10 \
   -timeout 10
 
 # Aggressive scan (faster, higher load)
-nuclei -u https://target-app.example \
+nuclei -duc -ni -u https://target-app.example \
   -severity critical,high,medium \
   -rate-limit 150 \
   -concurrency 25 \
@@ -151,7 +160,7 @@ Run scans based on security objectives:
 **Critical Vulnerability Scan:**
 ```bash
 # Focus on critical and high severity issues
-nuclei -u https://target-app.example \
+nuclei -duc -ni -u https://target-app.example \
   -severity critical,high \
   -tags cve,owasp \
   -o critical-findings.txt \
@@ -161,19 +170,19 @@ nuclei -u https://target-app.example \
 **Technology-Specific Scan:**
 ```bash
 # Scan specific technology stack
-nuclei -u https://target-app.example -tags apache,nginx,wordpress,drupal
+nuclei -duc -ni -u https://target-app.example -tags apache,nginx,wordpress,drupal
 
 # Scan for exposed sensitive files
-nuclei -u https://target-app.example -tags exposure,config
+nuclei -duc -ni -u https://target-app.example -tags exposure,config
 
 # Scan for authentication issues
-nuclei -u https://target-app.example -tags auth,login,default-logins
+nuclei -duc -ni -u https://target-app.example -tags auth,login,default-logins
 ```
 
 **API Security Scan:**
 ```bash
 # API-focused security testing
-nuclei -u https://api.target.example \
+nuclei -duc -ni -u https://api.target.example \
   -tags api,graphql,swagger \
   -severity critical,high,medium \
   -header "Authorization: Bearer $API_TOKEN"
@@ -182,7 +191,7 @@ nuclei -u https://api.target.example \
 **Custom Template Scan:**
 ```bash
 # Scan with organization-specific templates
-nuclei -u https://target-app.example \
+nuclei -duc -ni -u https://target-app.example \
   -t custom-templates/ \
   -t nuclei-templates/http/cves/ \
   -severity critical,high
@@ -194,7 +203,7 @@ Perform authenticated scans for complete coverage:
 
 ```bash
 # Scan with authentication headers
-nuclei -u https://target-app.example \
+nuclei -duc -ni -u https://target-app.example \
   -header "Authorization: Bearer $AUTH_TOKEN" \
   -header "Cookie: session=$SESSION_COOKIE" \
   -tags cve,owasp
@@ -214,7 +223,7 @@ python3 scripts/parse_nuclei_results.py \
   --group-by severity
 
 # Filter and verify findings
-nuclei -u https://target-app.example \
+nuclei -duc -ni -u https://target-app.example \
   -tags cve \
   -severity critical \
   -verify \
@@ -231,12 +240,12 @@ nuclei -u https://target-app.example \
 **Feedback Loop Pattern:**
 ```bash
 # 1. Initial scan
-nuclei -u https://target-app.example -severity critical,high -o scan1.txt
+nuclei -duc -ni -u https://target-app.example -severity critical,high -o scan1.txt
 
 # 2. Apply fixes to identified vulnerabilities
 
 # 3. Re-scan to verify remediation
-nuclei -u https://target-app.example -severity critical,high -o scan2.txt
+nuclei -duc -ni -u https://target-app.example -severity critical,high -o scan2.txt
 
 # 4. Compare results to ensure vulnerabilities are resolved
 diff scan1.txt scan2.txt
@@ -254,7 +263,7 @@ python3 scripts/parse_nuclei_results.py \
   --format html
 
 # Export to SARIF for GitHub Security tab
-nuclei -u https://target-app.example \
+nuclei -duc -ni -u https://target-app.example \
   -severity critical,high \
   -sarif-export github-sarif.json
 ```
@@ -278,7 +287,8 @@ jobs:
       - name: Nuclei Scan
         uses: projectdiscovery/nuclei-action@cc153d0541e1adf8a42bbe31c0a4fb2376147538 # v3.1.1
         with:
-          args: -u https://staging.target-app.example -severity critical,high -tags cve,owasp,misconfig -sarif-export nuclei.sarif
+          # -duc: no update check; -ni: no callbacks to ProjectDiscovery's public OAST servers
+          args: -duc -ni -u https://staging.target-app.example -severity critical,high -tags cve,owasp,misconfig -sarif-export nuclei.sarif
 
       - name: Upload Results
         uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
@@ -290,9 +300,11 @@ jobs:
 
 ```bash
 # Run in CI/CD pipeline with Docker
+# -duc: no update check (sends OS/arch/machine ID to api.pdtm.sh); -ni: no OAST callbacks to ProjectDiscovery's public servers
 docker run --rm \
   -v $(pwd):/reports \
   projectdiscovery/nuclei:latest \
+  -duc -ni \
   -u $TARGET_URL \
   -severity critical,high \
   -jsonl-export /reports/nuclei-results.jsonl
@@ -308,7 +320,7 @@ fi
 
 ```bash
 # Many authorized targets in one run (Nuclei parallelizes internally)
-nuclei -l production-apps.txt -severity critical,high -rate-limit 50 \
+nuclei -duc -ni -l production-apps.txt -severity critical,high -rate-limit 50 \
   -jsonl-export scan-reports/$(date +%Y%m%d).jsonl
 
 # Scheduled monitoring: run scripts/nuclei_ci.sh from a scheduled CI job and
@@ -401,15 +413,15 @@ Start with critical vulnerabilities and progressively expand scope:
 
 ```bash
 # Stage 1: Critical vulnerabilities only (fast)
-nuclei -u https://target-app.example -severity critical -o critical.txt
+nuclei -duc -ni -u https://target-app.example -severity critical -o critical.txt
 
 # Stage 2: High severity if critical issues found
 if [ -s critical.txt ]; then
-  nuclei -u https://target-app.example -severity high -o high.txt
+  nuclei -duc -ni -u https://target-app.example -severity high -o high.txt
 fi
 
 # Stage 3: Medium/Low for comprehensive assessment
-nuclei -u https://target-app.example -severity medium,low -o all-findings.txt
+nuclei -duc -ni -u https://target-app.example -severity medium,low -o all-findings.txt
 ```
 
 ### Pattern 2: Technology-Specific Scanning
@@ -418,14 +430,14 @@ Focus on known technology stack vulnerabilities:
 
 ```bash
 # 1. Identify technologies
-nuclei -u https://target-app.example -tags tech -o tech-detected.txt
+nuclei -duc -ni -u https://target-app.example -tags tech -o tech-detected.txt
 
 # 2. Parse detected technologies
 TECHS=$(grep -oP 'matched at \K\w+' tech-detected.txt | sort -u)
 
 # 3. Scan for technology-specific vulnerabilities
 for tech in $TECHS; do
-  nuclei -u https://target-app.example -tags $tech -severity critical,high -o vulns-$tech.txt
+  nuclei -duc -ni -u https://target-app.example -tags $tech -severity critical,high -o vulns-$tech.txt
 done
 ```
 
@@ -435,23 +447,23 @@ Comprehensive API security assessment:
 
 ```bash
 # Stage 1: API discovery and fingerprinting
-nuclei -u https://api.target.example -tags api,swagger,graphql -o api-discovery.txt
+nuclei -duc -ni -u https://api.target.example -tags api,swagger,graphql -o api-discovery.txt
 
 # Stage 2: Authentication testing
-nuclei -u https://api.target.example -tags auth,jwt,oauth -o api-auth.txt
+nuclei -duc -ni -u https://api.target.example -tags auth,jwt,oauth -o api-auth.txt
 
 # Stage 3: Known API CVEs
-nuclei -u https://api.target.example -tags api,cve -severity critical,high -o api-cves.txt
+nuclei -duc -ni -u https://api.target.example -tags api,cve -severity critical,high -o api-cves.txt
 
 # Stage 4: Business logic testing with custom templates
-nuclei -u https://api.target.example -t custom-templates/api/ -o api-custom.txt
+nuclei -duc -ni -u https://api.target.example -t custom-templates/api/ -o api-custom.txt
 ```
 
 ### Pattern 4: Continuous Security Monitoring
 
 ```bash
 # Daily scan with diff detection
-nuclei -u https://production-app.example \
+nuclei -duc -ni -u https://production-app.example \
   -severity critical,high -tags cve \
   -jsonl-export scan-$(date +%Y%m%d).jsonl
 
@@ -473,7 +485,7 @@ nuclei -u https://production-app.example \
 Common issues and solutions:
 
 - **Too Many False Positives**: Filter by severity (`-severity critical,high`), exclude tags (`-etags tech,info`). See `references/false_positive_guide.md`
-- **Incomplete Coverage**: Verify templates loaded (`nuclei -tl | wc -l`), update templates (`nuclei -update-templates`)
+- **Incomplete Coverage**: Verify templates loaded (`nuclei -duc -tl | wc -l`), update templates (`nuclei -update-templates`)
 - **Rate Limiting/WAF**: Reduce aggressiveness (`-rate-limit 20 -concurrency 5 -timeout 15`)
 - **High Resource Usage**: Reduce parallelism (`-concurrency 5 -bulk-size 5`)
 - **Auth Headers Not Working**: Debug with `-debug`, verify token format, see `references/authentication_patterns.md`

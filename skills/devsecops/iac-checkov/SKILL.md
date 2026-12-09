@@ -7,7 +7,7 @@ description: >
   HIPAA, and SOC2 benchmarks, (3) Detecting secrets and hardcoded credentials in IaC, (4) Implementing
   policy-as-code in CI/CD pipelines, (5) Generating compliance reports with remediation guidance for
   cloud security posture management.
-version: 0.2.3
+version: 0.2.4
 maintainer: SirAppSec
 category: devsecops
 tags: [iac, checkov, terraform, kubernetes, cloudformation, compliance, policy-as-code, cloud-security]
@@ -47,34 +47,41 @@ brew install checkov
 docker pull bridgecrew/checkov
 ```
 
+> **Third-party calls are off in this skill.** Even without an API key, Checkov contacts Prisma Cloud
+> (`api0.prismacloud.io`) on every run to download its run configuration and guidelines. Every
+> command here passes `--skip-download` (GitHub Action: `skip_download: true`), which only drops doc
+> links and severities from the platform. With `--bc-api-key`/`PRISMA_API_URL` set, Checkov uploads
+> results to Prisma Cloud; only configure that when the user has chosen the platform.
+
 ### Scan Terraform Directory
 
 ```bash
 # Scan all Terraform files in directory
-checkov -d ./terraform
+# --skip-download: telemetry/third-party off (no run-config/guideline download from Prisma Cloud)
+checkov --skip-download -d ./terraform
 
 # Scan specific file
-checkov -f ./terraform/main.tf
+checkov --skip-download -f ./terraform/main.tf
 
 # Scan with specific framework
-checkov -d ./infrastructure --framework terraform
+checkov --skip-download -d ./infrastructure --framework terraform
 ```
 
 ### Scan Kubernetes Manifests
 
 ```bash
 # Scan Kubernetes YAML files
-checkov -d ./k8s --framework kubernetes
+checkov --skip-download -d ./k8s --framework kubernetes
 
 # Scan Helm chart
-checkov -d ./helm-chart --framework helm
+checkov --skip-download -d ./helm-chart --framework helm
 ```
 
 ### Scan CloudFormation Template
 
 ```bash
 # Scan CloudFormation template
-checkov -f ./cloudformation/template.yaml --framework cloudformation
+checkov --skip-download -f ./cloudformation/template.yaml --framework cloudformation
 ```
 
 ## Core Workflow
@@ -85,7 +92,7 @@ Identify IaC files and frameworks to scan:
 
 ```bash
 # Supported frameworks
-checkov --list-frameworks
+checkov --skip-download --list-frameworks
 
 # Output:
 # terraform, cloudformation, kubernetes, dockerfile, helm,
@@ -104,16 +111,16 @@ Execute Checkov with appropriate output format:
 
 ```bash
 # CLI output (human-readable)
-checkov -d ./terraform
+checkov --skip-download -d ./terraform
 
 # JSON output (for automation)
-checkov -d ./terraform -o json
+checkov --skip-download -d ./terraform -o json
 
 # Multiple output formats
-checkov -d ./terraform -o cli -o json -o sarif
+checkov --skip-download -d ./terraform -o cli -o json -o sarif
 
 # Save output to file
-checkov -d ./terraform -o json --output-file-path ./reports
+checkov --skip-download -d ./terraform -o json --output-file-path ./reports
 ```
 
 **What Checkov Detects:**
@@ -130,17 +137,17 @@ Focus on critical issues first:
 
 ```bash
 # Show only high severity issues
-checkov -d ./terraform --check CKV_AWS_*
+checkov --skip-download -d ./terraform --check CKV_AWS_*
 
 # Skip specific checks (false positives)
-checkov -d ./terraform --skip-check CKV_AWS_8,CKV_AWS_21
+checkov --skip-download -d ./terraform --skip-check CKV_AWS_8,CKV_AWS_21
 
 # Check against specific compliance framework
-checkov -d ./terraform --compact --framework terraform \
+checkov --skip-download -d ./terraform --compact --framework terraform \
   --check CIS_AWS,CIS_AZURE
 
 # Run only checks with specific severity
-checkov -d ./terraform --check HIGH,CRITICAL
+checkov --skip-download -d ./terraform --check HIGH,CRITICAL
 ```
 
 **Severity Levels:**
@@ -209,7 +216,7 @@ check = S3BucketVersioning()
 Run with custom policies:
 
 ```bash
-checkov -d ./terraform --external-checks-dir ./custom_checks
+checkov --skip-download -d ./terraform --external-checks-dir ./custom_checks
 ```
 
 See `references/custom_policies.md` for advanced policy development.
@@ -220,17 +227,17 @@ Create reports for audit and compliance:
 
 ```bash
 # Generate comprehensive report
-checkov -d ./terraform \
+checkov --skip-download -d ./terraform \
   -o cli -o json -o junitxml \
   --output-file-path ./compliance-reports \
   --repo-id my-infrastructure \
   --branch main
 
 # CycloneDX SBOM for IaC
-checkov -d ./terraform -o cyclonedx
+checkov --skip-download -d ./terraform -o cyclonedx
 
 # SARIF for GitHub Security
-checkov -d ./terraform -o sarif --output-file-path ./sarif-report.json
+checkov --skip-download -d ./terraform -o sarif --output-file-path ./sarif-report.json
 ```
 
 **Report Types:**
@@ -262,6 +269,8 @@ jobs:
       - name: Run Checkov
         uses: bridgecrewio/checkov-action@99bb2caf247dfd9f03cf984373bc6043d4e32ebf # v12.1347.0
         with:
+          # Telemetry/third-party off: no run-config/guideline download from Prisma Cloud
+          skip_download: true
           directory: infrastructure/
           framework: terraform
           output_format: sarif
@@ -305,7 +314,7 @@ checkov_scan:
   image: bridgecrew/checkov:latest
   stage: security
   script:
-    - checkov -d ./terraform -o json -o junitxml
+    - checkov --skip-download -d ./terraform -o json -o junitxml
       --output-file-path $CI_PROJECT_DIR/checkov-report
   artifacts:
     reports:
@@ -326,7 +335,7 @@ pipeline {
             steps {
                 sh 'pip install checkov'
                 sh '''
-                    checkov -d ./terraform \
+                    checkov --skip-download -d ./terraform \
                       -o cli -o junitxml \
                       --output-file-path ./reports
                 '''
@@ -355,7 +364,7 @@ Establish baseline for existing infrastructure:
 
 ```bash
 # Create baseline (first scan)
-checkov -d ./terraform --create-baseline
+checkov --skip-download -d ./terraform --create-baseline
 
 # This creates .checkov.baseline file with current findings
 ```
@@ -366,7 +375,7 @@ Compare subsequent scans against baseline:
 
 ```bash
 # Compare against baseline - only fail on NEW issues
-checkov -d ./terraform --baseline .checkov.baseline
+checkov --skip-download -d ./terraform --baseline .checkov.baseline
 
 # This allows existing issues while preventing new ones
 ```
@@ -382,7 +391,7 @@ Detect hardcoded secrets in IaC:
 
 ```bash
 # Enable secrets scanning
-checkov -d ./terraform --framework secrets
+checkov --skip-download -d ./terraform --framework secrets
 
 # Common secrets detected:
 # - AWS access keys

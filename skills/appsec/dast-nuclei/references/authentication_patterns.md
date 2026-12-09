@@ -14,13 +14,14 @@
 
 ```bash
 # Using header flag
-nuclei -u https://api.target.example \
+# -duc: no update check (sends OS/arch/machine ID to api.pdtm.sh); -ni: no OAST callbacks to ProjectDiscovery's public servers
+nuclei -duc -ni -u https://api.target.example \
   -header "Authorization: Bearer $AUTH_TOKEN" \
   -severity critical,high
 
 # Using environment variable
 export AUTH_TOKEN="your-token-here"
-nuclei -u https://api.target.example \
+nuclei -duc -ni -u https://api.target.example \
   -header "Authorization: Bearer $AUTH_TOKEN"
 ```
 
@@ -33,7 +34,7 @@ TOKEN=$(curl -X POST https://api.target.example/auth/login \
   -H "Content-Type: application/json" | jq -r '.access_token')
 
 # Scan with token
-nuclei -u https://api.target.example \
+nuclei -duc -ni -u https://api.target.example \
   -header "Authorization: Bearer $TOKEN" \
   -tags api,cve
 
@@ -55,7 +56,7 @@ curl -c cookies.txt -X POST https://target-app.example/login \
 SESSION=$(grep session cookies.txt | awk '{print $7}')
 
 # Scan with session cookie
-nuclei -u https://target-app.example \
+nuclei -duc -ni -u https://target-app.example \
   -header "Cookie: session=$SESSION" \
   -severity critical,high
 ```
@@ -64,7 +65,7 @@ nuclei -u https://target-app.example \
 
 ```bash
 # Multiple cookies can be specified
-nuclei -u https://target-app.example \
+nuclei -duc -ni -u https://target-app.example \
   -header "Cookie: session=$SESSION; user_id=$USER_ID; csrf_token=$CSRF" \
   -tags cve,owasp
 ```
@@ -75,12 +76,12 @@ nuclei -u https://target-app.example \
 
 ```bash
 # API key in header
-nuclei -u https://api.target.example \
+nuclei -duc -ni -u https://api.target.example \
   -header "X-API-Key: $API_KEY" \
   -tags api,exposure
 
 # Multiple API authentication headers
-nuclei -u https://api.target.example \
+nuclei -duc -ni -u https://api.target.example \
   -header "X-API-Key: $API_KEY" \
   -header "X-Client-ID: $CLIENT_ID" \
   -tags api
@@ -120,7 +121,7 @@ ACCESS_TOKEN=$(curl -X POST https://auth.target.example/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" | jq -r '.access_token')
 
 # Scan with OAuth token
-nuclei -u https://api.target.example \
+nuclei -duc -ni -u https://api.target.example \
   -header "Authorization: Bearer $ACCESS_TOKEN" \
   -tags api,cve
 ```
@@ -141,7 +142,7 @@ ACCESS_TOKEN=$(curl -X POST https://auth.target.example/oauth/token \
   -d "redirect_uri=$REDIRECT_URI" | jq -r '.access_token')
 
 # Step 3: Scan
-nuclei -u https://api.target.example \
+nuclei -duc -ni -u https://api.target.example \
   -header "Authorization: Bearer $ACCESS_TOKEN"
 ```
 
@@ -166,7 +167,7 @@ get_access_token() {
 
 # Get token and scan
 ACCESS_TOKEN=$(get_access_token)
-nuclei -u https://api.target.example \
+nuclei -duc -ni -u https://api.target.example \
   -header "Authorization: Bearer $ACCESS_TOKEN" \
   -tags api,cve,owasp
 ```
@@ -207,7 +208,7 @@ def login_and_get_session():
 def run_nuclei_scan(session_cookie, target_url):
     """Run Nuclei with authenticated session"""
     cmd = [
-        "nuclei",
+        "nuclei", "-duc", "-ni",  # no update check, no public OAST callbacks
         "-u", target_url,
         "-header", f"Cookie: session={session_cookie}",
         "-severity", "critical,high",
@@ -278,7 +279,7 @@ cookies = saml_login(
 
 cookie_header = "; ".join([f"{k}={v}" for k, v in cookies.items()])
 subprocess.run([
-    "nuclei",
+    "nuclei", "-duc", "-ni",  # no update check, no public OAST callbacks
     "-u", "https://target-app.example",
     "-header", f"Cookie: {cookie_header}",
     "-severity", "critical,high"
@@ -330,7 +331,7 @@ session_cookie = login_with_mfa(
 )
 
 subprocess.run([
-    "nuclei",
+    "nuclei", "-duc", "-ni",  # no update check, no public OAST callbacks
     "-u", "https://target-app.example",
     "-header", f"Cookie: session={session_cookie}",
     "-tags", "cve,owasp"
@@ -356,7 +357,7 @@ curl -b cookies.txt -c cookies.txt -X POST https://target-app.example/mfa/verify
 
 echo "Step 4: Running Nuclei scan with authenticated session..."
 SESSION=$(grep session cookies.txt | awk '{print $7}')
-nuclei -u https://target-app.example \
+nuclei -duc -ni -u https://target-app.example \
   -header "Cookie: session=$SESSION" \
   -severity critical,high \
   -tags cve,owasp
@@ -389,7 +390,7 @@ refresh_token() {
 TOKEN=$(refresh_token)
 
 # Scan critical templates
-nuclei -u $TARGET_URL \
+nuclei -duc -ni -u $TARGET_URL \
   -header "Authorization: Bearer $TOKEN" \
   -severity critical \
   -tags cve
@@ -398,7 +399,7 @@ nuclei -u $TARGET_URL \
 TOKEN=$(refresh_token)
 
 # Scan high severity templates
-nuclei -u $TARGET_URL \
+nuclei -duc -ni -u $TARGET_URL \
   -header "Authorization: Bearer $TOKEN" \
   -severity high \
   -tags owasp
@@ -417,7 +418,7 @@ AUTH_TOKEN="your-auth-token"
 while IFS= read -r target; do
   echo "Scanning: $target"
 
-  nuclei -u "$target" \
+  nuclei -duc -ni -u "$target" \
     -header "Authorization: Bearer $AUTH_TOKEN" \
     -severity critical,high \
     -o "results/$(echo $target | sed 's|https://||' | sed 's|/|_|g').txt"
@@ -445,12 +446,12 @@ echo "All scans complete!"
 
 ```bash
 # Add token refresh logic
-nuclei -u https://api.target.example \
+nuclei -duc -ni -u https://api.target.example \
   -header "Authorization: Bearer $TOKEN" \
   -severity critical || {
     echo "Scan failed, refreshing token..."
     TOKEN=$(refresh_token)
-    nuclei -u https://api.target.example \
+    nuclei -duc -ni -u https://api.target.example \
       -header "Authorization: Bearer $TOKEN" \
       -severity critical
   }
@@ -474,7 +475,7 @@ SESSION=$(re_authenticate)
 
 ```bash
 # Some APIs require multiple auth headers
-nuclei -u https://api.target.example \
+nuclei -duc -ni -u https://api.target.example \
   -header "Authorization: Bearer $TOKEN" \
   -header "X-API-Key: $API_KEY" \
   -header "X-Client-ID: $CLIENT_ID" \

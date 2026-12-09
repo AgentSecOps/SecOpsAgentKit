@@ -97,13 +97,14 @@ hard-fail-on:
 
 ```bash
 # Skip specific checks
-checkov -d ./terraform --skip-check CKV_AWS_8,CKV_AWS_21
+# --skip-download: telemetry/third-party off (no run-config/guideline download from Prisma Cloud)
+checkov --skip-download -d ./terraform --skip-check CKV_AWS_8,CKV_AWS_21
 
 # Skip entire frameworks
-checkov -d ./infra --skip-framework secrets
+checkov --skip-download -d ./infra --skip-framework secrets
 
 # Skip paths
-checkov -d ./terraform --skip-path .terraform/ --skip-path vendor/
+checkov --skip-download -d ./terraform --skip-path .terraform/ --skip-path vendor/
 ```
 
 ## Suppression Governance

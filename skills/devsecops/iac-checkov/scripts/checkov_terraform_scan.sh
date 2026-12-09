@@ -42,7 +42,7 @@ fi
 
 mkdir -p "$OUTPUT_DIR"
 
-CHECKOV_CMD=(checkov -d "$TERRAFORM_DIR" --framework terraform
+CHECKOV_CMD=(checkov --skip-download -d "$TERRAFORM_DIR" --framework terraform
     -o cli -o json -o sarif --output-file-path "$OUTPUT_DIR"
     --skip-path '\.terraform/' --skip-path 'terraform\.tfstate' --compact)
 

@@ -96,7 +96,7 @@ GITHUB_STEPS = {
       - name: Semgrep SAST
         run: |
           pip install semgrep
-          semgrep scan --config p/security-audit --metrics=off --sarif --output semgrep.sarif
+          semgrep scan --config p/security-audit --metrics=off --disable-version-check --sarif --output semgrep.sarif
           reviewdog -f=sarif -name="Semgrep" -reporter=github-pr-review -filter-mode=added -fail-level=error < semgrep.sarif""",
     "gitleaks": f"""
       - name: Gitleaks secret scan (redacted)
@@ -114,7 +114,7 @@ GITHUB_STEPS = {
       - name: Checkov IaC
         run: |
           pip install checkov
-          checkov -d . -o sarif --output-file-path . --quiet --compact || true
+          checkov --skip-download -d . -o sarif --output-file-path . --quiet --compact || true
           reviewdog -f=sarif -name="Checkov" -reporter=github-pr-review -filter-mode=added -fail-level=error < results_sarif.sarif""",
 }
 
@@ -159,9 +159,9 @@ def generate_gitlab_ci(tools: List[str]) -> str:
     commands = {
         "bandit": 'bandit -r . -q -f sarif -o bandit.sarif || true\n'
                   '      reviewdog -f=sarif -name=Bandit -reporter=gitlab-mr-discussion -filter-mode=added -fail-level=error < bandit.sarif',
-        "semgrep": 'semgrep scan --config p/security-audit --metrics=off --sarif --output semgrep.sarif\n'
+        "semgrep": 'semgrep scan --config p/security-audit --metrics=off --disable-version-check --sarif --output semgrep.sarif\n'
                    '      reviewdog -f=sarif -name=Semgrep -reporter=gitlab-mr-discussion -filter-mode=added -fail-level=error < semgrep.sarif',
-        "checkov": 'checkov -d . -o sarif --output-file-path . --quiet --compact || true\n'
+        "checkov": 'checkov --skip-download -d . -o sarif --output-file-path . --quiet --compact || true\n'
                    '      reviewdog -f=sarif -name=Checkov -reporter=gitlab-mr-discussion -filter-mode=added -fail-level=error < results_sarif.sarif',
     }
     asset = f"reviewdog_{REVIEWDOG_VERSION}_Linux_x86_64.tar.gz"

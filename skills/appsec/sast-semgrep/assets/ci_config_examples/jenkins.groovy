@@ -23,7 +23,7 @@ pipeline {
 
                     // Run Semgrep scan
                     sh '''
-                        semgrep --config="p/security-audit" \
+                        semgrep --metrics=off --disable-version-check --config="p/security-audit" \
                                 --config="p/owasp-top-ten" \
                                 --json \
                                 --output=semgrep-results.json \
@@ -107,7 +107,7 @@ pipeline {
                 sh """
                     pip3 install semgrep
 
-                    semgrep --config="p/security-audit" \
+                    semgrep --metrics=off --disable-version-check --config="p/security-audit" \
                             --baseline-commit="${TARGET_BRANCH}" \
                             --json \
                             --output=semgrep-diff.json
@@ -133,7 +133,7 @@ pipeline {
             }
             steps {
                 sh """
-                    semgrep --config="p/security-audit" \
+                    semgrep --metrics=off --disable-version-check --config="p/security-audit" \
                             --config="p/owasp-top-ten" \
                             --config="p/cwe-top-25" \
                             --json \
@@ -162,7 +162,7 @@ pipeline {
                     pip3 install semgrep
 
                     # Run with both official and custom rules
-                    semgrep --config="p/owasp-top-ten" \
+                    semgrep --metrics=off --disable-version-check --config="p/owasp-top-ten" \
                             --config="custom-rules/" \
                             --json \
                             --output=results.json

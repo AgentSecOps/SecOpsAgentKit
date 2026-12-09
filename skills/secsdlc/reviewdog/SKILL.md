@@ -8,7 +8,7 @@ description: >
   (3) Consolidating multiple tool outputs into actionable review comments, (4) Enforcing
   secure coding standards in CI/CD pipelines, (5) Providing inline security annotations
   during development.
-version: 0.2.1
+version: 0.2.2
 maintainer: asrour
 category: secsdlc
 tags: [code-review, ci-cd, automation, security-feedback, pull-request, linting, sast-integration]
@@ -50,7 +50,8 @@ go install github.com/reviewdog/reviewdog/cmd/reviewdog@v0.21.3
 bandit -r . -f sarif | reviewdog -f=sarif -reporter=github-pr-review
 
 # Or use with Semgrep
-semgrep --config=auto --sarif | reviewdog -f=sarif -reporter=local
+# Telemetry off: --metrics=off (no usage metrics to Semgrep); never --config auto (sends the repo URL)
+semgrep --metrics=off --config p/default --sarif | reviewdog -f=sarif -reporter=local
 ```
 
 ### GitHub Actions integration:
@@ -229,7 +230,8 @@ bandit -r . -f sarif | reviewdog -f=sarif -name="Python SAST" -reporter=github-p
 gitleaks git --redact --exit-code 0 --report-format sarif --report-path - | reviewdog -f=sarif -name="Secret Scan" -reporter=github-pr-review &
 
 # IaC security
-checkov -d . -o sarif | reviewdog -f=sarif -name="IaC Security" -reporter=github-pr-review &
+# --skip-download: telemetry/third-party off (no run-config/guideline download from Prisma Cloud)
+checkov --skip-download -d . -o sarif | reviewdog -f=sarif -name="IaC Security" -reporter=github-pr-review &
 
 wait
 ```
@@ -241,12 +243,12 @@ Block PRs based on severity thresholds:
 ```yaml
 - name: Critical findings - Block PR
   run: |
-    semgrep --config=p/security-audit --severity=ERROR --sarif | \
+    semgrep --metrics=off --config=p/security-audit --severity=ERROR --sarif | \
       reviewdog -f=sarif -level=error -fail-level=error -reporter=github-pr-review
 
 - name: Medium findings - Comment only
   run: |
-    semgrep --config=p/security-audit --severity=WARNING --sarif | \
+    semgrep --metrics=off --config=p/security-audit --severity=WARNING --sarif | \
       reviewdog -f=sarif -level=warning -reporter=github-pr-review
 ```
 
@@ -351,7 +353,7 @@ runner:
     level: warning
 
   semgrep:
-    cmd: semgrep --config=auto --sarif
+    cmd: semgrep --metrics=off --config p/default --sarif
     format: sarif
     name: Multi-language SAST
     level: error
@@ -369,7 +371,7 @@ Map findings to OWASP Top 10 and CWE:
 
 ```bash
 # Semgrep with OWASP ruleset
-semgrep --config "p/owasp-top-ten" --sarif | \
+semgrep --metrics=off --config "p/owasp-top-ten" --sarif | \
   reviewdog -f=sarif -name="OWASP Top 10" -reporter=github-pr-review
 
 # Include CWE references in comments
