@@ -61,6 +61,7 @@
       "strict": false,
       "skills": [
         "./compliance/cspm-prowler",
+        "./compliance/hardening-openscap",
         "./compliance/policy-opa"
       ]
     },
