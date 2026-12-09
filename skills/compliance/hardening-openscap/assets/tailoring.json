@@ -1,0 +1,28 @@
+{
+  "profiles": [
+    {
+      "id": "cis_server_l1_site",
+      "title": "CIS RHEL 9 Level 1 Server - site tailoring (approved in change ticket SEC-0000)",
+      "base_profile_id": "cis_server_l1",
+      "rules": {
+        "package_aide_installed": {
+          "evaluate": true
+        },
+        "aide_periodic_cron_checking": {
+          "evaluate": true
+        },
+        "grub2_password": {
+          "severity": "high"
+        }
+      },
+      "variables": {
+        "var_accounts_tmout": {
+          "option_id": "15_min"
+        },
+        "var_accounts_maximum_age_login_defs": {
+          "value": 90
+        }
+      }
+    }
+  ]
+}

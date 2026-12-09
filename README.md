@@ -58,6 +58,7 @@ claude plugin update <plugin>@agent-sec-ops-kit-skills
 ### Compliance (compliance/)
 
 - **[cspm-prowler](skills/compliance/cspm-prowler/SKILL.md)** - Cloud security posture management and compliance assessments (CIS, PCI DSS, SOC 2, HIPAA, NIST, ISO 27001) for AWS, Azure, GCP and Kubernetes using [Prowler](https://github.com/prowler-cloud/prowler)
+- **[hardening-openscap](skills/compliance/hardening-openscap/SKILL.md)** - OS hardening assessment against CIS, DISA STIG and PCI DSS profiles, tailoring, remediation and drift tracking using [OpenSCAP](https://github.com/OpenSCAP/openscap) and [ComplianceAsCode](https://github.com/ComplianceAsCode/content)
 - **[policy-opa](skills/compliance/policy-opa/SKILL.md)** - Policy-as-code enforcement and compliance validation using [Open Policy Agent](https://www.openpolicyagent.org/docs/latest/) (OPA)
 
 ### Threat Modeling (threatmodel/)
