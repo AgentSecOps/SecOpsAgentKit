@@ -58,6 +58,7 @@
       "source": "./skills",
       "strict": false,
       "skills": [
+        "./compliance/cspm-prowler",
         "./compliance/policy-opa"
       ]
     },

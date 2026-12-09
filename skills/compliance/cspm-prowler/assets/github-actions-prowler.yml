@@ -1,0 +1,58 @@
+# Scheduled AWS posture scan with Prowler (GitHub Actions)
+#
+# - Authenticates with GitHub OIDC; no long-lived AWS keys in secrets.
+#   The role needs only SecurityAudit + ViewOnlyAccess + prowler-additions-policy.json (read-only),
+#   and its trust policy must restrict `sub` to this repository and branch.
+# - Prowler image tag and all actions are pinned.
+# - Findings never fail the scan step; the report step gates on severity.
+
+name: Prowler AWS posture scan
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prowler:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write          # OIDC federation to AWS
+      security-events: write   # SARIF upload
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.PROWLER_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: Prowler scan
+        uses: prowler-cloud/prowler@dc8ad4a80bf88e2a238d7a6b28a1f06870d75472 # 5.54.0
+        with:
+          provider: aws
+          image-tag: "5.54.0"
+          output-formats: json-ocsf sarif
+          upload-sarif: true
+          flags: --compliance cis_6.0_aws --severity critical high medium
+          fail-on-findings: false
+
+      - name: Summarize and gate on critical findings
+        run: |
+          python3 skills/compliance/cspm-prowler/scripts/prowler_report.py output/*.ocsf.json \
+            --framework CIS-6.0 --fail-on critical --output prowler-summary.md
+          cat prowler-summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: prowler-results
+          path: |
+            output/
+            prowler-summary.md
+          retention-days: 30
