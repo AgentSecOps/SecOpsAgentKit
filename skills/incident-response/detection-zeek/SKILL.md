@@ -8,7 +8,7 @@ description: >
   (2) deploying a Zeek sensor on a SPAN/TAP, (3) hunting for C2, tunnelling or exfiltration in Zeek
   logs, (4) writing or tuning Zeek scripts and notices, (5) correlating network evidence with
   endpoint data and Sigma rules.
-version: 0.1.0
+version: 0.1.1
 maintainer: asrour
 category: incident-response
 tags: [zeek, nsm, network-forensics, threat-hunting, pcap, dns, c2, beaconing, mitre-attack]
@@ -35,8 +35,12 @@ compact enough to keep for months, and pcaps answer what the logs can't.
 ## Quick Start
 
 ```bash
+# Keep third-party hash lookups off (see the warning below)
+cp <skill-dir>/assets/disable-mhr.zeek .
+
 # Official container image (multi-arch); read a pcap with the site policy
-docker run --rm -v "$PWD:/pcap" -w /pcap zeek/zeek:9.0.2 zeek -C -r capture.pcap local
+docker run --rm -v "$PWD:/pcap" -w /pcap zeek/zeek:9.0.2 \
+  zeek -C -r capture.pcap local ./disable-mhr.zeek
 
 ls *.log          # conn.log dns.log http.log ssl.log files.log x509.log notice.log weird.log ...
 
@@ -51,12 +55,22 @@ scripts/zeek_hunt.py conn.log dns.log --output hunt.md
 `-C` ignores bad checksums, which is common in captures taken on hosts with NIC offloading. Without
 it, Zeek drops those packets and the logs are incomplete.
 
+> **Warning: third-party hash lookups are off by default in this skill.** Zeek's stock
+> `local.zeek` loads `frameworks/files/detect-MHR`. With it active, Zeek sends the SHA-1 of every
+> executable, CAB, PDF, Flash, Java/JAR and MP4 file seen in the traffic to Team Cymru's Malware
+> Hash Registry as DNS queries (`<sha1>.malware.hash.cymru.com`). That can tell Team Cymru, and
+> every DNS resolver on the path, which files crossed your network and when. Every `local` command
+> in this skill therefore also loads `assets/disable-mhr.zeek`, which stops the lookups. Enable them
+> only as an explicit decision by the user or their organization: keep the `@load` line in
+> `local.zeek` and stop loading `disable-mhr.zeek`. Never enable them on the user's behalf.
+
 ## Core Workflows
 
 ### Workflow 1: Incident pcap Analysis
 
 1. Record the pcap's hash and chain of custody before processing; work on a copy
-2. Run `zeek -C -r capture.pcap local` in an empty directory (one directory per pcap)
+2. Run `zeek -C -r capture.pcap local ./disable-mhr.zeek` in an empty directory (one directory per
+   pcap)
 3. Check sensor health first: `weird.log` (truncated or ACK-only traffic), and `conn.log` `history`
    for gaps (`g`)
 4. Read `notice.log`, then run `scripts/zeek_hunt.py conn.log dns.log`
@@ -73,13 +87,20 @@ Only one `-r` file is allowed per run; merge pcaps first (`mergecap -w all.pcap 
 2. Feed it from a SPAN or TAP on a dedicated, IP-less capture interface
 3. Configure with ZeekControl (`zeekctl`, shipped with Zeek): `node.cfg` (interfaces, workers),
    `networks.cfg` (internal ranges), `zeekctl.cfg` (log rotation and retention)
-4. Edit `site/local.zeek` using `assets/local-additions.zeek` (JSON logs, Community ID, internal
-   networks and zones, custom detections), then `zeekctl check` and `zeekctl deploy`
-5. Watch `capture_loss.log` and `stats.log`: above roughly 1% loss, add workers (AF_PACKET fanout),
+4. Turn off MHR lookups: comment out the stock line, and copy `assets/disable-mhr.zeek` into the
+   site directory as a second safeguard (`local-additions.zeek` loads it):
+   ```bash
+   sed -i.bak 's|^@load frameworks/files/detect-MHR|# @load frameworks/files/detect-MHR|' \
+     "$(zeek-config --site_dir)/local.zeek"
+   ```
+5. Edit `site/local.zeek` using `assets/local-additions.zeek` (JSON logs, Community ID, internal
+   networks and zones, custom detections, MHR off), then `zeekctl check` and `zeekctl deploy`
+6. Watch `capture_loss.log` and `stats.log`: above roughly 1% loss, add workers (AF_PACKET fanout),
    CPU pinning, or filter high-volume trusted traffic with a BPF
-6. Ship logs (JSON) to the SIEM; keep raw logs for the retention period
+7. Ship logs (JSON) to the SIEM; keep raw logs for the retention period
 
-For a quick test without ZeekControl: `zeek -i <iface> local` (stops when the terminal closes).
+For a quick test without ZeekControl: `zeek -i <iface> local ./disable-mhr.zeek` (stops when the
+terminal closes).
 
 ### Workflow 3: Hunt in Existing Logs
 
@@ -102,7 +123,7 @@ More `zeek-cut` and `jq` queries, plus `conn_state`/`history` meanings, are in
 ### Workflow 4: File Extraction
 
 ```bash
-zeek -C -r capture.pcap local policy/frameworks/files/extract-all-files
+zeek -C -r capture.pcap local ./disable-mhr.zeek policy/frameworks/files/extract-all-files
 ls extract_files/
 ```
 
@@ -122,7 +143,7 @@ extract all files; limit by MIME type and size in a custom `file_sniff` handler.
 
 ```bash
 zeek -a ./detect-dns-tunneling.zeek                                  # parse check only
-zeek -C -r sample.pcap local ./detect-dns-tunneling.zeek             # test on known traffic
+zeek -C -r sample.pcap local ./disable-mhr.zeek ./detect-dns-tunneling.zeek   # test on known traffic
 ```
 
 Route actionable notices with a `hook Notice::policy` (e-mail, or drop noisy ones) instead of
@@ -152,8 +173,10 @@ that maps them to the SIEM's schema (e.g. ECS).
 - **Sensitive data handling**: logs contain IPs, hostnames, URLs, user agents, e-mail metadata,
   certificate details and usernames (`http.log` `username`). Treat them as personal data under GDPR,
   restrict access, and set retention. Keep `HTTP::default_capture_password = F`.
-- **Third-party lookups**: the stock `local.zeek` loads `frameworks/files/detect-MHR`, which sends
-  every file hash to Team Cymru over DNS. Remove it where hashes must not leave the network.
+- **Third-party lookups (off by default)**: the stock `local.zeek` loads `detect-MHR`, which can
+  expose hashes of files in your traffic to Team Cymru and to DNS resolvers. This skill keeps it off
+  (commented-out line plus `disable-mhr.zeek`). Enabling it is the user's decision; state the
+  disclosure and ask before suggesting it.
 - **Access control**: capture requires root or `CAP_NET_RAW`/`CAP_NET_ADMIN`. ZeekControl can run
   Zeek as an unprivileged user with capabilities set on the binary. Restrict sensor logins, and
   never give the capture interface an IP address.
@@ -185,7 +208,9 @@ that maps them to the SIEM's schema (e.g. ECS).
 - `detect-dns-tunneling.zeek` - Notice-raising detection script (long queries, unique subdomains
   via SumStats) with tunable options
 - `local-additions.zeek` - Site settings: internal networks and zones, JSON logs, Community ID,
-  password capture off, notice routing example, and the detect-MHR privacy note
+  password capture off, MHR lookups off, notice routing example
+- `disable-mhr.zeek` - Keeps Team Cymru MHR hash lookups off even when the stock `local.zeek` still
+  loads `detect-MHR`; documents the disclosure and how to opt in
 
 ## Integration Points
 
