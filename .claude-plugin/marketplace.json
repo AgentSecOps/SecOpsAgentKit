@@ -71,6 +71,7 @@
       "strict": false,
       "skills": [
         "./incident-response/detection-sigma",
+        "./incident-response/detection-zeek",
         "./incident-response/forensics-osquery",
         "./incident-response/ir-velociraptor"
       ]

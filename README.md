@@ -67,6 +67,7 @@ claude plugin update <plugin>@agent-sec-ops-kit-skills
 ### Incident Response (incident-response/)
 
 - **[detection-sigma](skills/incident-response/detection-sigma/SKILL.md)** - Generic detection rule creation and management using [Sigma](https://github.com/SigmaHQ/sigma) (universal SIEM rule format)
+- **[detection-zeek](skills/incident-response/detection-zeek/SKILL.md)** - Network security monitoring, pcap analysis and threat hunting (beaconing, DNS tunnelling, exfiltration) using [Zeek](https://github.com/zeek/zeek)
 - **[forensics-osquery](skills/incident-response/forensics-osquery/SKILL.md)** - SQL-powered forensic investigation and system interrogation using [osquery](https://osquery.io/) for endpoint analysis
 - **[ir-velociraptor](skills/incident-response/ir-velociraptor/SKILL.md)** - Endpoint visibility and digital forensics using [Velociraptor](https://docs.velociraptor.app/) for incident response at scale
 
