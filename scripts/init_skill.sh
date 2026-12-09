@@ -59,8 +59,9 @@ fi
 cp -r "$TEMPLATE_DIR" "$TARGET_DIR"
 
 # Patch frontmatter: name and category fields
-sed -i "s/^name: .*/name: ${SKILL_NAME}/" "${TARGET_DIR}/SKILL.md"
-sed -i "s/^category: .*/category: ${CATEGORY}/" "${TARGET_DIR}/SKILL.md"
+# Portable in-place edit (BSD and GNU sed differ on -i)
+sed -e "s/^name: .*/name: ${SKILL_NAME}/" -e "s/^category: .*/category: ${CATEGORY}/" \
+    "${TARGET_DIR}/SKILL.md" > "${TARGET_DIR}/SKILL.md.tmp" && mv "${TARGET_DIR}/SKILL.md.tmp" "${TARGET_DIR}/SKILL.md"
 
 # Make any bundled scripts executable
 if [[ -d "${TARGET_DIR}/scripts" ]]; then
