@@ -1,0 +1,60 @@
+# Falco custom rules template (Falco 0.45.x, falcosecurity/rules stable ruleset)
+#
+# Load after falco_rules.yaml (later files override earlier ones), e.g. via the Helm chart:
+#   helm upgrade falco falcosecurity/falco --version 9.2.2 -n falco --reuse-values \
+#     --set-file 'customRules.custom_rules\.yaml=custom_rules.yaml'
+# Validate before deploying (load the upstream file first so its macros and lists resolve):
+#   falco -V /etc/falco/falco_rules.yaml -V custom_rules.yaml
+#
+# Replace the example namespaces, images and process names with your own.
+
+# --- Tuning upstream rules with the override syntax (never edit falco_rules.yaml) ---
+
+# Interactive shells are expected in CI runner pods; keep the rule everywhere else.
+- list: shell_allowed_namespaces
+  items: [ci-runners]
+
+- rule: Terminal shell in container
+  condition: and not k8s.ns.name in (shell_allowed_namespaces)
+  override:
+    condition: append
+
+# A known agent reads credential files; scope the exception to the process AND the file prefix.
+- rule: Read sensitive file untrusted
+  exceptions:
+    - name: approved_secret_agents
+      fields: [proc.name, fd.name]
+      comps: ["=", startswith]
+      values:
+        - [vault-agent, /etc/ssl/private]
+  override:
+    exceptions: append
+
+# Raise the priority of a stable rule for this environment.
+- rule: Drop and execute new binary in container
+  priority: CRITICAL
+  override:
+    priority: replace
+
+# --- New rule ---
+
+- list: production_namespaces
+  items: [payments, production]
+
+- list: network_tool_binaries
+  items: [curl, wget, nc, ncat, netcat, socat, nmap, tftp]
+
+- rule: Network tool launched in production container
+  desc: >
+    A network download or tunnelling tool started inside a production container. Production images
+    should not need these at runtime; their use often means tool transfer or a reverse shell.
+  condition: >
+    spawned_process and container
+    and k8s.ns.name in (production_namespaces)
+    and proc.name in (network_tool_binaries)
+  output: >
+    Network tool launched in production container (proc=%proc.name cmdline=%proc.cmdline
+    parent=%proc.pname user=%user.name ns=%k8s.ns.name pod=%k8s.pod.name
+    container=%container.name image=%container.image.repository:%container.image.tag)
+  priority: WARNING
+  tags: [custom, container, network, mitre_command_and_control, T1105]

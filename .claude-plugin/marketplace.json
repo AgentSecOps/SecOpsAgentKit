@@ -35,6 +35,8 @@
         "./devsecops/container-grype",
         "./devsecops/container-hadolint",
         "./devsecops/iac-checkov",
+        "./devsecops/k8s-falco",
+        "./devsecops/k8s-kube-bench",
         "./devsecops/sca-trivy",
         "./devsecops/secrets-gitleaks",
         "./devsecops/vuln-defectdojo"
