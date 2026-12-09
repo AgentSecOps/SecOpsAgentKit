@@ -6,12 +6,12 @@
   },
   "metadata": {
     "description": "Security operations and DevSecOps toolbox for AI coding agents",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "plugins": [
     {
       "name": "appsec-skills",
-      "description": "Application security skills for SAST, DAST, code review, and vulnerability detection",
+      "description": "Application security skills for SAST, DAST, API testing, payload references, and vulnerability detection",
       "source": "./skills",
       "strict": false,
       "skills": [
@@ -28,7 +28,7 @@
     },
     {
       "name": "devsecops-skills",
-      "description": "DevSecOps and CI/CD security automation skills for secrets detection, IaC scanning, and pipeline security",
+      "description": "DevSecOps and CI/CD security automation skills for secrets detection, IaC and container scanning, Kubernetes hardening, and runtime detection",
       "source": "./skills",
       "strict": false,
       "skills": [
@@ -44,7 +44,7 @@
     },
     {
       "name": "secsdlc-skills",
-      "description": "Secure Software Development Lifecycle skills for code review automation, security feedback, and development workflow integration",
+      "description": "Secure Software Development Lifecycle skills for code review automation, SBOMs, artifact signing, and development workflow integration",
       "source": "./skills",
       "strict": false,
       "skills": [
@@ -56,7 +56,7 @@
     },
     {
       "name": "compliance-skills",
-      "description": "Compliance and policy-as-code skills for SOC2, PCI-DSS, GDPR, HIPAA validation using OPA and policy enforcement",
+      "description": "Compliance skills for SOC2, PCI-DSS, GDPR, HIPAA: policy-as-code, cloud posture management, and OS hardening benchmarks",
       "source": "./skills",
       "strict": false,
       "skills": [
@@ -67,7 +67,7 @@
     },
     {
       "name": "incident-response-skills",
-      "description": "Security incident response and detection engineering skills for Sigma rules, SIEM integration, and threat hunting",
+      "description": "Security incident response and detection engineering skills for Sigma rules, endpoint forensics, network monitoring, and threat hunting",
       "source": "./skills",
       "strict": false,
       "skills": [
