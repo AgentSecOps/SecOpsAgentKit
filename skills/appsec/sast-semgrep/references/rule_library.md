@@ -41,18 +41,18 @@ Curated collection of useful Semgrep rulesets and custom rule writing guidance.
 
 ```bash
 # Django security
-semgrep --config "p/django"
+semgrep --metrics=off --config "p/django"
 
 # Flask security
-semgrep --config "r/python.flask.security"
+semgrep --metrics=off --config "r/python.flask.security"
 
 # General Python security
-semgrep --config "r/python.lang.security"
+semgrep --metrics=off --config "r/python.lang.security"
 
 # Specific vulnerabilities
-semgrep --config "r/python.lang.security.audit.exec-used"
-semgrep --config "r/python.lang.security.audit.unsafe-pickle"
-semgrep --config "r/python.lang.security.audit.dangerous-subprocess-use"
+semgrep --metrics=off --config "r/python.lang.security.audit.exec-used"
+semgrep --metrics=off --config "r/python.lang.security.audit.unsafe-pickle"
+semgrep --metrics=off --config "r/python.lang.security.audit.dangerous-subprocess-use"
 ```
 
 **Key Python Rules:**
@@ -66,17 +66,17 @@ semgrep --config "r/python.lang.security.audit.dangerous-subprocess-use"
 
 ```bash
 # Express.js security
-semgrep --config "p/express"
+semgrep --metrics=off --config "p/express"
 
 # React security
-semgrep --config "p/react"
+semgrep --metrics=off --config "p/react"
 
 # Node.js security
-semgrep --config "r/javascript.lang.security"
+semgrep --metrics=off --config "r/javascript.lang.security"
 
 # Specific vulnerabilities
-semgrep --config "r/javascript.lang.security.audit.eval-detected"
-semgrep --config "r/javascript.lang.security.audit.unsafe-exec"
+semgrep --metrics=off --config "r/javascript.lang.security.audit.eval-detected"
+semgrep --metrics=off --config "r/javascript.lang.security.audit.unsafe-exec"
 ```
 
 **Key JavaScript Rules:**
@@ -89,13 +89,13 @@ semgrep --config "r/javascript.lang.security.audit.unsafe-exec"
 
 ```bash
 # Spring security
-semgrep --config "p/spring"
+semgrep --metrics=off --config "p/spring"
 
 # General Java security
-semgrep --config "r/java.lang.security"
+semgrep --metrics=off --config "r/java.lang.security"
 
 # Specific frameworks
-semgrep --config "r/java.spring.security"
+semgrep --metrics=off --config "r/java.spring.security"
 ```
 
 **Key Java Rules:**
@@ -107,25 +107,25 @@ semgrep --config "r/java.spring.security"
 
 ```bash
 # Go security rules
-semgrep --config "r/go.lang.security"
+semgrep --metrics=off --config "r/go.lang.security"
 
 # Specific vulnerabilities
-semgrep --config "r/go.lang.security.audit.net.use-of-tls-with-go-sql-driver"
-semgrep --config "r/go.lang.security.audit.crypto.use_of_weak_crypto"
+semgrep --metrics=off --config "r/go.lang.security.audit.net.use-of-tls-with-go-sql-driver"
+semgrep --metrics=off --config "r/go.lang.security.audit.crypto.use_of_weak_crypto"
 ```
 
 ### PHP
 
 ```bash
 # PHP security
-semgrep --config "p/php"
+semgrep --metrics=off --config "p/php"
 
 # Laravel security
-semgrep --config "r/php.laravel.security"
+semgrep --metrics=off --config "r/php.laravel.security"
 
 # Specific vulnerabilities
-semgrep --config "r/php.lang.security.audit.sqli"
-semgrep --config "r/php.lang.security.audit.dangerous-exec"
+semgrep --metrics=off --config "r/php.lang.security.audit.sqli"
+semgrep --metrics=off --config "r/php.lang.security.audit.dangerous-exec"
 ```
 
 ## Framework-Specific Rules
@@ -134,25 +134,25 @@ semgrep --config "r/php.lang.security.audit.dangerous-exec"
 
 **Django:**
 ```bash
-semgrep --config "p/django"
+semgrep --metrics=off --config "p/django"
 # Covers: SQL injection, XSS, CSRF, auth issues
 ```
 
 **Flask:**
 ```bash
-semgrep --config "r/python.flask.security"
+semgrep --metrics=off --config "r/python.flask.security"
 # Covers: XSS, debug mode, secure cookies
 ```
 
 **Express.js:**
 ```bash
-semgrep --config "p/express"
+semgrep --metrics=off --config "p/express"
 # Covers: XSS, CSRF, session config, CORS
 ```
 
 **Spring Boot:**
 ```bash
-semgrep --config "p/spring"
+semgrep --metrics=off --config "p/spring"
 # Covers: SQL injection, XXE, auth, SSRF
 ```
 
@@ -160,19 +160,19 @@ semgrep --config "p/spring"
 
 **Terraform:**
 ```bash
-semgrep --config "r/terraform.lang.security"
+semgrep --metrics=off --config "r/terraform.lang.security"
 # Covers: S3 buckets, security groups, encryption
 ```
 
 **Kubernetes:**
 ```bash
-semgrep --config "r/yaml.kubernetes.security"
+semgrep --metrics=off --config "r/yaml.kubernetes.security"
 # Covers: privileged containers, secrets, rbac
 ```
 
 **Docker:**
 ```bash
-semgrep --config "r/dockerfile.security"
+semgrep --metrics=off --config "r/dockerfile.security"
 # Covers: unsafe base images, secrets, root user
 ```
 
@@ -354,10 +354,10 @@ cursor.execute("SELECT * FROM users WHERE id = %s", (user_id,))
 
 ```bash
 # Test custom rules
-semgrep --config rules.yaml --test tests/
+semgrep --metrics=off --config rules.yaml --test tests/
 
 # Validate rule syntax
-semgrep --validate --config rules.yaml
+semgrep --metrics=off --validate --config rules.yaml
 ```
 
 ## Rule Performance Optimization
@@ -402,13 +402,13 @@ Explore community-contributed rules:
 
 ```bash
 # Browse rules by technology
-semgrep --config "r/python.django"
-semgrep --config "r/javascript.react"
-semgrep --config "r/go.gorilla"
+semgrep --metrics=off --config "r/python.django"
+semgrep --metrics=off --config "r/javascript.react"
+semgrep --metrics=off --config "r/go.gorilla"
 
 # Browse by vulnerability type
-semgrep --config "r/generic.secrets"
-semgrep --config "r/generic.html-templates"
+semgrep --metrics=off --config "r/generic.secrets"
+semgrep --metrics=off --config "r/generic.html-templates"
 ```
 
 **Useful Community Rulesets:**

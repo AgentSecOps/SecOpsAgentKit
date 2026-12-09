@@ -14,12 +14,12 @@ runner:
     name: Bandit Python Security
 
   semgrep:
-    cmd: semgrep scan --config p/security-audit --metrics=off --quiet --sarif
+    cmd: semgrep scan --config p/security-audit --metrics=off --disable-version-check --quiet --sarif
     format: sarif
     name: Semgrep Security Audit
 
   semgrep-owasp:
-    cmd: semgrep scan --config p/owasp-top-ten --metrics=off --quiet --sarif
+    cmd: semgrep scan --config p/owasp-top-ten --metrics=off --disable-version-check --quiet --sarif
     format: sarif
     name: OWASP Top 10
 
@@ -36,7 +36,7 @@ runner:
 
   checkov:
     # checkov prints a banner on stdout, so write SARIF to a temp dir and print that
-    cmd: d=$(mktemp -d) && checkov -d . -o sarif --output-file-path "$d" --quiet --compact >/dev/null; cat "$d/results_sarif.sarif"; rm -rf "$d"
+    cmd: d=$(mktemp -d) && checkov --skip-download -d . -o sarif --output-file-path "$d" --quiet --compact >/dev/null; cat "$d/results_sarif.sarif"; rm -rf "$d"
     format: sarif
     name: Infrastructure as Code Security
 

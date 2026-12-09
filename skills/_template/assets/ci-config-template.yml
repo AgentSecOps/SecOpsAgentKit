@@ -55,7 +55,9 @@ jobs:
         run: |
           # Example: Using Semgrep for SAST
           pip install semgrep
-          semgrep --config=auto \
+          # Telemetry off: no usage metrics to Semgrep, no version check to semgrep.dev
+          # (--config auto would require metrics and send the repository URL to Semgrep)
+          semgrep --metrics=off --disable-version-check --config p/default \
             --json \
             --output ${{ env.REPORT_DIR }}/sast-results.json \
             . || true
@@ -195,6 +197,10 @@ jobs:
 
       - name: Run Trivy Scanner
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        env:
+          # Telemetry off: no version check / anonymous usage report to check.trivy.dev
+          TRIVY_SKIP_VERSION_CHECK: "true"
+          TRIVY_DISABLE_TELEMETRY: "true"
         with:
           image-ref: app:${{ github.sha }}
           format: 'sarif'
@@ -238,6 +244,10 @@ jobs:
       - name: Run Trivy config scan (for Terraform)
         if: hashFiles('**/*.tf') != ''
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        env:
+          # Telemetry off: no version check / anonymous usage report to check.trivy.dev
+          TRIVY_SKIP_VERSION_CHECK: "true"
+          TRIVY_DISABLE_TELEMETRY: "true"
         with:
           scan-type: config
           scan-ref: .

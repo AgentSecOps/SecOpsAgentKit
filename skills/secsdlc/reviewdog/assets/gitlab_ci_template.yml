@@ -43,7 +43,7 @@ security_review:
       bandit -r . -q -f sarif -o bandit.sarif || true
       run reviewdog -f=sarif -name=Bandit $REVIEWDOG_OPTS -fail-level=error < bandit.sarif
 
-      semgrep scan --config p/security-audit --metrics=off --quiet --sarif --output semgrep.sarif
+      semgrep scan --config p/security-audit --metrics=off --disable-version-check --quiet --sarif --output semgrep.sarif
       run reviewdog -f=sarif -name=Semgrep $REVIEWDOG_OPTS -fail-level=error < semgrep.sarif
 
       gitleaks dir . --redact --no-banner --exit-code 0 --report-format sarif --report-path gitleaks.sarif
@@ -59,7 +59,7 @@ security_review:
         run reviewdog -f=checkstyle -name=ShellCheck $REVIEWDOG_OPTS -fail-level=error < shellcheck.xml
       fi
 
-      checkov -d . -o sarif --output-file-path . --quiet --compact || true
+      checkov --skip-download -d . -o sarif --output-file-path . --quiet --compact || true
       run reviewdog -f=sarif -name=Checkov $REVIEWDOG_OPTS -fail-level=error < results_sarif.sarif
 
       exit $status

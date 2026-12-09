@@ -50,6 +50,9 @@ jobs:
 
       - name: Generate SBOM (Syft)
         uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        env:
+          # Telemetry off: no update check to toolbox-data.anchore.io on startup
+          SYFT_CHECK_FOR_APP_UPDATE: "false"
         with:
           image: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
           format: spdx-json

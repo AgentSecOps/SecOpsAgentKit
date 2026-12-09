@@ -57,7 +57,8 @@ if ! git rev-parse --verify --quiet "origin/${BASE_BRANCH}^{commit}" >/dev/null;
     exit 2
 fi
 
-CMD=(semgrep scan --config "$CONFIG" --baseline-commit "origin/${BASE_BRANCH}" --metrics=off --error)
+# Telemetry off: --metrics=off (no usage metrics to Semgrep), --disable-version-check (no semgrep.dev call)
+CMD=(semgrep scan --config "$CONFIG" --baseline-commit "origin/${BASE_BRANCH}" --metrics=off --disable-version-check --error)
 
 case "$FAIL_ON" in
     low)    CMD+=(--severity INFO --severity WARNING --severity ERROR) ;;

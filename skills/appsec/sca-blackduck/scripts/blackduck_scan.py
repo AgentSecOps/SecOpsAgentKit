@@ -150,6 +150,8 @@ def run_detect(args, env_vars: dict, jar: Path) -> int:
     env = dict(os.environ)
     env["BLACKDUCK_URL"] = env_vars["url"]
     env["BLACKDUCK_API_TOKEN"] = env_vars["token"]
+    # Telemetry off: Detect sends usage metrics to Google Analytics ("phone home") unless this is set.
+    env["BLACKDUCK_SKIP_PHONE_HOME"] = "true"
 
     print(f"[*] Scanning {args.path} as {args.project} {args.version}")
     if args.verbose:

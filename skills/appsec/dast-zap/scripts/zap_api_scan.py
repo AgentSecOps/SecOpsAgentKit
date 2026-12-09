@@ -134,8 +134,9 @@ Examples:
     cmd += ["-r", report.name, "-J", json_report.name]
     if args.rules:
         cmd += ["-c", args.rules.name]
-    if args.zap_options:
-        cmd += ["-z", args.zap_options]
+    # Telemetry off: -silent stops ZAP's call-home telemetry, update checks and the packaged scan's
+    # add-on downloads; user options are appended after it.
+    cmd += ["-z", f"-silent {args.zap_options}" if args.zap_options else "-silent"]
 
     print(f"[*] ZAP {args.format} API scan of {args.target}")
     try:

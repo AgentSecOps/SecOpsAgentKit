@@ -20,7 +20,7 @@ repos:
     hooks:
       - id: reviewdog-semgrep-critical
         name: Reviewdog - Semgrep Critical
-        entry: bash -c 'semgrep --config=auto --severity=ERROR --sarif --quiet 2>/dev/null | reviewdog -f=sarif -reporter=local -fail-level=error -level=error'
+        entry: bash -c 'semgrep --metrics=off --disable-version-check --config p/default --severity=ERROR --sarif --quiet 2>/dev/null | reviewdog -f=sarif -reporter=local -fail-level=error -level=error'
         language: system
         types: [python, javascript, typescript, java, go, ruby, php]
         pass_filenames: false
@@ -28,7 +28,7 @@ repos:
 
       - id: reviewdog-semgrep-warnings
         name: Reviewdog - Semgrep Warnings
-        entry: bash -c 'semgrep --config=auto --severity=WARNING --sarif --quiet 2>/dev/null | reviewdog -f=sarif -reporter=local -level=warning || true'
+        entry: bash -c 'semgrep --metrics=off --disable-version-check --config p/default --severity=WARNING --sarif --quiet 2>/dev/null | reviewdog -f=sarif -reporter=local -level=warning || true'
         language: system
         types: [python, javascript, typescript, java, go, ruby, php]
         pass_filenames: false

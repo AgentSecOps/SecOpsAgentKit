@@ -457,7 +457,7 @@ After applying fixes:
 
 1. **Verify with Semgrep**: Re-scan to ensure vulnerability is resolved
    ```bash
-   semgrep --config <ruleset> fixed_file.py
+   semgrep --metrics=off --config <ruleset> fixed_file.py
    ```
 
 2. **Manual Testing**: Attempt to exploit the vulnerability

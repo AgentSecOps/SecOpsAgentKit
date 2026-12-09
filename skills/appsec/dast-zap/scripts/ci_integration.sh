@@ -77,7 +77,7 @@ zap_baseline:
     entrypoint: [""]
   script:
     - mkdir -p /zap/wrk
-    - zap-baseline.py -t "$STAGING_URL" -r baseline-report.html -J baseline-report.json
+    - zap-baseline.py -t "$STAGING_URL" -r baseline-report.html -J baseline-report.json -z "-silent"
   after_script:
     - mkdir -p reports && cp /zap/wrk/baseline-report.* reports/ || true
   artifacts:
@@ -91,7 +91,7 @@ zap_full_scan:
   extends: zap_baseline
   script:
     - mkdir -p /zap/wrk
-    - zap-full-scan.py -t "$STAGING_URL" -r full-scan-report.html -J full-scan-report.json
+    - zap-full-scan.py -t "$STAGING_URL" -r full-scan-report.html -J full-scan-report.json -z "-silent"
   after_script:
     - mkdir -p reports && cp /zap/wrk/full-scan-report.* reports/ || true
   rules:
@@ -113,7 +113,7 @@ pipeline {
                 sh 'mkdir -p reports'
                 // zap-baseline.py exits 1 on FAIL alerts and 2 on WARN alerts
                 sh '''docker run --rm -v "$WORKSPACE/reports:/zap/wrk/:rw" zaproxy/zap-stable \
-                      zap-baseline.py -t "$STAGING_URL" -r baseline-report.html -J baseline-report.json'''
+                      zap-baseline.py -t "$STAGING_URL" -r baseline-report.html -J baseline-report.json -z "-silent"'''
             }
         }
     }

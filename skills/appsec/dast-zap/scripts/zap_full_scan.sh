@@ -75,9 +75,9 @@ fi
 if [ "${IGNORE_WARN:-false}" = "true" ]; then
     ZAP_ARGS+=(-I)
 fi
-if [ -n "${ZAP_OPTIONS:-}" ]; then
-    ZAP_ARGS+=(-z "$ZAP_OPTIONS")
-fi
+# Telemetry off: -silent stops ZAP's call-home telemetry, update checks and the packaged scan's
+# add-on downloads. Extra ZAP_OPTIONS are appended after it.
+ZAP_ARGS+=(-z "-silent${ZAP_OPTIONS:+ $ZAP_OPTIONS}")
 
 echo "OWASP ZAP full active scan: $TARGET_URL -> $OUTPUT_DIR/$REPORT_NAME.*"
 

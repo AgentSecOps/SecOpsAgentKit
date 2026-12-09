@@ -93,10 +93,12 @@ Create `auth-context.xml`:
 Run scan with context:
 
 ```bash
+# -z "-silent": no telemetry, update checks or add-on downloads (ZAP call-home is on by default)
 docker run --rm \
   -v $(pwd):/zap/wrk/:rw \
   -t zaproxy/zap-stable \
   zap-full-scan.py \
+  -z "-silent" \
   -t https://app.example.com \
   -n /zap/wrk/auth-context.xml \
   -r /zap/wrk/auth-report.html
@@ -234,6 +236,7 @@ docker run --rm \
   -v $(pwd):/zap/wrk/:rw \
   -t zaproxy/zap-stable \
   zap-full-scan.py \
+  -z "-silent" \
   -t https://app.example.com \
   -n /zap/wrk/digest-auth-context.xml \
   -r /zap/wrk/digest-auth-report.html
@@ -304,7 +307,7 @@ docker run --rm \
   -v $(pwd):/zap/wrk/:rw \
   -e ZAP_LOG_LEVEL=DEBUG \
   -t zaproxy/zap-stable \
-  zap-full-scan.py -t https://app.example.com -n /zap/wrk/context.xml
+  zap-full-scan.py -t https://app.example.com -n /zap/wrk/context.xml -z "-silent"
 ```
 
 3. **Test with Manual Request**
@@ -349,7 +352,7 @@ env:
 ```bash
 docker run -t zaproxy/zap-stable zap-full-scan.py \
   -t https://app.example.com \
-  -z "-config scanner.delayInMs=2000 -config scanner.threadPerHost=1"
+  -z "-silent -config scanner.delayInMs=2000 -config scanner.threadPerHost=1"
 ```
 
 #### Issue: Multi-Step Login (MFA)

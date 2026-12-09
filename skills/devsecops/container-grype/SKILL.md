@@ -8,7 +8,7 @@ description: >
   security risks, (4) Prioritizing remediation based on threat metrics (CVSS, EPSS, KEV),
   (5) Generating vulnerability reports in multiple formats (JSON, SARIF, CycloneDX) for security
   toolchain integration.
-version: 0.2.2
+version: 0.2.3
 maintainer: SirAppSec
 category: devsecops
 tags: [container-security, vulnerability-scanning, sca, sbom, cvss, cve, docker, grype]
@@ -40,6 +40,9 @@ Grype emphasizes actionable security insights through:
 
 Scan a container image:
 ```bash
+# Telemetry off: no version check to toolbox-data.anchore.io on each run (or set
+# check-for-app-update: false in .grype.yaml). DB updates still download vulnerability data only.
+export GRYPE_CHECK_FOR_APP_UPDATE=false
 grype <image-name>
 ```
 

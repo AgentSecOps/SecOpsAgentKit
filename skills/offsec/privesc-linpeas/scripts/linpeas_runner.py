@@ -163,11 +163,16 @@ def build_linpeas_cmd(linpeas_path: str, mode: str) -> list:
     """Build the linpeas.sh invocation arguments.
 
     Mode mapping to official LinPEAS flags:
+      always   -> -n  (no third-party hostname/IP/package lookups)
       quick    -> -s  (stealth: skips time-consuming checks, faster execution)
       standard -> (no flags, default behaviour)
       full     -> -a  (all checks except regex; most thorough)
     """
-    cmd = ["/bin/bash", linpeas_path]
+    # Telemetry/third-party off: without -n, LinPEAS POSTs the target's hostname (and, with -a or
+    # -V, its OS, kernel and installed-package list) to tools.hacktricks.wiki, which also sees the
+    # target's public IP. -n disables both lookups. It still probes hard-coded Cloudflare addresses
+    # to test internet access (no host data); use -o with a check list to skip the network section.
+    cmd = ["/bin/bash", linpeas_path, "-n"]
     if mode == "quick":
         cmd.append("-s")   # stealth/fast — official flag
     elif mode == "full":

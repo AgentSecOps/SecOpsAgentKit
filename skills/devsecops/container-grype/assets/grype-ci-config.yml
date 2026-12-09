@@ -33,6 +33,9 @@ jobs:
 
       - name: Install Grype
         uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        env:
+          # Telemetry off: no update check to toolbox-data.anchore.io on startup
+          GRYPE_CHECK_FOR_APP_UPDATE: "false"
         id: grype
         with:
           image: ${{ github.repository }}:${{ github.sha }}
@@ -73,6 +76,8 @@ stages:
 variables:
   IMAGE_NAME: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
   GRYPE_VERSION: "latest"
+  # Telemetry off: no update check to toolbox-data.anchore.io on startup
+  GRYPE_CHECK_FOR_APP_UPDATE: "false"
 
 build:
   stage: build
@@ -122,6 +127,8 @@ pipeline {
         IMAGE_NAME = "myapp"
         IMAGE_TAG = "${env.BUILD_NUMBER}"
         GRYPE_VERSION = "latest"
+        // Telemetry off: no update check to toolbox-data.anchore.io on startup
+        GRYPE_CHECK_FOR_APP_UPDATE = "false"
     }
 
     stages {
@@ -375,6 +382,8 @@ spec:
       image: anchore/grype:latest
       script: |
         #!/bin/sh
+        # Telemetry off: no update check to toolbox-data.anchore.io on startup
+        export GRYPE_CHECK_FOR_APP_UPDATE=false
         grype $(params.IMAGE) \
           --fail-on $(params.SEVERITY_THRESHOLD) \
           -o json > /workspace/grype-results.json

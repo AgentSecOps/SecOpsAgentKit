@@ -9,6 +9,10 @@
 #
 # Exit codes: 0 = no vulnerabilities at/above --fail-on, 1 = scan error,
 #             2 = vulnerabilities at/above --fail-on
+#
+# Telemetry off: Grype checks toolbox-data.anchore.io for a new version on every start unless
+# GRYPE_CHECK_FOR_APP_UPDATE=false. (Vulnerability DB downloads still happen; they send no scan data.)
+export GRYPE_CHECK_FOR_APP_UPDATE=false
 
 set -euo pipefail
 

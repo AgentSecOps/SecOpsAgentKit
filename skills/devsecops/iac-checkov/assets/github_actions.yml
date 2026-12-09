@@ -34,6 +34,8 @@ jobs:
       - name: Run Checkov on Terraform
         uses: bridgecrewio/checkov-action@99bb2caf247dfd9f03cf984373bc6043d4e32ebf # v12.1347.0
         with:
+          # Telemetry/third-party off: no run-config/guideline download from Prisma Cloud
+          skip_download: true
           directory: terraform/
           framework: terraform
           output_format: sarif
@@ -58,6 +60,8 @@ jobs:
       - name: Run Checkov on Kubernetes
         uses: bridgecrewio/checkov-action@99bb2caf247dfd9f03cf984373bc6043d4e32ebf # v12.1347.0
         with:
+          # Telemetry/third-party off: no run-config/guideline download from Prisma Cloud
+          skip_download: true
           directory: k8s/
           framework: kubernetes
           output_format: sarif
@@ -81,6 +85,8 @@ jobs:
       - name: Run Checkov on Dockerfiles
         uses: bridgecrewio/checkov-action@99bb2caf247dfd9f03cf984373bc6043d4e32ebf # v12.1347.0
         with:
+          # Telemetry/third-party off: no run-config/guideline download from Prisma Cloud
+          skip_download: true
           directory: ./
           framework: dockerfile
           output_format: sarif
@@ -112,7 +118,7 @@ jobs:
 
       - name: Run CIS Compliance Scan
         run: |
-          checkov -d terraform/ \
+          checkov --skip-download -d terraform/ \
             --framework terraform \
             --check CIS_AWS,CIS_AZURE \
             -o json -o cli \
@@ -146,7 +152,7 @@ jobs:
       - name: Run Checkov with Threshold
         run: |
           # Fail on CRITICAL and HIGH severity issues
-          checkov -d terraform/ \
+          checkov --skip-download -d terraform/ \
             --framework terraform \
             --hard-fail-on CRITICAL,HIGH \
             -o json --output-file-path ./gate-report || EXIT_CODE=$?

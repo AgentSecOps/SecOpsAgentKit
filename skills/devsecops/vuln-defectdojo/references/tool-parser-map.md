@@ -15,11 +15,11 @@ Complete mapping of SecOpsAgentKit tools to DefectDojo parser names, required ou
 
 | SecOpsAgentKit Skill | DefectDojo Parser Name | Required Format | Export Command |
 |---|---|---|---|
-| `sast-semgrep` | `Semgrep JSON Report` | JSON | `semgrep --config=auto . --json > semgrep.json` |
+| `sast-semgrep` | `Semgrep JSON Report` | JSON | `semgrep --metrics=off --config p/default . --json > semgrep.json` |
 | `sast-bandit` | `Bandit Scan` | JSON | `bandit -r . -f json -o bandit.json` |
 | `dast-zap` | `ZAP Scan` | XML | `zap-cli report -o zap.xml -f xml` |
 | `dast-zap` (API) | `ZAP API Scan` | JSON | Use ZAP API scan report output |
-| `dast-nuclei` | `Nuclei Scan` | JSON | `nuclei -target https://target -json-export nuclei.json` |
+| `dast-nuclei` | `Nuclei Scan` | JSON | `nuclei -duc -ni -target https://target -json-export nuclei.json` |
 | `sca-blackduck` | `Black Duck Hub Scan` | JSON | Export via Black Duck Hub API or Detect `--detect.output.path` |
 
 > **Note**: `dast-ffuf` and `api-mitmproxy` do not have native DefectDojo parsers. See [Not Natively Supported](#not-natively-supported).
@@ -31,10 +31,10 @@ Complete mapping of SecOpsAgentKit tools to DefectDojo parser names, required ou
 | SecOpsAgentKit Skill | DefectDojo Parser Name | Required Format | Export Command |
 |---|---|---|---|
 | `secrets-gitleaks` | `Gitleaks Scan` | JSON | `gitleaks detect --report-format json --report-path gitleaks.json` |
-| `iac-checkov` | `Checkov Scan` | JSON | `checkov -d . -o json > checkov.json` |
-| `container-grype` | `Anchore Grype` | JSON | `grype <image> -o json > grype.json` |
+| `iac-checkov` | `Checkov Scan` | JSON | `checkov --skip-download -d . -o json > checkov.json` |
+| `container-grype` | `Anchore Grype` | JSON | `GRYPE_CHECK_FOR_APP_UPDATE=false grype <image> -o json > grype.json` |
 | `container-hadolint` | `Hadolint Dockerfile check` | JSON | `hadolint -f json Dockerfile > hadolint.json` |
-| `sca-trivy` | `Trivy Scan` | JSON | `trivy image --format json --output trivy.json <image>` |
+| `sca-trivy` | `Trivy Scan` | JSON | `trivy image --skip-version-check --disable-telemetry --format json --output trivy.json <image>` |
 
 ---
 

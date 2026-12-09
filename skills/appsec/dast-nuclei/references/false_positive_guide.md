@@ -42,7 +42,8 @@ curl -I https://target-app.example -v 2>&1 | grep -i "x-frame-options\|content-s
 **Filter Strategy**:
 ```bash
 # Exclude header-related info findings
-nuclei -u https://target-app.example -etags headers -severity critical,high
+# -duc: no update check (sends OS/arch/machine ID to api.pdtm.sh); -ni: no OAST callbacks to ProjectDiscovery's public servers
+nuclei -duc -ni -u https://target-app.example -etags headers -severity critical,high
 ```
 
 ### 2. Directory Listing / Exposed Paths
@@ -68,7 +69,7 @@ curl https://target-app.example/backup | head -20
 **Filter Strategy**:
 ```bash
 # Exclude exposure templates for authenticated scans
-nuclei -u https://target-app.example \
+nuclei -duc -ni -u https://target-app.example \
   -header "Authorization: Bearer $TOKEN" \
   -etags exposure
 ```
@@ -95,12 +96,12 @@ curl https://target-app.example -v 2>&1 | grep -i "server:"
 **Filter Strategy**:
 ```bash
 # Scan only recent CVEs
-nuclei -u https://target-app.example \
+nuclei -duc -ni -u https://target-app.example \
   -tags cve \
   -template-condition "contains(id, 'CVE-2024') || contains(id, 'CVE-2023')"
 
 # Exclude specific false positive templates
-nuclei -u https://target-app.example \
+nuclei -duc -ni -u https://target-app.example \
   -exclude-id CVE-2018-12345,CVE-2019-67890
 ```
 
@@ -128,7 +129,7 @@ wappalyzer https://target-app.example
 **Filter Strategy**:
 ```bash
 # Exclude tech detection templates
-nuclei -u https://target-app.example -etags tech
+nuclei -duc -ni -u https://target-app.example -etags tech
 ```
 
 ### 5. Default Login Pages
@@ -159,7 +160,7 @@ curl https://target-app.example/dashboard \
 **Filter Strategy**:
 ```bash
 # Scan with authentication to skip login detection
-nuclei -u https://target-app.example \
+nuclei -duc -ni -u https://target-app.example \
   -header "Authorization: Bearer $TOKEN" \
   -etags default-logins,exposed-panels
 ```
@@ -254,10 +255,10 @@ Focus on high-impact findings:
 
 ```bash
 # Critical and high only
-nuclei -u https://target-app.example -severity critical,high
+nuclei -duc -ni -u https://target-app.example -severity critical,high
 
 # Exclude info findings
-nuclei -u https://target-app.example -exclude-severity info
+nuclei -duc -ni -u https://target-app.example -exclude-severity info
 ```
 
 ### Strategy 2: Tag-Based Filtering
@@ -266,10 +267,10 @@ Filter by vulnerability type:
 
 ```bash
 # Only CVEs and OWASP vulnerabilities
-nuclei -u https://target-app.example -tags cve,owasp
+nuclei -duc -ni -u https://target-app.example -tags cve,owasp
 
 # Exclude informational tags
-nuclei -u https://target-app.example -etags tech,info,headers
+nuclei -duc -ni -u https://target-app.example -etags tech,info,headers
 ```
 
 ### Strategy 3: Template Exclusion
@@ -278,11 +279,11 @@ Exclude known false positive templates:
 
 ```bash
 # Exclude specific templates
-nuclei -u https://target-app.example \
+nuclei -duc -ni -u https://target-app.example \
   -exclude-id CVE-2018-12345,generic-login-panel
 
 # Exclude template directories
-nuclei -u https://target-app.example \
+nuclei -duc -ni -u https://target-app.example \
   -exclude-templates nuclei-templates/http/misconfiguration/
 ```
 
@@ -292,7 +293,7 @@ Use only verified templates:
 
 ```bash
 # Scan with curated template set
-nuclei -u https://target-app.example \
+nuclei -duc -ni -u https://target-app.example \
   -t custom-templates/verified/ \
   -t nuclei-templates/http/cves/2024/
 ```
@@ -303,7 +304,7 @@ Use template conditions:
 
 ```bash
 # Only recent critical CVEs
-nuclei -u https://target-app.example \
+nuclei -duc -ni -u https://target-app.example \
   -tags cve \
   -severity critical \
   -template-condition "contains(id, 'CVE-2024')"

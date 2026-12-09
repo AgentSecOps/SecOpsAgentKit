@@ -9,7 +9,7 @@ description: >
   SCA into CI/CD pipelines for continuous dependency monitoring, (5) Providing remediation
   guidance for vulnerable dependencies with CVE and CWE mappings, (6) Assessing supply
   chain security risks and third-party component threats.
-version: 0.2.2
+version: 0.2.3
 maintainer: SirAppSec
 category: appsec
 tags: [sca, blackduck, dependency-scanning, vulnerability-management, license-compliance, supply-chain, cve, owasp]
@@ -51,10 +51,17 @@ script into a shell:
 ```bash
 export DETECT_JAR=~/.cache/blackduck-detect/detect-11.5.1.jar
 export BLACKDUCK_API_TOKEN="$BLACKDUCK_TOKEN"
+# Telemetry off: Detect sends usage metrics to Google Analytics ("phone home") unless this is set
+export BLACKDUCK_SKIP_PHONE_HOME=true
 java -jar "$DETECT_JAR" \
   --detect.project.name="MyProject" \
   --detect.project.version.name="1.0.0"
 ```
+
+> **Telemetry is off in this skill.** Detect reports anonymized usage metrics to Google Analytics by
+> default ("phone home"). `scripts/blackduck_scan.py` and the CI examples set
+> `BLACKDUCK_SKIP_PHONE_HOME=true`; keep it exported in any shell where you run Detect directly.
+> Scan data itself goes only to your own Black Duck server (`BLACKDUCK_URL`).
 
 Scan with policy violation enforcement:
 

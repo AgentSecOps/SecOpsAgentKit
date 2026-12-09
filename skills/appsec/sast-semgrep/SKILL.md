@@ -8,7 +8,7 @@ description: >
   SAST checks into CI/CD pipelines, (4) Providing remediation guidance with OWASP Top 10
   and CWE mappings, (5) Creating custom security rules for organization-specific patterns,
   (6) Analyzing dependencies for known vulnerabilities.
-version: 0.2.2
+version: 0.2.3
 maintainer: SirAppSec
 category: appsec
 tags: [sast, semgrep, vulnerability-scanning, code-security, owasp, cwe, security-review]
@@ -36,13 +36,24 @@ review workflows, and remediation guidance mapped to OWASP Top 10 and CWE standa
 Scan a codebase for security vulnerabilities:
 
 ```bash
-semgrep --config=auto --severity=ERROR --severity=WARNING /path/to/code
+# Telemetry off for every command in this skill:
+#   --metrics=off                  no usage metrics to Semgrep (default "auto" sends them for registry rules)
+#   SEMGREP_ENABLE_VERSION_CHECK=0 no version check to semgrep.dev on each run
+export SEMGREP_ENABLE_VERSION_CHECK=0
+semgrep --metrics=off --config p/default --severity=ERROR --severity=WARNING /path/to/code
 ```
+
+> **Telemetry is off in this skill.** By default Semgrep sends usage metrics whenever rules come
+> from its registry (`p/...`, `r/...`) and checks `semgrep.dev` for new versions on every run.
+> Every command here passes `--metrics=off`; scripts and CI also pass `--disable-version-check`
+> (or set `SEMGREP_ENABLE_VERSION_CHECK=0`). Don't use `--config auto`: it refuses to run with
+> metrics off because it sends project metadata, including the repository URL, to Semgrep. Use a
+> named ruleset such as `p/default` or `p/security-audit`. Enabling metrics is the user's call.
 
 Run with OWASP Top 10 ruleset:
 
 ```bash
-semgrep --config="p/owasp-top-ten" /path/to/code
+semgrep --metrics=off --config="p/owasp-top-ten" /path/to/code
 ```
 
 ## Core Workflows
@@ -58,7 +69,7 @@ semgrep --config="p/owasp-top-ten" /path/to/code
 ### Workflow 2: Security Code Review
 
 1. For pull requests or commits, run targeted scans on changed files
-2. Use `semgrep --diff` to scan only modified code
+2. Use `semgrep --metrics=off --diff` to scan only modified code
 3. Flag high-severity findings as blocking issues
 4. Provide inline remediation guidance from `references/remediation_guide.md`
 5. Link findings to secure coding patterns
@@ -93,7 +104,8 @@ semgrep --config="p/owasp-top-ten" /path/to/code
 - **Compliance**: SAST scanning supports SOC2, PCI-DSS, and GDPR compliance requirements.
   Maintain scan history and remediation tracking.
 
-- **Safe Defaults**: Use `--config=auto` for balanced detection. For security-critical
+- **Safe Defaults**: Use `--config p/default` with `--metrics=off` for balanced detection (not
+  `--config auto`, which requires metrics). For security-critical
   applications, use `--config="p/security-audit"` for comprehensive coverage.
 
 ## Language Support
@@ -108,7 +120,7 @@ Semgrep supports 30+ languages including:
 
 ### Scripts
 
-- `scripts/semgrep_scan.py` - Scanning with OWASP/CWE mapping and reporting; exits 0 (clean), 1 (findings), 2 (error); metrics off unless `--config auto`
+- `scripts/semgrep_scan.py` - Scanning with OWASP/CWE mapping and reporting; exits 0 (clean), 1 (findings), 2 (error); metrics off unless `--config p/default`
 - `scripts/baseline_scan.sh` - Quick OWASP Top 10 baseline scan for CI/CD (`--fail-on-error` to gate)
 - `scripts/diff_scan.sh` - PR gate: reports only findings introduced since `origin/<base-branch>`
 
@@ -150,7 +162,7 @@ scripts/diff_scan.sh --fail-on high \
 
 ```bash
 # Search for specific vulnerability patterns
-semgrep --config "r/javascript.lang.security.audit.xss" \
+semgrep --metrics=off --config "r/javascript.lang.security.audit.xss" \
   --json /path/to/code | jq '.results'
 ```
 
@@ -159,7 +171,7 @@ semgrep --config "r/javascript.lang.security.audit.xss" \
 ```bash
 # Rule tests: annotate sample code with `# ruleid: <id>` / `# ok: <id>` comments,
 # keep it next to the rule file, and let Semgrep check the annotations
-semgrep --test --config rules/ rules/
+semgrep --metrics=off --test --config rules/ rules/
 ```
 
 ## Integration Points
@@ -204,13 +216,13 @@ For large codebases:
 
 ```bash
 # Use --jobs for parallel scanning
-semgrep --config auto --jobs 4
+semgrep --metrics=off --config p/default --jobs 4
 
 # Exclude vendor/test code
-semgrep --config auto --exclude "vendor/" --exclude "test/"
+semgrep --metrics=off --config p/default --exclude "vendor/" --exclude "test/"
 
 # Use lightweight rulesets for faster feedback
-semgrep --config "p/owasp-top-ten" --exclude-rule "generic.*"
+semgrep --metrics=off --config "p/owasp-top-ten" --exclude-rule "generic.*"
 ```
 
 ## Troubleshooting
@@ -228,7 +240,7 @@ semgrep --config "p/owasp-top-ten" --exclude-rule "generic.*"
 **Solution**:
 - Use `--exclude` for vendor/generated code
 - Increase `--jobs` for parallel processing
-- Use targeted rulesets instead of `--config=auto`
+- Use targeted rulesets (e.g. `p/owasp-top-ten`) instead of the broad `p/default`
 - Run incremental scans with `--diff`
 
 ### Issue: Missing Vulnerabilities

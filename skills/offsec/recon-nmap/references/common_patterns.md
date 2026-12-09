@@ -12,7 +12,8 @@ nmap -sn -PE -PS80,443 -PA3389 <external-network>/24 -oG - | awk '/Up$/{print $2
 nmap -Pn -sV -p 21,22,25,53,80,110,143,443,587,993,995,3389,8080,8443 -iL external_hosts.txt -oA external_scan
 
 # Phase 3: Vulnerability detection
-nmap -Pn -sV --script=vuln -p 21,22,25,80,443,3389,8080,8443 -iL external_hosts.txt -oA external_vulns
+# "and not external": keeps vulners.nse from sending service versions to vulners.com
+nmap -Pn -sV --script "vuln and not external" -p 21,22,25,80,443,3389,8080,8443 -iL external_hosts.txt -oA external_vulns
 
 # Phase 4: SSL/TLS security audit
 nmap -Pn -p 443,8443 --script=ssl-enum-ciphers,ssl-cert -iL external_hosts.txt -oA ssl_audit

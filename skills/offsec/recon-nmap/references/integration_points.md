@@ -16,7 +16,8 @@ OUTPUT_DIR="scan_results/$(date +%Y%m%d_%H%M%S)"
 mkdir -p "$OUTPUT_DIR"
 
 # Quick security scan
-nmap -Pn -sV --script=vuln -p 21,22,25,80,443,3389,8080 \
+# "and not external": keeps vulners.nse from sending service versions to vulners.com
+nmap -Pn -sV --script "vuln and not external" -p 21,22,25,80,443,3389,8080 \
   "$TARGET_NETWORK" -oA "$OUTPUT_DIR/security_scan"
 
 # Parse results for critical findings
@@ -35,7 +36,8 @@ exit 0
 - **Vulnerability Scanners**: Feed Nmap results to Nessus, OpenVAS, Qualys
 - **SIEM Integration**: Parse Nmap output for security monitoring
 - **Asset Management**: Update CMDB with discovered hosts and services
-- **Shodan/Censys**: Validate external exposure findings
+- **Shodan/Censys**: Validate external exposure findings (searching them discloses the target IPs
+  and names to those services; only with the client's agreement)
 
 ### MITRE ATT&CK Mapping
 

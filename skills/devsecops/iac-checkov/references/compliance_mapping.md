@@ -175,24 +175,25 @@ Mapping of Checkov checks to CIS, PCI-DSS, HIPAA, SOC2, NIST, and GDPR complianc
 
 ```bash
 # CIS AWS Benchmark
-checkov -d ./terraform --check CIS_AWS
+# --skip-download: telemetry/third-party off (no run-config/guideline download from Prisma Cloud)
+checkov --skip-download -d ./terraform --check CIS_AWS
 
 # CIS Azure Benchmark
-checkov -d ./terraform --check CIS_AZURE
+checkov --skip-download -d ./terraform --check CIS_AZURE
 
 # CIS Kubernetes Benchmark
-checkov -d ./k8s --framework kubernetes --check CIS_KUBERNETES
+checkov --skip-download -d ./k8s --framework kubernetes --check CIS_KUBERNETES
 ```
 
 ### Scan for PCI-DSS Compliance
 
 ```bash
 # Focus on encryption requirements (Req 3.4)
-checkov -d ./terraform \
+checkov --skip-download -d ./terraform \
   --check CKV_AWS_19,CKV_AWS_61,CKV_AWS_7,CKV_AWS_89
 
 # Network security (Req 1, 2)
-checkov -d ./terraform \
+checkov --skip-download -d ./terraform \
   --check CKV_AWS_23,CKV_AWS_24,CKV_AWS_40
 ```
 
@@ -200,7 +201,7 @@ checkov -d ./terraform \
 
 ```bash
 # HIPAA-focused scan
-checkov -d ./terraform \
+checkov --skip-download -d ./terraform \
   --check CKV_AWS_19,CKV_AWS_7,CKV_AWS_61,CKV_AWS_20,CKV_AWS_18,CKV_AWS_40
 ```
 
@@ -208,7 +209,7 @@ checkov -d ./terraform \
 
 ```bash
 # Comprehensive compliance report
-checkov -d ./terraform \
+checkov --skip-download -d ./terraform \
   -o json --output-file-path ./compliance-report \
   --repo-id healthcare-infra \
   --check CIS_AWS,PCI_DSS,HIPAA

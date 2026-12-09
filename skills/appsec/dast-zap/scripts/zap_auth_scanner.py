@@ -48,8 +48,9 @@ def build_command(args, work_dir: Path) -> list:
     if args.auth_type in ("form", "http"):
         cmd += ["-n", f"/zap/wrk/{args.context_file.name}", "-U", args.context_user]
 
-    if args.zap_options:
-        cmd += ["-z", args.zap_options]
+    # Telemetry off: -silent stops ZAP's call-home telemetry, update checks and the packaged scan's
+    # add-on downloads; user options are appended after it.
+    cmd += ["-z", f"-silent {args.zap_options}" if args.zap_options else "-silent"]
     return cmd
 
 

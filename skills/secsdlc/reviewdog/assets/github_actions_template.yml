@@ -62,7 +62,7 @@ jobs:
 
       - name: Semgrep (multi-language SAST)
         run: |
-          semgrep scan --config p/security-audit --metrics=off --quiet --sarif --output semgrep.sarif
+          semgrep scan --config p/security-audit --metrics=off --disable-version-check --quiet --sarif --output semgrep.sarif
           reviewdog -f=sarif -name="Semgrep" -reporter=github-pr-review \
             -filter-mode=added -fail-level=error < semgrep.sarif
 
@@ -91,6 +91,6 @@ jobs:
 
       - name: Checkov (IaC)
         run: |
-          checkov -d . -o sarif --output-file-path . --quiet --compact || true
+          checkov --skip-download -d . -o sarif --output-file-path . --quiet --compact || true
           reviewdog -f=sarif -name="Checkov" -reporter=github-pr-review \
             -filter-mode=added -fail-level=error < results_sarif.sarif

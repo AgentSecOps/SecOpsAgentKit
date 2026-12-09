@@ -50,11 +50,16 @@ class SemgrepScanner:
 
     def scan(self, severity_filter: List[str] = None, exclude_patterns: List[str] = None) -> int:
         """Run Semgrep and return 0 (no findings), 1 (findings) or 2 (error)."""
-        cmd = ['semgrep', 'scan', '--config', self.config, '--error']
+        # Telemetry off: --disable-version-check stops the semgrep.dev version call on every run.
+        cmd = ['semgrep', 'scan', '--config', self.config, '--error', '--disable-version-check']
 
-        # 'auto' needs the registry to see project metadata; every other config runs with metrics off.
+        # Metrics off unless the user explicitly chose 'auto': Semgrep refuses 'auto' with metrics off
+        # because it sends project metadata (including the repository URL) to semgrep.dev.
         if self.config != 'auto':
             cmd.append('--metrics=off')
+        else:
+            print("Warning: --config auto sends usage metrics and project metadata (repository URL) "
+                  "to Semgrep; use a named ruleset to keep metrics off.", file=sys.stderr)
 
         # Add severity filtering
         if severity_filter:

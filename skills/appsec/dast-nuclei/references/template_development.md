@@ -382,13 +382,14 @@ Test templates against local test servers:
 
 ```bash
 # Test single template
-nuclei -t custom-templates/my-template.yaml -u http://localhost:8080 -debug
+# -duc: no update check (sends OS/arch/machine ID to api.pdtm.sh); -ni: no OAST callbacks to ProjectDiscovery's public servers
+nuclei -duc -ni -t custom-templates/my-template.yaml -u http://localhost:8080 -debug
 
 # Validate template syntax
-nuclei -t custom-templates/my-template.yaml -validate
+nuclei -duc -ni -t custom-templates/my-template.yaml -validate
 
 # Test with verbose output
-nuclei -t custom-templates/my-template.yaml -u https://target.example -verbose
+nuclei -duc -ni -t custom-templates/my-template.yaml -u https://target.example -verbose
 ```
 
 ### Template Validation

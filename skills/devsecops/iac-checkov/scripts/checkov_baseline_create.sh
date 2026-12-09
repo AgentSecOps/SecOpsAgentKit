@@ -48,7 +48,8 @@ case "$MODE" in
         GENERATED="$IAC_DIR/.checkov.baseline"
         rm -f "$GENERATED"
         set +e
-        checkov -d "$IAC_DIR" --create-baseline -o cli -o json \
+        # --skip-download: telemetry/third-party off (no run-config/guideline download from Prisma Cloud)
+        checkov --skip-download -d "$IAC_DIR" --create-baseline -o cli -o json \
             --output-file-path "$OUTPUT_DIR" --compact
         RC=$?
         set -e
@@ -70,7 +71,7 @@ case "$MODE" in
             exit 2
         fi
         set +e
-        checkov -d "$IAC_DIR" --baseline "$BASELINE_FILE" -o cli -o json \
+        checkov --skip-download -d "$IAC_DIR" --baseline "$BASELINE_FILE" -o cli -o json \
             --output-file-path "$OUTPUT_DIR" --compact
         EXIT_CODE=$?
         set -e

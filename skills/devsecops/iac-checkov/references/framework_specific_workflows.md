@@ -8,13 +8,14 @@ Detailed framework-specific workflows for the `iac-checkov` skill, moved out of 
 
 ```bash
 # Scan with tfvars
-checkov -d ./terraform --var-file ./terraform.tfvars
+# --skip-download: telemetry/third-party off (no run-config/guideline download from Prisma Cloud)
+checkov --skip-download -d ./terraform --var-file ./terraform.tfvars
 
 # Download and scan external modules
-checkov -d ./terraform --download-external-modules true
+checkov --skip-download -d ./terraform --download-external-modules true
 
 # Skip Terraform plan files
-checkov -d ./terraform --skip-path terraform.tfstate
+checkov --skip-download -d ./terraform --skip-path terraform.tfstate
 ```
 
 **Common Terraform Checks:**
@@ -30,13 +31,13 @@ checkov -d ./terraform --skip-path terraform.tfstate
 
 ```bash
 # Scan all YAML manifests
-checkov -d ./k8s --framework kubernetes
+checkov --skip-download -d ./k8s --framework kubernetes
 
 # Scan Helm chart
-checkov -d ./helm-chart --framework helm
+checkov --skip-download -d ./helm-chart --framework helm
 
 # Scan kustomize output
-kustomize build ./overlay/prod | checkov -f - --framework kubernetes
+kustomize build ./overlay/prod | checkov --skip-download -f - --framework kubernetes
 ```
 
 **Common Kubernetes Checks:**
@@ -54,10 +55,10 @@ kustomize build ./overlay/prod | checkov -f - --framework kubernetes
 
 ```bash
 # Scan CloudFormation template
-checkov -f ./cloudformation/stack.yaml --framework cloudformation
+checkov --skip-download -f ./cloudformation/stack.yaml --framework cloudformation
 
 # Scan AWS SAM template
-checkov -f ./sam-template.yaml --framework serverless
+checkov --skip-download -f ./sam-template.yaml --framework serverless
 ```
 
 ### Dockerfile
@@ -66,7 +67,7 @@ checkov -f ./sam-template.yaml --framework serverless
 
 ```bash
 # Scan Dockerfile
-checkov -f ./Dockerfile --framework dockerfile
+checkov --skip-download -f ./Dockerfile --framework dockerfile
 
 # Common issues detected:
 # - Running as root user

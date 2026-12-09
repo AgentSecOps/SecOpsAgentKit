@@ -8,7 +8,7 @@ description: >
   SLSA provenance attestations to images, (3) verifying that an image was built by a specific
   workflow before deploying it, (4) enforcing "signed images only" in Kubernetes, (5) meeting
   SLSA, SSDF (NIST SP 800-218) or EO 14028 artifact integrity requirements.
-version: 0.1.0
+version: 0.1.1
 maintainer: asrour
 category: secsdlc
 tags: [cosign, sigstore, signing, attestation, sbom, slsa, supply-chain, kyverno, container-security]
