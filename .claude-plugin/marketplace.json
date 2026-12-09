@@ -20,6 +20,7 @@
         "./appsec/dast-ffuf",
         "./appsec/dast-nuclei",
         "./appsec/dast-zap",
+        "./appsec/payloads-allthethings",
         "./appsec/sast-bandit",
         "./appsec/sast-semgrep",
         "./appsec/sca-blackduck"

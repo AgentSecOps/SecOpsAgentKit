@@ -34,7 +34,8 @@ claude plugin update <plugin>@agent-sec-ops-kit-skills
 - **[dast-zap](skills/appsec/dast-zap/SKILL.md)** - Dynamic application security testing using [OWASP ZAP](https://www.zaproxy.org/docs/) (Zed Attack Proxy)
 - **[sast-bandit](skills/appsec/sast-bandit/SKILL.md)** - Python security vulnerability detection using [Bandit](https://github.com/PyCQA/bandit) SAST with CWE and OWASP mappings
 - **[sast-semgrep](skills/appsec/sast-semgrep/SKILL.md)** - Static application security testing using [Semgrep](https://semgrep.dev/docs/) for vulnerability detection
-- **[sca-blackduck](skills/appsec/sca-blackduck/SKILL.md)** - Software Composition Analysis using Synopsys [Black Duck](https://sig-product-docs.synopsys.com/bundle/bd-hub/page/Welcome.html) for dependency vulnerabilities and license compliance
+- **[payloads-allthethings](skills/appsec/payloads-allthethings/SKILL.md)** - Pinned index of [PayloadsAllTheThings](https://github.com/swisskyrepo/PayloadsAllTheThings) with CWE/OWASP mapping, per-stack cross-references and exact line ranges for every technique
+- **[sca-blackduck](skills/appsec/sca-blackduck/SKILL.md)** - Software Composition Analysis using [Black Duck](https://documentation.blackduck.com/bundle/detect/page/introduction.html) for dependency vulnerabilities and license compliance
 
 ### DevSecOps (devsecops/)
 
