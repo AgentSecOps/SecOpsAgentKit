@@ -4,7 +4,7 @@
 ##! Written for Zeek 9.0 using the idioms of scripts/policy/protocols/dns/*.zeek.
 ##! Load it from local.zeek:  @load ./detect-dns-tunneling
 ##! Check it before deploying:  zeek -a ./detect-dns-tunneling.zeek  (parse only)
-##! Test it offline:            zeek -C -r sample.pcap local ./detect-dns-tunneling.zeek
+##! Test it offline:            zeek -C -r sample.pcap local ./disable-mhr.zeek ./detect-dns-tunneling.zeek
 ##!
 ##! Tune the options for your network; resolvers and CDNs can legitimately produce long names.
 

@@ -2,10 +2,14 @@
 ##! add `@load ./local-additions`. Then `zeekctl check` (or `zeek -a local`) and `zeekctl deploy`.
 ##!
 ##! Also review the stock local.zeek before deploying:
-##!  - `@load frameworks/files/detect-MHR` sends the hash of every file seen to Team Cymru
-##!    (DNS TXT lookups under malware.hash.cymru.com). Remove that line where file hashes must
-##!    not leave the network.
-##!  - `@load frameworks/files/hash-all-files` (kept) adds md5/sha1/sha256 to files.log.
+##!  - WARNING: `@load frameworks/files/detect-MHR` can expose hashes of files in your traffic to a
+##!    third party (Team Cymru, via DNS TXT lookups under malware.hash.cymru.com). It is OFF in
+##!    this configuration: comment that line out, and keep disable-mhr.zeek (loaded below) next
+##!    to this file. See disable-mhr.zeek for the details and how to opt in.
+##!  - `@load frameworks/files/hash-all-files` (kept) adds md5/sha1/sha256 to files.log locally.
+
+# Team Cymru MHR lookups off by default (third-party disclosure; opt-in only).
+@load ./disable-mhr
 
 # Internal address space: drives local_orig/local_resp in conn.log and direction-aware detections.
 # With zeekctl, networks.cfg sets this instead.
