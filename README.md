@@ -45,6 +45,7 @@ claude plugin update <plugin>@agent-sec-ops-kit-skills
 - **[iac-checkov](skills/devsecops/iac-checkov/SKILL.md)** - Infrastructure as Code security scanning using [Checkov](https://www.checkov.io/) with 750+ built-in policies
 - **[k8s-falco](skills/devsecops/k8s-falco/SKILL.md)** - Kubernetes and container runtime threat detection, rule tuning and alert triage mapped to MITRE ATT&CK using [Falco](https://github.com/falcosecurity/falco)
 - **[k8s-kube-bench](skills/devsecops/k8s-kube-bench/SKILL.md)** - CIS Kubernetes Benchmark assessment of control-plane and worker nodes (including EKS, GKE, AKS) using [kube-bench](https://github.com/aquasecurity/kube-bench)
+- **[sca-slopsquat](skills/devsecops/sca-slopsquat/SKILL.md)** - Pre-install verification of npm and PyPI packages against hallucinated names (slopsquatting), typosquats, [OSV](https://osv.dev/) malicious-package advisories and dependency confusion, with a pull request diff mode
 - **[sca-trivy](skills/devsecops/sca-trivy/SKILL.md)** - Software Composition Analysis and container vulnerability scanning using [Trivy](https://aquasecurity.github.io/trivy/) for CVE detection
 - **[secrets-gitleaks](skills/devsecops/secrets-gitleaks/SKILL.md)** - Hardcoded secret detection and prevention in git repositories using [Gitleaks](https://github.com/gitleaks/gitleaks)
 - **[vuln-defectdojo](skills/devsecops/vuln-defectdojo/SKILL.md)** - Vulnerability management and findings aggregation using [DefectDojo](https://defectdojo.github.io/django-DefectDojo/) for deduplication, SLA tracking, and compliance reporting
