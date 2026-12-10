@@ -29,7 +29,7 @@
     },
     {
       "name": "devsecops-skills",
-      "description": "DevSecOps and CI/CD security automation skills for secrets detection, IaC and container scanning, Kubernetes hardening, and runtime detection",
+      "description": "DevSecOps and CI/CD security automation skills for secrets detection, dependency verification, IaC and container scanning, Kubernetes hardening, and runtime detection",
       "source": "./skills",
       "strict": false,
       "skills": [
@@ -38,6 +38,7 @@
         "./devsecops/iac-checkov",
         "./devsecops/k8s-falco",
         "./devsecops/k8s-kube-bench",
+        "./devsecops/sca-slopsquat",
         "./devsecops/sca-trivy",
         "./devsecops/secrets-gitleaks",
         "./devsecops/vuln-defectdojo"
