@@ -56,9 +56,15 @@ if ! git rev-parse --verify --quiet "origin/${BASE_BRANCH}^{commit}" >/dev/null;
     echo -e "${RED}Error: origin/${BASE_BRANCH} not found; fetch it first (git fetch origin ${BASE_BRANCH})${NC}" >&2
     exit 2
 fi
+# Compare with the merge base, not the branch tip: commits that landed on the base branch after this
+# branch was created are not part of the change
+if ! MERGE_BASE=$(git merge-base "origin/${BASE_BRANCH}" HEAD); then
+    echo -e "${RED}Error: no merge base with origin/${BASE_BRANCH} (shallow clone? use fetch-depth: 0)${NC}" >&2
+    exit 2
+fi
 
 # Telemetry off: --metrics=off (no usage metrics to Semgrep), --disable-version-check (no semgrep.dev call)
-CMD=(semgrep scan --config "$CONFIG" --baseline-commit "origin/${BASE_BRANCH}" --metrics=off --disable-version-check --error)
+CMD=(semgrep scan --config "$CONFIG" --baseline-commit "$MERGE_BASE" --metrics=off --disable-version-check --error)
 
 case "$FAIL_ON" in
     low)    CMD+=(--severity INFO --severity WARNING --severity ERROR) ;;
@@ -74,7 +80,7 @@ case "$OUTPUT_FORMAT" in
 esac
 
 echo -e "${YELLOW}=== Semgrep diff scan (PR security gate) ===${NC}"
-echo "Base: origin/$BASE_BRANCH | Fail on: $FAIL_ON | Config: $CONFIG"
+echo "Base: origin/$BASE_BRANCH @ ${MERGE_BASE:0:12} | Fail on: $FAIL_ON | Config: $CONFIG"
 
 set +e
 "${CMD[@]}"

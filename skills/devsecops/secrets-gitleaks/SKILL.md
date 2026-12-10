@@ -8,7 +8,7 @@ description: >
   into CI/CD pipelines, (4) Auditing codebases for compliance violations (PCI-DSS, SOC2, GDPR),
   (5) Establishing baseline secret detection and tracking new exposures, (6) Remediating
   historical secret exposures in git history.
-version: 0.2.2
+version: 0.3.0
 maintainer: SirAppSec
 category: devsecops
 tags: [secrets, gitleaks, secret-scanning, devsecops, ci-cd, credentials, api-keys, compliance]
@@ -127,6 +127,23 @@ gitleaks:
     when: always
   allow_failure: false
 ```
+
+#### Pull Request Diff Scan
+
+Scan only the commits a pull request adds. `--log-opts` takes `git log` options; every commit in
+the range is scanned, so a secret added and removed within the branch is still reported:
+
+```bash
+git fetch origin main
+gitleaks git --redact --no-banner \
+  --log-opts="--no-merges $(git merge-base origin/main HEAD)..HEAD" \
+  --report-format sarif --report-path gitleaks-pr.sarif .
+# exit 0 = no leaks, 1 = leaks found (--exit-code changes it)
+```
+
+In CI, check out with `fetch-depth: 0` (or deep enough to reach the merge base). In GitHub
+Actions the base is `origin/${GITHUB_BASE_REF}`. This complements, not replaces, the staged-diff
+pre-commit hook (Workflow 2) and periodic full-history scans.
 
 **When to use**: Automated security gates, pull request checks, release validation.
 

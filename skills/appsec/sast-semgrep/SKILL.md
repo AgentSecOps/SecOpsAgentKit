@@ -8,7 +8,7 @@ description: >
   SAST checks into CI/CD pipelines, (4) Providing remediation guidance with OWASP Top 10
   and CWE mappings, (5) Creating custom security rules for organization-specific patterns,
   (6) Analyzing dependencies for known vulnerabilities.
-version: 0.2.3
+version: 0.2.4
 maintainer: SirAppSec
 category: appsec
 tags: [sast, semgrep, vulnerability-scanning, code-security, owasp, cwe, security-review]
@@ -68,8 +68,12 @@ semgrep --metrics=off --config="p/owasp-top-ten" /path/to/code
 
 ### Workflow 2: Security Code Review
 
-1. For pull requests or commits, run targeted scans on changed files
-2. Use `semgrep --metrics=off --diff` to scan only modified code
+1. For pull requests, report only findings introduced by the change:
+   `semgrep scan --metrics=off --baseline-commit "$(git merge-base origin/main HEAD)"` (or
+   `scripts/diff_scan.sh`). Use the merge base, not `origin/main`, so commits that landed on main
+   after branching aren't treated as part of the change; CI needs the base history (`fetch-depth: 0`)
+2. Semgrep has no `--diff` flag; `--baseline-commit` scans the files changed since that commit and
+   drops findings that already existed there
 3. Flag high-severity findings as blocking issues
 4. Provide inline remediation guidance from `references/remediation_guide.md`
 5. Link findings to secure coding patterns
@@ -122,7 +126,7 @@ Semgrep supports 30+ languages including:
 
 - `scripts/semgrep_scan.py` - Scanning with OWASP/CWE mapping and reporting; exits 0 (clean), 1 (findings), 2 (error); metrics off unless `--config p/default`
 - `scripts/baseline_scan.sh` - Quick OWASP Top 10 baseline scan for CI/CD (`--fail-on-error` to gate)
-- `scripts/diff_scan.sh` - PR gate: reports only findings introduced since `origin/<base-branch>`
+- `scripts/diff_scan.sh` - PR gate: reports only findings introduced since the merge base with `origin/<base-branch>`
 
 ### References
 
@@ -241,7 +245,7 @@ semgrep --metrics=off --config "p/owasp-top-ten" --exclude-rule "generic.*"
 - Use `--exclude` for vendor/generated code
 - Increase `--jobs` for parallel processing
 - Use targeted rulesets (e.g. `p/owasp-top-ten`) instead of the broad `p/default`
-- Run incremental scans with `--diff`
+- Run incremental scans with `--baseline-commit <merge-base>` (`scripts/diff_scan.sh`)
 
 ### Issue: Missing Vulnerabilities
 

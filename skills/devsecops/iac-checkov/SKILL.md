@@ -7,7 +7,7 @@ description: >
   HIPAA, and SOC2 benchmarks, (3) Detecting secrets and hardcoded credentials in IaC, (4) Implementing
   policy-as-code in CI/CD pipelines, (5) Generating compliance reports with remediation guidance for
   cloud security posture management.
-version: 0.2.4
+version: 0.3.0
 maintainer: SirAppSec
 category: devsecops
 tags: [iac, checkov, terraform, kubernetes, cloudformation, compliance, policy-as-code, cloud-security]
@@ -380,6 +380,26 @@ checkov --skip-download -d ./terraform --baseline .checkov.baseline
 # This allows existing issues while preventing new ones
 ```
 
+### Pull Request Diff Scan
+
+Checkov has no git-diff mode; `scripts/checkov_diff_scan.sh` scans only what changed since the
+merge base: changed Terraform **directories** (modules need their sibling files) and changed
+Kubernetes, CloudFormation, Dockerfile and Bicep **files**:
+
+```bash
+# Baseline from the base branch, created from the repository root so paths match
+git worktree add /tmp/base "$(git merge-base origin/main HEAD)"
+(cd /tmp/base && checkov --skip-download -d . --framework terraform --create-baseline --quiet)
+
+# Changed IaC only; with --baseline, only failures that are new on this branch
+scripts/checkov_diff_scan.sh --base-ref origin/main --baseline /tmp/base/.checkov.baseline \
+  --output-dir checkov-diff -- --compact
+```
+
+Without `--baseline`, pre-existing failures in a changed Terraform directory are reported too.
+Results are written as `checkov-diff/terraform.sarif` and `checkov-diff/files.sarif`; exit 0 = no
+failed checks, 1 = failed checks, 2 = error.
+
 **Use Cases:**
 - Gradual remediation of legacy infrastructure
 - Focus on preventing new security debt
@@ -420,6 +440,8 @@ checkov --skip-download -d ./terraform --framework secrets
 - `checkov_terraform_scan.sh` - Terraform-specific scanning with variable file support
 - `checkov_k8s_scan.sh` - Kubernetes manifest scanning with cluster comparison
 - `checkov_baseline_create.sh` - Baseline creation and drift detection workflow
+- `checkov_diff_scan.sh` - Pull request mode: changed Terraform directories and IaC files since
+  the merge base, optional base-branch baseline, CLI + SARIF output
 
 ### References (`references/`)
 

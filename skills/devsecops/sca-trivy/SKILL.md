@@ -9,7 +9,7 @@ description: >
   in Terraform, Kubernetes, Dockerfile, (4) Integrating vulnerability scanning into CI/CD
   pipelines with SARIF output, (5) Generating Software Bill of Materials (SBOM) in CycloneDX
   or SPDX format, (6) Prioritizing remediation by CVSS score and exploitability.
-version: 0.1.3
+version: 0.2.0
 maintainer: SirAppSec
 category: devsecops
 tags: [sca, trivy, container-security, vulnerability-scanning, sbom, iac-security, dependency-scanning, cvss]
@@ -168,6 +168,25 @@ trivy-scan:
   allow_failure: false
 ```
 
+#### Pull Request Diff Scan
+
+Trivy has no git-diff mode. `scripts/trivy_diff_scan.sh` skips the scan when no manifest or
+lockfile changed since the merge base; otherwise it scans the base (temporary git worktree) and
+the change with the same DB and reports only vulnerabilities the change introduces:
+
+```bash
+git fetch origin main
+scripts/trivy_diff_scan.sh --base-ref origin/main --severity HIGH,CRITICAL \
+  --output trivy-new-vulns.json --sarif trivy-new-vulns.sarif
+# exit 0 = nothing new, 1 = new vulnerabilities, 2 = error
+
+# Or compare two existing JSON reports
+scripts/trivy_diff.py --base base.json --head head.json --severity HIGH,CRITICAL --output new.json
+```
+
+A vulnerability is matched by target, package and ID, so bumping a package that keeps the same CVE
+isn't reported as new, and fixed ones are counted. The output keeps Trivy's JSON schema, so
+`trivy convert` and DefectDojo's "Trivy Scan" parser read it.
 
 ### Workflow 5: SBOM Generation
 
@@ -226,8 +245,14 @@ Log the following for compliance and incident response:
 
 ## Bundled Resources
 
-This skill has no bundled scripts or assets; Trivy's CLI covers the workflows above. For
-SBOMs see the `sbom-syft` skill, and to import results into DefectDojo see `vuln-defectdojo`.
+### Scripts (`scripts/`)
+
+- `trivy_diff_scan.sh` - Pull request mode: skips when no dependency file changed, scans base and
+  change, reports new vulnerabilities (JSON, optional SARIF via `trivy convert`)
+- `trivy_diff.py` - New and fixed vulnerabilities between two Trivy JSON reports, filtered by
+  severity, output in Trivy's schema
+
+For SBOMs see the `sbom-syft` skill, and to import results into DefectDojo see `vuln-defectdojo`.
 
 ## Common Patterns
 
