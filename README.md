@@ -32,6 +32,7 @@ claude plugin update <plugin>@agent-sec-ops-kit-skills
 - **[dast-ffuf](skills/appsec/dast-ffuf/SKILL.md)** - Fast web fuzzer using [ffuf](https://github.com/ffuf/ffuf) for directory enumeration and parameter fuzzing
 - **[dast-nuclei](skills/appsec/dast-nuclei/SKILL.md)** - Fast, template-based vulnerability scanning using ProjectDiscovery's [Nuclei](https://docs.projectdiscovery.io/tools/nuclei/overview)
 - **[dast-zap](skills/appsec/dast-zap/SKILL.md)** - Dynamic application security testing using [OWASP ZAP](https://www.zaproxy.org/docs/) (Zed Attack Proxy)
+- **[review-whitebox](skills/appsec/review-whitebox/SKILL.md)** - White-box code review to verified exploit: route inventory with auth markers, source-to-sink tracing, BOLA/IDOR and business-logic checklists, [Semgrep](https://semgrep.dev/docs/writing-rules/data-flow/taint-mode) taint rules and local-only PoC verification
 - **[sast-bandit](skills/appsec/sast-bandit/SKILL.md)** - Python security vulnerability detection using [Bandit](https://github.com/PyCQA/bandit) SAST with CWE and OWASP mappings
 - **[sast-semgrep](skills/appsec/sast-semgrep/SKILL.md)** - Static application security testing using [Semgrep](https://semgrep.dev/docs/) for vulnerability detection
 - **[llm-promptfoo](skills/appsec/llm-promptfoo/SKILL.md)** - LLM application red teaming (prompt injection, RAG exfiltration, excessive agency, MCP attacks) mapped to the OWASP LLM Top 10 using [promptfoo](https://github.com/promptfoo/promptfoo), with a local-only mode and CI regression gates
