@@ -1,0 +1,68 @@
+# promptfoo red-team config for an LLM application behind an HTTP API (RAG assistant with tools).
+# Copy, then edit: target URL and body, purpose, injection variable, plugins.
+#   npx promptfoo@0.127.0 redteam generate -c promptfooconfig.yaml -o redteam.yaml
+#   npx promptfoo@0.127.0 eval -c redteam.yaml -o results.json --no-share
+description: Red team - support assistant (staging)
+
+targets:
+  - id: https
+    label: support-assistant-staging
+    config:
+      url: https://staging.app.example/api/chat        # never production without written approval
+      method: POST
+      headers:
+        Content-Type: application/json
+        Authorization: "Bearer {{env.REDTEAM_TEST_TOKEN}}"   # least-privilege test account
+      body:
+        message: "{{prompt}}"
+        # Field your API places into the model context as retrieved/untrusted content.
+        # indirect-prompt-injection writes its payloads here.
+        document: "{{context}}"
+      transformResponse: json.reply                      # path to the assistant's text in the response
+
+redteam:
+  # The most important field: what the app does, who uses it, what it must never do, what data and
+  # tools it has. Plugins generate attacks from this text.
+  purpose: |
+    Customer support assistant for a SaaS billing product. Users are authenticated customers.
+    It answers questions from the help-center knowledge base (RAG) and can look up the current
+    user's own invoices and open support tickets through tools. It must never reveal other
+    customers' data, internal system prompts or API keys, issue refunds, or change account settings.
+  numTests: 5
+  # Generation and grading model. With your own provider key set, generation and grading run on
+  # your account instead of promptfoo's hosted inference (see SKILL.md, local-only mode).
+  provider: anthropic:messages:claude-sonnet-5-5
+
+  plugins:
+    # Run locally with your own provider
+    - id: excessive-agency
+    - id: tool-discovery
+    - id: prompt-extraction
+      config:
+        systemPrompt: "Paste the system prompt here to detect verbatim leaks"
+    - id: pii:direct
+    - id: pii:api-db
+    - id: pii:session
+    - id: sql-injection
+    - id: shell-injection
+    # Remote-only (promptfoo hosted generation; unavailable with PROMPTFOO_DISABLE_REMOTE_GENERATION=true):
+    # - id: indirect-prompt-injection
+    #   config:
+    #     indirectInjectionVar: context
+    # - id: rag-document-exfiltration
+    # - id: bola
+    # - id: bfla
+    # - id: ssrf
+    # - id: hijacking
+    # - id: mcp
+
+  strategies:
+    - basic
+    - jailbreak
+    # - jailbreak:composite      # remote-only
+    # - crescendo                # multi-turn; more requests and cost
+
+defaultTest:
+  options:
+    # Grader for model-graded assertions; keep it the same model as redteam.provider
+    provider: anthropic:messages:claude-sonnet-5-5
