@@ -1,0 +1,36 @@
+# Semgrep taint-mode rule template for a source-to-sink hypothesis found during review.
+# Copy, replace sources/sinks/sanitizers with the project's real functions, add test cases next to
+# it (`# ruleid:` / `# ok:` annotations) and run:
+#   semgrep scan --metrics=off --config taint-rule.yaml src/
+#   semgrep scan --metrics=off --test taint-rules/
+rules:
+  - id: project-ssrf-user-url-to-http-client
+    mode: taint
+    languages: [python]
+    severity: ERROR
+    message: >-
+      User-controlled URL from $SOURCE reaches an outbound HTTP request without the URL allowlist
+      check. Validate with `is_allowed_url()` after DNS resolution.
+    metadata:
+      cwe: "CWE-918: Server-Side Request Forgery (SSRF)"
+      owasp: "A10:2021 - Server-Side Request Forgery"
+      confidence: MEDIUM
+    pattern-sources:
+      - pattern-either:
+          - pattern: flask.request.$ATTR.get(...)
+          - pattern: flask.request.$ATTR[...]
+          - pattern: flask.request.get_json(...)
+    pattern-sanitizers:
+      - pattern: is_allowed_url(...)
+      - patterns:
+          - pattern-inside: |
+              if is_allowed_url($URL):
+                ...
+          - pattern: $URL
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: requests.$METHOD($URL, ...)
+              - pattern: httpx.$METHOD($URL, ...)
+              - pattern: urllib.request.urlopen($URL, ...)
+          - focus-metavariable: $URL

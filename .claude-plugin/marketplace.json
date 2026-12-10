@@ -11,7 +11,7 @@
   "plugins": [
     {
       "name": "appsec-skills",
-      "description": "Application security skills for SAST, DAST, API testing, LLM red teaming, MCP and agent security, payload references, and vulnerability detection",
+      "description": "Application security skills for SAST, DAST, white-box review, API testing, LLM red teaming, MCP and agent security, payload references, and vulnerability detection",
       "source": "./skills",
       "strict": false,
       "skills": [
@@ -23,6 +23,7 @@
         "./appsec/llm-promptfoo",
         "./appsec/mcp-agent-scan",
         "./appsec/payloads-allthethings",
+        "./appsec/review-whitebox",
         "./appsec/sast-bandit",
         "./appsec/sast-semgrep",
         "./appsec/sca-blackduck"
