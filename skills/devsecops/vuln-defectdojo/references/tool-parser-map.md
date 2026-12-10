@@ -6,6 +6,7 @@ Complete mapping of SecOpsAgentKit tools to DefectDojo parser names, required ou
 - [Application Security (appsec)](#application-security-appsec)
 - [DevSecOps (devsecops)](#devsecops)
 - [Secure SDLC (secsdlc)](#secure-sdlc-secsdlc)
+- [SARIF (any skill)](#sarif-any-skill)
 - [Not Natively Supported](#not-natively-supported)
 - [Verifying Available Parsers](#verifying-available-parsers)
 
@@ -22,6 +23,10 @@ Complete mapping of SecOpsAgentKit tools to DefectDojo parser names, required ou
 | `dast-nuclei` | `Nuclei Scan` | JSON | `nuclei -duc -ni -target https://target -json-export nuclei.json` |
 | `sca-blackduck` | `Black Duck Hub Scan` | JSON | Export via Black Duck Hub API or Detect `--detect.output.path` |
 
+| `mcp-agent-scan` | `SARIF` | SARIF | `scripts/mcp_config_audit.py --format sarif --output mcp-config.sarif` and `scripts/mcp_tools_snapshot.py check snap/*.json --format sarif --output mcp-tools.sarif` |
+| `llm-promptfoo` | `SARIF` | SARIF | `scripts/promptfoo_results.py results.json --format sarif --output llm-redteam.sarif` |
+| `api-spectral` | `SARIF` | SARIF | `spectral lint openapi.yaml --format sarif --output spectral.sarif` |
+
 > **Note**: `dast-ffuf` and `api-mitmproxy` do not have native DefectDojo parsers. See [Not Natively Supported](#not-natively-supported).
 
 ---
@@ -34,7 +39,8 @@ Complete mapping of SecOpsAgentKit tools to DefectDojo parser names, required ou
 | `iac-checkov` | `Checkov Scan` | JSON | `checkov --skip-download -d . -o json > checkov.json` |
 | `container-grype` | `Anchore Grype` | JSON | `GRYPE_CHECK_FOR_APP_UPDATE=false grype <image> -o json > grype.json` |
 | `container-hadolint` | `Hadolint Dockerfile check` | JSON | `hadolint -f json Dockerfile > hadolint.json` |
-| `sca-trivy` | `Trivy Scan` | JSON | `trivy image --skip-version-check --disable-telemetry --format json --output trivy.json <image>` |
+| `sca-trivy` | `Trivy Scan` | JSON | `trivy image --skip-version-check --disable-telemetry --format json --output trivy.json <image>` (PR mode: `scripts/trivy_diff_scan.sh --output trivy-new-vulns.json`) |
+| `sca-slopsquat` | `SARIF` | SARIF | `scripts/check_packages.py --requirements requirements.txt --format sarif --output slopsquat.sarif` |
 
 ---
 
@@ -48,6 +54,29 @@ Complete mapping of SecOpsAgentKit tools to DefectDojo parser names, required ou
 
 ---
 
+## SARIF (any skill)
+
+DefectDojo's `SARIF` parser imports SARIF 2.1.0 from any tool. Use it when a tool has no dedicated
+parser or when one SARIF pipeline feeds both code scanning and DefectDojo. A dedicated parser,
+when one exists, usually maps more fields (CVSS, fix versions) than SARIF.
+
+| Skill | SARIF command |
+|---|---|
+| `sast-semgrep` | `semgrep scan --metrics=off --config p/default --sarif --output semgrep.sarif` |
+| `sast-bandit` | `bandit -r . -f sarif -o bandit.sarif` (Bandit 1.7.8+) |
+| `secrets-gitleaks` | `gitleaks git --redact --report-format sarif --report-path gitleaks.sarif` |
+| `iac-checkov` | `checkov --skip-download -d . -o sarif --output-file-path .` |
+| `sca-trivy` | `trivy fs --skip-version-check --disable-telemetry --format sarif --output trivy.sarif .` |
+| `container-grype` | `grype <image> -o sarif > grype.sarif` |
+| `container-hadolint` | `hadolint -f sarif Dockerfile > hadolint.sarif` |
+| `policy-opa` (conftest) | `conftest test --output sarif <files> > conftest.sarif` |
+| `mcp-agent-scan`, `sca-slopsquat`, `llm-promptfoo` | bundled scripts, `--format sarif` |
+
+No SARIF output: `sast-horusec` (JSON, SonarQube), `dast-ffuf`, `webapp-nikto`, `webapp-sqlmap`,
+`api-mitmproxy`, `hardening-openscap` (XCCDF; use the `Openscap Vulnerability Scan` parser).
+
+---
+
 ## Not Natively Supported
 
 These tools do not have built-in DefectDojo parsers. Options are listed below.
@@ -56,7 +85,6 @@ These tools do not have built-in DefectDojo parsers. Options are listed below.
 |---|---|
 | `dast-ffuf` | Convert ffuf JSON output to a generic finding format, or import manually as a **Generic Findings Import** (CSV). |
 | `api-mitmproxy` | Export captured findings as a CSV and use **Generic Findings Import**. |
-| `api-spectral` | Use **Generic Findings Import** (JSON) with Spectral's `--format json` output mapped to DefectDojo's generic schema. |
 
 ### Generic Findings Import Format
 

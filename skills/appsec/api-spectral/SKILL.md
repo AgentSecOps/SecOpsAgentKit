@@ -9,7 +9,7 @@ description: >
   API specifications in CI/CD pipelines, (4) Detecting authentication, authorization, and data
   exposure issues in API definitions, (5) Ensuring API specifications comply with organizational
   security standards and regulatory requirements.
-version: 0.2.3
+version: 0.2.4
 maintainer: SirAppSec
 category: appsec
 tags: [api-security, openapi, asyncapi, linting, spectral, api-governance, owasp-api, specification-validation]
@@ -63,6 +63,9 @@ spectral lint openapi.yaml --ruleset .spectral.yaml
 
 # Output as JSON for CI/CD integration
 spectral lint openapi.yaml --format json --output results.json
+
+# SARIF for code scanning and DefectDojo's SARIF parser
+spectral lint openapi.yaml --format sarif --output spectral.sarif
 ```
 
 ### Quick Security Scan

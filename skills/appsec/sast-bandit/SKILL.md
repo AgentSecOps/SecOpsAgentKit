@@ -7,7 +7,7 @@ description: >
   (3) Generating security reports with severity classifications for CI/CD pipelines,
   (4) Providing remediation guidance with security framework references,
   (5) Enforcing Python security best practices in development workflows.
-version: 0.2.1
+version: 0.2.2
 maintainer: SirAppSec
 category: appsec
 tags: [sast, bandit, python, vulnerability-scanning, owasp, cwe, security-linting]
@@ -43,6 +43,9 @@ bandit -r /path/to/python/project
 
 # Generate JSON report
 bandit -r project/ -f json -o bandit_report.json
+
+# SARIF 2.1.0 for code scanning / DefectDojo (built-in formatter, Bandit 1.7.8+)
+bandit -r project/ -f sarif -o bandit.sarif
 
 # Scan with custom config
 bandit -r project/ -c .bandit.yaml

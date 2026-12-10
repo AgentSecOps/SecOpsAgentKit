@@ -114,6 +114,7 @@ Before submitting:
 - [ ] No auxiliary files (README.md, CHANGELOG.md)
 - [ ] References linked from SKILL.md
 - [ ] Security considerations documented
+- [ ] SARIF output documented for finding-producing tools (or its absence stated)
 - [ ] No credentials or sensitive data
 - [ ] SKILL.md under 500 lines
 - [ ] Validation script passes

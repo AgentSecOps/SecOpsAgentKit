@@ -10,7 +10,7 @@ description: >
   thresholds, (3) Deduplicating overlapping findings across security tools,
   (4) Generating vulnerability reports for compliance audits (SOC2, PCI-DSS, GDPR),
   (5) Managing security debt and vulnerability backlog across teams and applications.
-version: 0.1.2
+version: 0.1.3
 maintainer: SirAppSec
 category: devsecops
 tags: [vulnerability-management, defectdojo, findings-aggregation, deduplication, sla-tracking, risk-management, compliance-reporting]

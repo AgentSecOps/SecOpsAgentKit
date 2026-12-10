@@ -138,6 +138,7 @@ Scripts in `scripts/` directory:
 - Should follow language-specific templates in `_template/scripts/`
 - Must handle errors gracefully with proper exit codes
 - Should support common flags (--help, --verbose, --output)
+- Scripts that report findings should support `--format sarif` (SARIF 2.1.0) and `--format json`, and exit 1 when a `--fail-on` threshold is met
 
 ### Writing Style
 

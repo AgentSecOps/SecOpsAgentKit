@@ -7,7 +7,7 @@ description: >
   compliance frameworks (SOC2, PCI-DSS, GDPR, HIPAA), (4) Testing and evaluating OPA Rego policies,
   (5) Integrating policy checks into CI/CD pipelines, (6) Auditing configuration drift against
   organizational security standards, (7) Implementing least-privilege access controls.
-version: 0.2.2
+version: 0.2.3
 maintainer: SirAppSec
 category: compliance
 tags: [opa, policy-as-code, compliance, rego, kubernetes, admission-control, soc2, gdpr, pci-dss, hipaa]
@@ -381,7 +381,8 @@ allow if {
 
 - **CI/CD Pipelines**: GitHub Actions, GitLab CI, Jenkins, CircleCI - validate policies before deployment
 - **Kubernetes**: OPA Gatekeeper admission controller for runtime policy enforcement
-- **Terraform/IaC**: Pre-deployment validation using `conftest` or OPA CLI
+- **Terraform/IaC**: Pre-deployment validation using `conftest` or OPA CLI; `conftest test
+  --output sarif` emits SARIF 2.1.0 (deny = error, warn = warning) for code scanning upload
 - **API Gateways**: Kong, Envoy, NGINX - authorize requests using OPA policies
 - **Monitoring/SIEM**: Export policy violations to Splunk, ELK, Datadog for security monitoring
 - **Compliance Tools**: Integrate with compliance platforms for control validation and audit trails
