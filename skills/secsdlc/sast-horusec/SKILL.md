@@ -8,7 +8,7 @@ description: >
   secrets and credentials in git history, (3) Integrating SAST into CI/CD pipelines for secure SDLC,
   (4) Performing comprehensive security analysis during development, (5) Managing false positives
   and prioritizing security findings.
-version: 0.1.1
+version: 0.1.2
 maintainer: asrour
 category: secsdlc
 tags: [sast, horusec, vulnerability-scanning, multi-language, secrets-detection, static-analysis, secure-sdlc]
@@ -155,6 +155,10 @@ Specify with `-o` flag:
 ```bash
 horusec start -p . -o json -O report.json
 ```
+
+Horusec has no SARIF output. Import the JSON into DefectDojo with the `Horusec Scan` parser; for
+code scanning dashboards that need SARIF, run the underlying engine's own SARIF output instead
+(e.g. the `sast-semgrep` or `sast-bandit` skills).
 
 ## Common Patterns
 

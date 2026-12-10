@@ -311,6 +311,12 @@ Maintainers will review for:
 - Include audit logging guidance
 - Note compliance requirements
 
+**Machine-Readable Findings**: Skills whose tools report findings document how to get SARIF 2.1.0
+(the tool's native flag, or `--format sarif` in a bundled script), so results feed code scanning,
+`reviewdog` and DefectDojo's `SARIF` parser the same way. If the tool has no SARIF output, say so
+and name the format to use instead. Bundled scripts that report findings also support `--format
+json` and exit non-zero when a `--fail-on` threshold is reached.
+
 ### Security Considerations
 
 All skills must address:
